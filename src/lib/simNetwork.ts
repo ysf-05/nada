@@ -15,12 +15,12 @@ export interface NetRow {
 
 /** A simulated week for each demo tray, built on the real weather of the past seven nights. */
 export async function simulatedNetwork(signal?: AbortSignal): Promise<NetRow[]> {
-  const rows: NetRow[] = []
-  for (const tray of SIM_TRAYS) {
+  // The weather for every tray is fetched at once rather than one after another.
+  const p = localParts(new Date())
+  const today = atLocal(p.y, p.mo, p.d, 12).getTime()
+  return Promise.all(SIM_TRAYS.map(async (tray): Promise<NetRow> => {
     const site = SITES.find((s) => s.id === tray.siteId)!
     const w = await fetchForecast(site.lat, site.lon, 2, signal, 8)
-    const p = localParts(new Date())
-    const today = atLocal(p.y, p.mo, p.d, 12).getTime()
     const nights: NetRow['nights'] = []
     for (let d = 7; d >= 1; d--) {
       let f: NightForecast
@@ -28,7 +28,6 @@ export async function simulatedNetwork(signal?: AbortSignal): Promise<NetRow[]> 
       const y = nightlyYields(simulateNight(f, TRAY_DEFAULTS.dryGelGrams, tray.seed * 31 + d))[0]
       if (y) nights.push({ night: y.night, captured: y.captured, forecast: f.grams })
     }
-    rows.push({ provenance: 'simulated', id: tray.id, name: tray.name, siteId: site.id, lat: site.lat, lon: site.lon, nights })
-  }
-  return rows
+    return { provenance: 'simulated', id: tray.id, name: tray.name, siteId: site.id, lat: site.lat, lon: site.lon, nights }
+  }))
 }
