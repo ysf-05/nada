@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { Suspense, useEffect, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -9,11 +9,15 @@ import { SiteProvider } from '@/lib/SiteContext';
 import { SkyProvider } from '@/components/sky/Sky';
 import { Shell } from '@/components/nada/Shell';
 import Tonight from '@/pages/Tonight';
-import Coach from '@/pages/Coach';
-import TrayPage from '@/pages/Tray';
-import Network from '@/pages/Network';
-import Kit from '@/pages/Kit';
-import Method from '@/pages/Method';
+import { lazyPage, preloadPages } from '@/lib/lazyPage';
+
+// Tonight is the landing page and ships with the app; the rest load in their own chunks
+// and are fetched in the background right after the first paint.
+const Coach = lazyPage(() => import('@/pages/Coach'));
+const TrayPage = lazyPage(() => import('@/pages/Tray'));
+const Network = lazyPage(() => import('@/pages/Network'));
+const Kit = lazyPage(() => import('@/pages/Kit'));
+const Method = lazyPage(() => import('@/pages/Method'));
 
 const queryClient = new QueryClient();
 
@@ -29,8 +33,10 @@ function Lost() {
 }
 
 function Router() {
+  useEffect(() => { preloadPages(); }, []);
   return (
     <RoutedErrorBoundary>
+      <Suspense fallback={null}>
       <Switch>
         <Route path="/" component={Tonight} />
         <Route path="/coach" component={Coach} />
@@ -40,6 +46,7 @@ function Router() {
         <Route path="/method" component={Method} />
         <Route component={Lost} />
       </Switch>
+      </Suspense>
     </RoutedErrorBoundary>
   );
 }
