@@ -50,7 +50,7 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json.gz')).sort()) {
   // ---- per-site yield file for the app
   const out = {
     site: s.site,
-    source: 'ERA5 reanalysis (Copernicus C3S) via Open-Meteo, CC BY 4.0; Nada model',
+    source: 'ERA5 reanalysis (Copernicus C3S) via Open-Meteo, CC BY 4.0; Thamad model',
     grid: { lat: s.lat, lon: s.lon },
     from: awg[0].date, to: awg.at(-1)!.date,
     awg: {
@@ -116,14 +116,14 @@ const proof = { rules: 'docs/proof/RULES.md', needLPerDay: NEED, tankLitres: TAN
 writeFileSync('public/data/proof.json', JSON.stringify(proof, null, 1))
 
 const pct = (x: number | null) => (x === null ? 'n/a' : `${Math.round(x * 1000) / 10}%`)
-const name = (n: string) => ({ brochure: 'Brochure', average: 'Average', p90: 'Nada P90', storage: 'Nada storage (Test 3)' })[n]
-let md = `# Proof: results\n\nMade by \`npm run yield\` from \`data/era5/\`, following [RULES.md](RULES.md). All values are Modelled (ERA5 reanalysis + Nada's models), mid case.\n\n`
+const name = (n: string) => ({ brochure: 'Brochure', average: 'Average', p90: 'Thamad P90', storage: 'Thamad storage (Test 3)' })[n]
+let md = `# Proof: results\n\nMade by \`npm run yield\` from \`data/era5/\`, following [RULES.md](RULES.md). All values are Modelled (ERA5 reanalysis + Thamad's models), mid case.\n\n`
 md += `## Test 1: sizing a site that needs ${NEED} L/day (GEN-M1 machines, ${TANK} L tank), scored on held-out days\n\n`
 md += `| Site | Test days | Output as share of rated | Plan | Machines | Days short | Days tank empty |\n|---|---|---|---|---|---|---|\n`
 for (const p of proofs) for (const pl of p.plans) {
   md += `| ${p.site} | ${p.testDays} | ${pct(p.testShareOfRated)} | ${name(pl.name)} | ${pl.units ?? 'none enough'} | ${pct(pl.shortDays)} | ${pct(pl.tankEmptyDays)} |\n`
 }
-md += `\nTal Moreeb and Liwa Village fall in the same ERA5 grid cell (23.00° N, 53.75° E). Their rows differ because Open-Meteo adjusts temperature for each site's own elevation (125 m and 179 m), not because the weather data differ.\n\n## Test 2: forecasting vs a fixed 18:00 to 07:00 timer for a passive tray\n\n"Nada's rule" is the app's sunset-to-peak rule fed the real weather. "Best window" tries every open and close hour between 15:00 and 09:00 with the real weather: no schedule that opens and closes the tray once a night can beat it.\n\n| Site | Nights | Nada's rule: median gain | Nada's rule: mean gain | Nada's rule: gain in total water | Best window: median gain | Best window: gain in total water |\n|---|---|---|---|---|---|---|\n`
+md += `\nTal Moreeb and Liwa Village fall in the same ERA5 grid cell (23.00° N, 53.75° E). Their rows differ because Open-Meteo adjusts temperature for each site's own elevation (125 m and 179 m), not because the weather data differ.\n\n## Test 2: forecasting vs a fixed 18:00 to 07:00 timer for a passive tray\n\n"Thamad's rule" is the app's sunset-to-peak rule fed the real weather. "Best window" tries every open and close hour between 15:00 and 09:00 with the real weather: no schedule that opens and closes the tray once a night can beat it.\n\n| Site | Nights | Thamad's rule: median gain | Thamad's rule: mean gain | Thamad's rule: gain in total water | Best window: median gain | Best window: gain in total water |\n|---|---|---|---|---|---|---|\n`
 for (const p of proofs) md += `| ${p.site} | ${p.tray.nights} | ${p.tray.perfectGainMedianPct}% | ${p.tray.perfectGainMeanPct}% | ${p.tray.totalGainPct}% | ${p.tray.bestGainMedianPct}% | ${p.tray.bestTotalGainPct}% |\n`
 writeFileSync('docs/proof/RESULTS.md', md)
 console.log(md)

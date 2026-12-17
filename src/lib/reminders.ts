@@ -21,7 +21,7 @@ const esc = (s: string) => s.replace(/[\\;,]/g, (m) => `\\${m}`).replace(/\n/g, 
 
 /** Build an .ics calendar file with a 5-minute alert on each step. */
 export function buildIcs(items: Reminder[]): string {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nada//Dew harvest coach//EN', 'CALSCALE:GREGORIAN']
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Thamad//Dew harvest coach//EN', 'CALSCALE:GREGORIAN']
   items.forEach((r, i) => {
     lines.push(
       'BEGIN:VEVENT',

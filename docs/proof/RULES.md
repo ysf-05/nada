@@ -81,3 +81,7 @@ The earlier results are in the git history (commit 0f7c871).
    bound. A **best window** is now also reported: every open hour and close hour between 15:00 and
    09:00 is tried with the real weather, mid case, and the most water is kept. No schedule that
    opens and closes the tray once a night can beat it. The original perfect-forecast columns stay.
+
+### 18 Dec 2026: project renamed
+
+The project is now called Thamad. "Nada" in the rules above is the same app; no rule changed.

@@ -75,7 +75,7 @@ export interface TrayNight {
   litres: Range
 }
 
-/** Every night in the record, for a 100 g tray, by Nada's model. */
+/** Every night in the record, for a 100 g tray, by Thamad's model. */
 export function nightlyTray(s: ClimateSeries, tray = TRAY_DEFAULTS): TrayNight[] {
   const days = Math.floor(s.rh.length / 24)
   const out: TrayNight[] = []

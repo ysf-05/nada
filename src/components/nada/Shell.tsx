@@ -102,7 +102,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link href="/" className="group flex items-center gap-2.5 shrink-0" data-testid="link-home">
             <NadaLogo />
             <span className="flex items-baseline gap-2">
-              <span className="font-display text-2xl italic leading-none">Nada</span>
+              <span className="font-display text-2xl italic leading-none">Thamad</span>
               <span
                 className="font-['Amiri'] text-xl leading-none"
                 style={{
@@ -110,7 +110,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   transition: 'color 1500ms cubic-bezier(0.4, 0, 0.2, 1)',
                 }}
               >
-                ندى
+                ثمد
               </span>
             </span>
           </Link>
