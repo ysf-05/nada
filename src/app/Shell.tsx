@@ -16,13 +16,13 @@ const NAV: { to: string; key: StringKey; Icon: () => React.JSX.Element }[] = [
 
 function SitePicker() {
   const { t, lang } = useI18n()
-  const { site, setSiteId, useDeviceLocation, locating } = useSite()
+  const { site, setSiteId, locateDevice, locating } = useSite()
   return (
     <label className="relative flex items-center gap-2 text-sm">
       <span className="sr-only">{t('site.label')}</span>
       <select
         value={site.id}
-        onChange={(e) => (e.target.value === 'device' ? useDeviceLocation() : setSiteId(e.target.value))}
+        onChange={(e) => (e.target.value === 'device' ? locateDevice() : setSiteId(e.target.value))}
         className="max-w-[11rem] appearance-none truncate rounded-full border border-ivory/25 bg-navy/40 py-1.5 ps-3 pe-8 text-ivory backdrop-blur-sm hover:border-ivory/50"
       >
         {SITES.map((s) => (

@@ -4,7 +4,7 @@ import { DEFAULT_SITE_ID, SITES, type Site } from './sites'
 interface SiteValue {
   site: Site
   setSiteId: (id: string) => void
-  useDeviceLocation: () => Promise<void>
+  locateDevice: () => Promise<void>
   locating: boolean
   locateError: boolean
 }
@@ -34,7 +34,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
         const s = SITES.find((x) => x.id === id)
         if (s) { setSite(s); setLocateError(false) }
       },
-      useDeviceLocation: () =>
+      locateDevice: () =>
         new Promise<void>((resolve) => {
           if (!navigator.geolocation) { setLocateError(true); return resolve() }
           setLocating(true)
