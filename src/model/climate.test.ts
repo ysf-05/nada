@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   AWG_COIL_C, AWG_GEN_M1, awgLitresPerHour, correctionFactor, dailyAwg, decodeClimate, humidityRatio,
   monthlyStats, nightlyTray, quantile, scorePlan, uEq, unitsFor, type ClimateFile,
+  bestWindow, integrateUptake, ISOTHERM, TAU_HOURS,
 } from './index'
 
 const flat = (days: number, temp: number, rh: number): ClimateFile => ({
@@ -30,6 +31,10 @@ describe('AWG model', () => {
     expect(at(40, AWG_COIL_C.low)).toBeLessThanOrEqual(at(40, AWG_COIL_C.mid))
     expect(at(40, AWG_COIL_C.mid)).toBeLessThanOrEqual(at(40, AWG_COIL_C.high))
   })
+  it('never makes more than the maker\'s stated maximum, even in very humid air', () => {
+    expect(awgLitresPerHour(35, 90, AWG_COIL_C.high) * 24).toBeCloseTo(AWG_GEN_M1.maxLPerDay, 6)
+    expect(awgLitresPerHour(30, 80, AWG_COIL_C.mid) * 24).toBeLessThanOrEqual(AWG_GEN_M1.maxLPerDay)
+  })
   it('humidity ratio is about 20 g/kg for saturated air at 25 °C', () => {
     expect(humidityRatio(25, 100)).toBeCloseTo(0.0201, 3)
   })
@@ -53,6 +58,7 @@ describe('climate records', () => {
     expect(nights[0].timer.mid).toBeCloseTo(expected, 3)
     expect(nights[0].timer.low).toBeLessThanOrEqual(nights[0].timer.mid)
     expect(nights[0].perfect.mid).toBeGreaterThan(0)
+    for (const n of nights) expect(n.best).toBeGreaterThanOrEqual(n.timer.mid - 1e-9)
   })
 })
 
@@ -85,5 +91,15 @@ describe('storage needed', () => {
     expect(storageNeeded([100, 0, 0, 100, 0], 1, 50)).toBe(100)
     expect(storageNeeded([100, 100], 1, 50)).toBe(0)
     expect(storageNeeded([0, 0, 0], 5, 10)).toBe(30)
+  })
+})
+
+describe('best window', () => {
+  it('is at least the 18:00 to 07:00 timer and finds a humid spell anywhere in the night', () => {
+    const rh = Array(28).fill(0.2)
+    for (let i = 10; i < 14; i++) rh[i] = 0.9
+    const timer = integrateUptake(rh.slice(3, 16), TAU_HOURS.mid, ISOTHERM.scale.mid).at(-1)!
+    expect(bestWindow(rh)).toBeGreaterThanOrEqual(timer)
+    expect(bestWindow(rh)).toBeGreaterThanOrEqual(Math.max(...integrateUptake(rh.slice(10, 18), TAU_HOURS.mid, ISOTHERM.scale.mid)))
   })
 })

@@ -3,10 +3,11 @@ import type { Range } from './params'
 /**
  * Water-from-air machine (AWG) model: a cooling-coil condenser anchored to a maker's rated point.
  *
- * Output per hour = rated/24 × (w − w_coil) / (w_rated − w_coil), floored at 0, where w is the
- * humidity ratio of the inlet air and w_coil that of saturated air at the coil temperature.
- * It assumes constant airflow, so it is likely OPTIMISTIC in hot, dry air, where real machines
- * spend more of their cooling on sensible heat. Outside the maker's operating range it makes 0.
+ * Output per hour = rated/24 × (w − w_coil) / (w_rated − w_coil), held between 0 and the maker's
+ * stated maximum ("up to 220 L/day"), where w is the humidity ratio of the inlet air and w_coil
+ * that of saturated air at the coil temperature. It assumes constant airflow, so it is likely
+ * OPTIMISTIC in hot, dry air, where real machines spend more of their cooling on sensible heat.
+ * Outside the maker's operating range it makes 0.
  */
 
 export const AWG_SOURCE = {
@@ -14,10 +15,18 @@ export const AWG_SOURCE = {
   url: 'https://www.watergen.com/wp-content/uploads/2020/10/Watergen-GEN-M1-Spec.pdf',
 }
 
+/** SOURCE: the maker's brochure gives the machine's output as "up to 220 liters per day". */
+export const AWG_MAX_SOURCE = {
+  label: 'Watergen GEN-M1 brochure (maker)',
+  url: 'https://www.watergen.com/wp-content/uploads/2021/11/GEN-M1-Brochure.pdf',
+}
+
 /** SOURCE: AWG_SOURCE. 220 L/day at 26.6 °C, 60% RH; 350 Wh/L; runs at 15–40 °C and RH ≥ 15%. */
 export const AWG_GEN_M1 = {
   name: 'Watergen GEN-M1',
   ratedLPerDay: 220,
+  /** SOURCE: AWG_MAX_SOURCE ("up to 220 L/day") */
+  maxLPerDay: 220,
   ratedTempC: 26.6,
   ratedRh: 60,
   whPerLRated: 350,
@@ -51,5 +60,6 @@ export function awgLitresPerHour(tC: number, rhPct: number, coilC: number, unit 
   const wCoil = humidityRatio(coilC, 100)
   const wRated = humidityRatio(unit.ratedTempC, unit.ratedRh)
   const f = (humidityRatio(tC, rhPct) - wCoil) / (wRated - wCoil)
-  return f > 0 ? (unit.ratedLPerDay / 24) * f : 0
+  if (!(f > 0)) return 0
+  return Math.min((unit.ratedLPerDay / 24) * f, unit.maxLPerDay / 24)
 }

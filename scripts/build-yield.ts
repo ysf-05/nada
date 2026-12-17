@@ -36,7 +36,7 @@ interface SiteProof {
   worstMonthP90LPerDay: number
   testShareOfRated: number
   plans: { name: 'brochure' | 'average' | 'p90' | 'storage'; units: number | null; shortDays: number | null; tankEmptyDays: number | null }[]
-  tray: { nights: number; perfectGainMedianPct: number; perfectGainMeanPct: number; totalGainPct: number }
+  tray: { nights: number; perfectGainMedianPct: number; perfectGainMeanPct: number; totalGainPct: number; bestGainMedianPct: number; bestTotalGainPct: number }
 }
 const proofs: SiteProof[] = []
 
@@ -82,12 +82,14 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json.gz')).sort()) {
   }
   const gains = nights.filter((n) => n.timer.mid > 0).map((n) => (n.perfect.mid / n.timer.mid - 1) * 100)
   const totP = nights.reduce((a, n) => a + n.perfect.mid, 0), totT = nights.reduce((a, n) => a + n.timer.mid, 0)
+  const bestGains = nights.filter((n) => n.timer.mid > 0).map((n) => (n.best / n.timer.mid - 1) * 100)
+  const totB = nights.reduce((a, n) => a + n.best, 0)
   proofs.push({
     site: s.site, grid: { lat: s.lat, lon: s.lon }, testDays: test.length,
     trainMeanLPerDay: r1(trainMean), worstMonth: worst.month, worstMonthP90LPerDay: r1(worst.p90.mid),
     testShareOfRated: r3(mean(test) / AWG_GEN_M1.ratedLPerDay),
     plans: [plan('brochure', AWG_GEN_M1.ratedLPerDay), plan('average', trainMean), plan('p90', worst.p90.mid), storagePlan(train.map((d) => d.v.mid), test)],
-    tray: { nights: nights.length, perfectGainMedianPct: r1(quantile(gains, 0.5)), perfectGainMeanPct: r1(mean(gains)), totalGainPct: r1((totP / totT - 1) * 100) },
+    tray: { nights: nights.length, perfectGainMedianPct: r1(quantile(gains, 0.5)), perfectGainMeanPct: r1(mean(gains)), totalGainPct: r1((totP / totT - 1) * 100), bestGainMedianPct: r1(quantile(bestGains, 0.5)), bestTotalGainPct: r1((totB / totT - 1) * 100) },
   })
   console.log(`${s.site}: ${awg.length} days, ${nights.length} nights`)
 }
@@ -121,7 +123,7 @@ md += `| Site | Test days | Output as share of rated | Plan | Machines | Days sh
 for (const p of proofs) for (const pl of p.plans) {
   md += `| ${p.site} | ${p.testDays} | ${pct(p.testShareOfRated)} | ${name(pl.name)} | ${pl.units ?? 'none enough'} | ${pct(pl.shortDays)} | ${pct(pl.tankEmptyDays)} |\n`
 }
-md += `\nTal Moreeb and Liwa Village fall in the same ERA5 grid cell (23.00° N, 53.75° E), so their rows can differ only through rounding in the stored data.\n\n## Test 2: perfect forecast vs a fixed 18:00 to 07:00 timer for a passive tray\n\n| Site | Nights | Median gain | Mean gain | Gain in total water |\n|---|---|---|---|---|\n`
-for (const p of proofs) md += `| ${p.site} | ${p.tray.nights} | ${p.tray.perfectGainMedianPct}% | ${p.tray.perfectGainMeanPct}% | ${p.tray.totalGainPct}% |\n`
+md += `\nTal Moreeb and Liwa Village fall in the same ERA5 grid cell (23.00° N, 53.75° E). Their rows differ because Open-Meteo adjusts temperature for each site's own elevation (125 m and 179 m), not because the weather data differ.\n\n## Test 2: forecasting vs a fixed 18:00 to 07:00 timer for a passive tray\n\n"Nada's rule" is the app's sunset-to-peak rule fed the real weather. "Best window" tries every open and close hour between 15:00 and 09:00 with the real weather: no schedule that opens and closes the tray once a night can beat it.\n\n| Site | Nights | Nada's rule: median gain | Nada's rule: mean gain | Nada's rule: gain in total water | Best window: median gain | Best window: gain in total water |\n|---|---|---|---|---|---|---|\n`
+for (const p of proofs) md += `| ${p.site} | ${p.tray.nights} | ${p.tray.perfectGainMedianPct}% | ${p.tray.perfectGainMeanPct}% | ${p.tray.totalGainPct}% | ${p.tray.bestGainMedianPct}% | ${p.tray.bestTotalGainPct}% |\n`
 writeFileSync('docs/proof/RESULTS.md', md)
 console.log(md)

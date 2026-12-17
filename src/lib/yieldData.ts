@@ -24,7 +24,7 @@ export interface SiteProof {
   worstMonthP90LPerDay: number
   testShareOfRated: number
   plans: PlanRow[]
-  tray: { nights: number; perfectGainMedianPct: number; perfectGainMeanPct: number; totalGainPct: number }
+  tray: { nights: number; perfectGainMedianPct: number; perfectGainMeanPct: number; totalGainPct: number; bestGainMedianPct: number; bestTotalGainPct: number }
 }
 export interface Proof { rules: string; needLPerDay: number; tankLitres: number; train: string; test: string; sites: SiteProof[] }
 

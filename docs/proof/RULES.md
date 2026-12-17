@@ -67,3 +67,17 @@ the smallest whole number of GEN-M1 machines for which the tank never ran empty 
 training years (2010 to 2023), replaying every day in order with the tank starting full. Scored on
 the same held-out period as Test 1, with the same two measures. If no number up to 200 machines
 works, the result is reported as none.
+
+### 18 Dec 2026: machine output cap and a true best window (after review)
+
+Changed after all three tests had been run, because a review of the results found two problems.
+The earlier results are in the git history (commit 0f7c871).
+
+1. **Machine output cap.** The machine model had no ceiling, so on the humid coast it gave up to
+   153% of rated output. The maker's brochure gives the GEN-M1's output as "up to 220 liters per
+   day", so hourly output is now capped at 220 ÷ 24 L. Tests 1 and 3 were re-run with the cap.
+2. **Test 2 upper bound.** The "perfect forecast" above is Nada's sunset-to-peak rule fed the real
+   weather. It did worse than the timer on a median night at most sites, so it is not an upper
+   bound. A **best window** is now also reported: every open hour and close hour between 15:00 and
+   09:00 is tried with the real weather, mid case, and the most water is kept. No schedule that
+   opens and closes the tray once a night can beat it. The original perfect-forecast columns stay.

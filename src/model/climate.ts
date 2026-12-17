@@ -65,6 +65,12 @@ export interface TrayNight {
   perfect: Range
   /** grams captured per tray with a fixed 18:00 to 07:00 timer */
   timer: Range
+  /**
+   * grams captured per tray (mid case) by the best possible single window between 15:00 and 09:00,
+   * found by trying every open and close hour with the real weather: a true upper bound for any
+   * schedule that opens and closes the tray once a night
+   */
+  best: number
   /** litres of liquid collected per tray (perfect-close capture × r × c) */
   litres: Range
 }
@@ -93,9 +99,21 @@ export function nightlyTray(s: ClimateSeries, tray = TRAY_DEFAULTS): TrayNight[]
     const rh = fillGaps(rhSlice).values.slice(3, 16).map((v) => v / 100)
     const runs = combos.map(([sc, tau]) => integrateUptake(rh, tau, sc).at(-1)! * tray.dryGelGrams)
     const timer = { low: Math.min(...runs), mid: integrateUptake(rh, TAU_HOURS.mid, ISOTHERM.scale.mid).at(-1)! * tray.dryGelGrams, high: Math.max(...runs) }
-    out.push({ date, perfect: n.grams, timer, litres: n.litres })
+    out.push({ date, perfect: n.grams, timer, best: bestWindow(fillGaps(rhSlice).values.map((v) => v / 100)) * tray.dryGelGrams, litres: n.litres })
   }
   return out
+}
+
+/**
+ * Most uptake (g per g of gel, mid case) from any one open/close window within the first 18 hours
+ * of a 15:00-start hourly RH series (so closing by 09:00). Exhaustive over all windows.
+ */
+export function bestWindow(rh: number[], last = 18): number {
+  let best = 0
+  for (let o = 0; o < Math.min(last, rh.length); o++) {
+    for (const u of integrateUptake(rh.slice(o, last), TAU_HOURS.mid, ISOTHERM.scale.mid)) if (u > best) best = u
+  }
+  return best
 }
 
 /** Quantile by linear interpolation; q in 0..1. */

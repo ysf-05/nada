@@ -36,9 +36,9 @@ Bilingual **English & Arabic (RTL)** · Live **Open-Meteo** Forecasts · **ESP32
 
 All values are **Modelled** (ERA5 + Nada's models, mid case); see [RESULTS.md](docs/proof/RESULTS.md) for every site.
 
-- **Sizing from the brochure leaves sites short.** A site needing 100 L/day, sized at one Watergen GEN-M1 from its 220 L/day rating, ran its 200 L tank dry on 0.3% of held-out days (2024 to 2026) on the Marawah coast and on 43% in Liwa Village.
+- **Sizing from the brochure leaves sites short.** A site needing 100 L/day, sized at one Watergen GEN-M1 from its 220 L/day rating, ran its 200 L tank dry on 0.3% of held-out days (2024 to 2026) on the Marawah coast and on 45% in Liwa Village.
 - **Inland, no fleet of machines alone is enough.** In Liwa the model gives days in the cool, dry months when a machine makes nothing, so a tank sized to those spells is needed. The Plan page shows the tank each fleet size needs.
-- **Forecasting barely helps a passive tray.** Knowing each night's weather perfectly adds only 0.3% to 1.5% water over a fixed 18:00 to 07:00 timer. Nada no longer presents forecasting as the reason to use it.
+- **Forecasting barely helps a passive tray.** Even the best possible open and close hours each night, chosen with the real weather known in advance, add only 3.1% to 5.7% water over a fixed 18:00 to 07:00 timer. Nada no longer presents forecasting as the reason to use it.
 
 ## Visual Tour
 
@@ -72,7 +72,7 @@ Every figure in Nada carries a provenance badge so judges, researchers, and oper
 ## Long-term yield
 
 - **Weather:** hourly ERA5 reanalysis 2010 to 2026 for nine sites, downloaded by the `Fetch climate data` workflow (`scripts/fetch-climate.mjs`) into `data/era5/`.
-- **Machine:** output scales with the water the air holds above the saturation of a cold coil, anchored to the [Watergen GEN-M1](https://www.watergen.com/wp-content/uploads/2020/10/Watergen-GEN-M1-Spec.pdf) rated point (220 L/day at 26.6 °C, 60% RH; runs at 15 to 40 °C, RH ≥ 15%). Coil temperature 10 / 7 / 4 °C is an `ASSUMPTION`. No output cap, so likely optimistic.
+- **Machine:** output scales with the water the air holds above the saturation of a cold coil, anchored to the [Watergen GEN-M1](https://www.watergen.com/wp-content/uploads/2020/10/Watergen-GEN-M1-Spec.pdf) rated point (220 L/day at 26.6 °C, 60% RH; runs at 15 to 40 °C, RH ≥ 15%). Capped at the maker's stated maximum of [220 L/day](https://www.watergen.com/wp-content/uploads/2021/11/GEN-M1-Brochure.pdf). Coil temperature 10 / 7 / 4 °C is an `ASSUMPTION`. Constant airflow is assumed, so likely optimistic in hot, dry air.
 - **Tray:** every night through the sorption model below.
 - **P50 / P90:** per calendar month, the median day and the day reached on 9 days in 10.
 - **On-site correction:** the ratio of measured to modelled water over a kit's nights scales the long-term record (measure-correlate-predict).

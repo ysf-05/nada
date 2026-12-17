@@ -58,10 +58,10 @@ function Ready({ p }: { p: ProofData }) {
         <h2 className="font-display text-2xl md:text-3xl">{t('proof.t2')}</h2>
         <p className="mt-2 text-xs opacity-70">{t('proof.t2sub')} <Badge kind="modelled" /></p>
         <div className="mt-5 overflow-x-auto">
-          <table className="num w-full min-w-[480px] text-sm" data-testid="table-test2">
-            <thead><tr className="text-xs opacity-70"><th className="py-2 text-start font-medium">{t('proof.site')}</th><th className="py-2 text-end font-medium">{t('proof.nights')}</th><th className="py-2 text-end font-medium">{t('proof.medianGain')}</th><th className="py-2 text-end font-medium">{t('proof.totalGain')}</th></tr></thead>
+          <table className="num w-full min-w-[560px] text-sm" data-testid="table-test2">
+            <thead><tr className="text-xs opacity-70"><th className="py-2 text-start font-medium">{t('proof.site')}</th><th className="py-2 text-end font-medium">{t('proof.nights')}</th><th className="py-2 text-end font-medium">{t('proof.medianGain')}</th><th className="py-2 text-end font-medium">{t('proof.totalGain')}</th><th className="py-2 text-end font-medium">{t('proof.bestGain')}</th></tr></thead>
             <tbody>{sites.map((s) => (
-              <tr key={s.site} className="border-t border-[hsl(38_40%_90%/.08)]"><td className="py-2">{siteName(s.site)}</td><td className="py-2 text-end">{f.n(s.tray.nights)}</td><td className="py-2 text-end">{f.n(s.tray.perfectGainMedianPct, 1)}%</td><td className="py-2 text-end">{f.n(s.tray.totalGainPct, 1)}%</td></tr>
+              <tr key={s.site} className="border-t border-[hsl(38_40%_90%/.08)]"><td className="py-2">{siteName(s.site)}</td><td className="py-2 text-end">{f.n(s.tray.nights)}</td><td className="py-2 text-end">{f.n(s.tray.perfectGainMedianPct, 1)}%</td><td className="py-2 text-end">{f.n(s.tray.totalGainPct, 1)}%</td><td className="py-2 text-end">{f.n(s.tray.bestTotalGainPct, 1)}%</td></tr>
             ))}</tbody>
           </table>
         </div>

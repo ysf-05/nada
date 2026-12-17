@@ -12,21 +12,21 @@
     "lon": 53.5
    },
    "testDays": 1065,
-   "trainMeanLPerDay": 235.1,
+   "trainMeanLPerDay": 154.1,
    "worstMonth": 2,
    "worstMonthP90LPerDay": 26.8,
-   "testShareOfRated": 1.116,
+   "testShareOfRated": 0.726,
    "plans": [
     {
      "name": "brochure",
      "units": 1,
-     "shortDays": 0.141,
+     "shortDays": 0.147,
      "tankEmptyDays": 0.038
     },
     {
      "name": "average",
      "units": 1,
-     "shortDays": 0.141,
+     "shortDays": 0.147,
      "tankEmptyDays": 0.038
     },
     {
@@ -46,7 +46,9 @@
     "nights": 6177,
     "perfectGainMedianPct": -0.1,
     "perfectGainMeanPct": 1.3,
-    "totalGainPct": 0.9
+    "totalGainPct": 0.9,
+    "bestGainMedianPct": 2.1,
+    "bestTotalGainPct": 3.1
    }
   },
   {
@@ -56,10 +58,10 @@
     "lon": 52.25
    },
    "testDays": 1065,
-   "trainMeanLPerDay": 322.2,
+   "trainMeanLPerDay": 191.4,
    "worstMonth": 1,
    "worstMonthP90LPerDay": 49.8,
-   "testShareOfRated": 1.529,
+   "testShareOfRated": 0.888,
    "plans": [
     {
      "name": "brochure",
@@ -90,7 +92,9 @@
     "nights": 6177,
     "perfectGainMedianPct": -0.4,
     "perfectGainMeanPct": 0.4,
-    "totalGainPct": 0.3
+    "totalGainPct": 0.3,
+    "bestGainMedianPct": 2.7,
+    "bestTotalGainPct": 3.5
    }
   },
   {
@@ -100,22 +104,22 @@
     "lon": 52.75
    },
    "testDays": 1065,
-   "trainMeanLPerDay": 154.8,
+   "trainMeanLPerDay": 115.1,
    "worstMonth": 2,
    "worstMonthP90LPerDay": 1.2,
-   "testShareOfRated": 0.746,
+   "testShareOfRated": 0.549,
    "plans": [
     {
      "name": "brochure",
      "units": 1,
-     "shortDays": 0.356,
-     "tankEmptyDays": 0.196
+     "shortDays": 0.373,
+     "tankEmptyDays": 0.197
     },
     {
      "name": "average",
      "units": 1,
-     "shortDays": 0.356,
-     "tankEmptyDays": 0.196
+     "shortDays": 0.373,
+     "tankEmptyDays": 0.197
     },
     {
      "name": "p90",
@@ -134,7 +138,9 @@
     "nights": 6177,
     "perfectGainMedianPct": 0,
     "perfectGainMeanPct": 1.7,
-    "totalGainPct": 1.2
+    "totalGainPct": 1.2,
+    "bestGainMedianPct": 2.4,
+    "bestTotalGainPct": 3.5
    }
   },
   {
@@ -144,21 +150,21 @@
     "lon": 53.75
    },
    "testDays": 1065,
-   "trainMeanLPerDay": 95.2,
+   "trainMeanLPerDay": 80.9,
    "worstMonth": 2,
    "worstMonthP90LPerDay": 0,
-   "testShareOfRated": 0.456,
+   "testShareOfRated": 0.387,
    "plans": [
     {
      "name": "brochure",
      "units": 1,
-     "shortDays": 0.57,
-     "tankEmptyDays": 0.431
+     "shortDays": 0.583,
+     "tankEmptyDays": 0.447
     },
     {
      "name": "average",
      "units": 2,
-     "shortDays": 0.352,
+     "shortDays": 0.353,
      "tankEmptyDays": 0.188
     },
     {
@@ -178,7 +184,9 @@
     "nights": 6177,
     "perfectGainMedianPct": -0.1,
     "perfectGainMeanPct": 1.2,
-    "totalGainPct": 1.3
+    "totalGainPct": 1.3,
+    "bestGainMedianPct": 4.7,
+    "bestTotalGainPct": 5.7
    }
   },
   {
@@ -188,22 +196,22 @@
     "lon": 53.75
    },
    "testDays": 1065,
-   "trainMeanLPerDay": 167.9,
+   "trainMeanLPerDay": 122.1,
    "worstMonth": 2,
    "worstMonthP90LPerDay": 4.9,
-   "testShareOfRated": 0.802,
+   "testShareOfRated": 0.581,
    "plans": [
     {
      "name": "brochure",
      "units": 1,
-     "shortDays": 0.313,
-     "tankEmptyDays": 0.161
+     "shortDays": 0.325,
+     "tankEmptyDays": 0.162
     },
     {
      "name": "average",
      "units": 1,
-     "shortDays": 0.313,
-     "tankEmptyDays": 0.161
+     "shortDays": 0.325,
+     "tankEmptyDays": 0.162
     },
     {
      "name": "p90",
@@ -222,7 +230,9 @@
     "nights": 6177,
     "perfectGainMedianPct": 0,
     "perfectGainMeanPct": 2.2,
-    "totalGainPct": 1.4
+    "totalGainPct": 1.4,
+    "bestGainMedianPct": 2.3,
+    "bestTotalGainPct": 3.6
    }
   },
   {
@@ -232,10 +242,10 @@
     "lon": 53.25
    },
    "testDays": 1065,
-   "trainMeanLPerDay": 315.5,
+   "trainMeanLPerDay": 191.3,
    "worstMonth": 1,
    "worstMonthP90LPerDay": 63.6,
-   "testShareOfRated": 1.501,
+   "testShareOfRated": 0.89,
    "plans": [
     {
      "name": "brochure",
@@ -266,7 +276,9 @@
     "nights": 6177,
     "perfectGainMedianPct": -0.2,
     "perfectGainMeanPct": 0.9,
-    "totalGainPct": 0.8
+    "totalGainPct": 0.8,
+    "bestGainMedianPct": 2.2,
+    "bestTotalGainPct": 3.8
    }
   },
   {
@@ -276,21 +288,21 @@
     "lon": 52.75
    },
    "testDays": 1065,
-   "trainMeanLPerDay": 207.4,
+   "trainMeanLPerDay": 142.1,
    "worstMonth": 2,
    "worstMonthP90LPerDay": 8.5,
-   "testShareOfRated": 0.997,
+   "testShareOfRated": 0.678,
    "plans": [
     {
      "name": "brochure",
      "units": 1,
-     "shortDays": 0.205,
+     "shortDays": 0.214,
      "tankEmptyDays": 0.087
     },
     {
      "name": "average",
      "units": 1,
-     "shortDays": 0.205,
+     "shortDays": 0.214,
      "tankEmptyDays": 0.087
     },
     {
@@ -310,7 +322,9 @@
     "nights": 6177,
     "perfectGainMedianPct": 0,
     "perfectGainMeanPct": 2,
-    "totalGainPct": 1.2
+    "totalGainPct": 1.2,
+    "bestGainMedianPct": 2.1,
+    "bestTotalGainPct": 3.4
    }
   },
   {
@@ -320,21 +334,21 @@
     "lon": 51.75
    },
    "testDays": 1065,
-   "trainMeanLPerDay": 236.4,
+   "trainMeanLPerDay": 160.3,
    "worstMonth": 1,
    "worstMonthP90LPerDay": 9.3,
-   "testShareOfRated": 1.126,
+   "testShareOfRated": 0.754,
    "plans": [
     {
      "name": "brochure",
      "units": 1,
-     "shortDays": 0.159,
+     "shortDays": 0.16,
      "tankEmptyDays": 0.074
     },
     {
      "name": "average",
      "units": 1,
-     "shortDays": 0.159,
+     "shortDays": 0.16,
      "tankEmptyDays": 0.074
     },
     {
@@ -354,7 +368,9 @@
     "nights": 6177,
     "perfectGainMedianPct": 0.2,
     "perfectGainMeanPct": 2,
-    "totalGainPct": 1.5
+    "totalGainPct": 1.5,
+    "bestGainMedianPct": 2.8,
+    "bestTotalGainPct": 4.4
    }
   },
   {
@@ -364,21 +380,21 @@
     "lon": 53.75
    },
    "testDays": 1065,
-   "trainMeanLPerDay": 100,
+   "trainMeanLPerDay": 84,
    "worstMonth": 3,
    "worstMonthP90LPerDay": 0,
-   "testShareOfRated": 0.478,
+   "testShareOfRated": 0.4,
    "plans": [
     {
      "name": "brochure",
      "units": 1,
-     "shortDays": 0.546,
-     "tankEmptyDays": 0.403
+     "shortDays": 0.561,
+     "tankEmptyDays": 0.42
     },
     {
      "name": "average",
      "units": 2,
-     "shortDays": 0.33,
+     "shortDays": 0.331,
      "tankEmptyDays": 0.165
     },
     {
@@ -398,7 +414,9 @@
     "nights": 6177,
     "perfectGainMedianPct": -0.1,
     "perfectGainMeanPct": 1.2,
-    "totalGainPct": 1.3
+    "totalGainPct": 1.3,
+    "bestGainMedianPct": 4.7,
+    "bestTotalGainPct": 5.6
    }
   }
  ]
