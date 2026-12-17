@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSite } from '../lib/SiteContext'
-import { solarElevation } from '../lib/sun'
+import { solarElevation } from '../../model/sun'
 import { skyFor } from './skyPalette'
 
 /** Optional ?sky=HH:MM previews the sky at that time today, Asia/Dubai (UTC+4, no DST). */
