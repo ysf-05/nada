@@ -86,3 +86,14 @@ export const REASON_THRESHOLDS = { humidRh: 60, dryRh: 40, windyKmh: 25, cloudyP
 
 /** Cross-check shown on the Method page. SOURCE: filmsPMC9120194. */
 export const CROSS_CHECK = { label: 'Salt–biomass films', uRange: [0.64, 0.96], rhRange: [15, 30] }
+
+/**
+ * Default drinking-water need: 2 litres per adult per day.
+ * SOURCE: WHO Guidelines for drinking-water quality, 4th ed. incorporating the
+ * 1st and 2nd addenda (2022), ch. 8: default adult consumption of 2 L/day.
+ */
+export const DRINKING_L_PER_PERSON_DAY = 2
+export const WHO_GDWQ = {
+  label: 'WHO Guidelines for drinking-water quality, 4th ed. (2022), chapter 8',
+  url: 'https://www.ncbi.nlm.nih.gov/books/n/who352532/ch8/',
+}

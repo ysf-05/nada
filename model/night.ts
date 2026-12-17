@@ -71,7 +71,8 @@ export function forecastNight(
 ): NightForecast {
   const [start, end] = nightWindow(now)
   const idx = w.time.map((t, i) => (t >= start && t <= end ? i : -1)).filter((i) => i >= 0)
-  if (idx.length < 12) throw new Error('forecast does not cover tonight')
+  // Need at least 15:00 to 09:00 next day to cover uptake and closing
+  if (idx.length < 19) throw new Error('forecast does not cover tonight')
 
   const time = idx.map((i) => w.time[i])
   const rhGap = fillGaps(idx.map((i) => w.rh[i]))

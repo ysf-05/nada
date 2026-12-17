@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   calibrate, cleanSeries, fillGaps, forecastNight, integrateUptake, isExtrapolated,
-  nightWindow, parseLocalTimes, uEq, localParts, ISOTHERM, type HourlyWeather,
+  nightWindow, parseLocalTimes, uEq, localParts, ISOTHERM, sizeKit, forecastNights, type HourlyWeather,
 } from './index'
 
 describe('isotherm', () => {
@@ -165,5 +165,28 @@ describe('calibrate', () => {
     const r = calibrate(cleanSeries(make(2, 1).slice(0, 3)), gel)
     expect(r.warnings).toContain('too-few-points')
     expect(Number.isNaN(r.tauH)).toBe(true)
+  })
+})
+
+describe('kit sizing', () => {
+  it('rounds trays up and orders the range', () => {
+    const r = sizeKit(14, 7, [{ low: 0.02, mid: 0.05, high: 0.1 }])!
+    expect(r.trays).toEqual({ low: 20, mid: 40, high: 100 })
+    expect(r.litres.mid).toBeCloseTo(40 * 0.05 * 7, 9)
+  })
+  it('averages several forecast nights', () => {
+    const r = sizeKit(1, 1, [{ low: 0.1, mid: 0.2, high: 0.3 }, { low: 0.3, mid: 0.4, high: 0.5 }])!
+    expect(r.perTrayNight.mid).toBeCloseTo(0.3, 9)
+    expect(r.forecastNightsUsed).toBe(2)
+  })
+  it('returns null for an empty need and infinite trays for zero yield', () => {
+    expect(sizeKit(0, 7, [{ low: 0.1, mid: 0.1, high: 0.1 }])).toBeNull()
+    expect(sizeKit(1, 1, [{ low: 0, mid: 0.1, high: 0.2 }])!.trays.high).toBe(Infinity)
+  })
+  it('stops at the first night the forecast does not cover', () => {
+    // synthetic data runs 16–18 Dec; the night of the 18th lacks its morning
+    const nights = forecastNights(syntheticWeather(humidNight), LIWA, NOW, { dryGelGrams: 100, areaM2: 0.04 })
+    expect(nights.length).toBe(1)
+    expect(localParts(nights[0].uncover).d).toBe(17)
   })
 })
