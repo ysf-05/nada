@@ -2,7 +2,7 @@
 
 # Nada · ندى
 
-**Forecast, coach, and measure atmospheric water harvested from Al Dhafra's desert air — with a low-cost, zero-electricity hydrogel tray.**
+**How much water can the air at a site in Al Dhafra really give? Nada answers with P50/P90 yields from 17 years of weather, for water-from-air machines and passive trays, and corrects them with an on-site measuring kit.**
 
 Built for **Tatweer Hackathon Edition 2 · Track 1: Environment**  
 Bilingual **English & Arabic (RTL)** · Live **Open-Meteo** Forecasts · **ESP32 + Cloudflare D1** Telemetry
@@ -19,18 +19,26 @@ Bilingual **English & Arabic (RTL)** · Live **Open-Meteo** Forecasts · **ESP32
 
 ---
 
-## Why Nada?
+## What Nada does
 
-Passive hygroscopic hydrogel trays (CaCl₂-loaded polyacrylamide or salt–biomass films) can capture drinking water overnight from desert air using **zero electricity**: open the tray after sunset as relative humidity climbs, close it before dawn, and let midday solar heat condense the captured moisture into a collection cup.
+| Page | What it does |
+| :--- | :--- |
+| **Site check** (home) | Pick a site. See a water-from-air machine's share of its rated output in an average year, and monthly P50 (typical day) and P90 (9 days in 10) output for a machine and a passive tray, from 2010 to 2026 hourly ERA5 weather. |
+| **Plan** | Size a supply for a number of people: machines sized three ways, replayed on every day since 2010; the tank each fleet size needs (sequent-peak storage); trays; or a tank alone. |
+| **Certificate** | A printable one-page water yield summary for a site, every number badged, limits stated. |
+| **Proof** | The backtest, with its rules committed before any data was downloaded ([RULES.md](docs/proof/RULES.md), [RESULTS.md](docs/proof/RESULTS.md)). |
+| **Measure** | The ESP32 kit's live readings, forecast vs measured, and calibration. These measured nights are what correct the long-term figures for a site. |
+| **Observatory** | Map of measuring sites with their error and totals, with CSV export. |
+| **Tonight / Coach** | Tonight's forecast and timings for a passive tray (secondary). |
+| **Method** | Equations, parameters with sources or `ASSUMPTION` tags, limits, hardware. |
 
-In practice, passive trays fail when operators guess the timing or expect laboratory numbers on dry nights. **Nada (ندى — "dew")** turns passive atmospheric water harvesting into a reliable daily ritual for **Al Dhafra, UAE** (Liwa Village, Tal Moreeb, Madinat Zayed, Ruwais, Marawah, Sila, and any GPS location):
+## What the backtest found
 
-1. **Forecasts tonight's harvest** from live Open-Meteo hourly weather using a published sorption isotherm and first-order uptake kinetics — complete with low/mid/high uncertainty bands and plausibility flags.
-2. **Coaches the operator across four desert skies** (Sunset uncover → Night uptake → Sunrise close → Day solar release) with browser reminders and `.ics` calendar exports.
-3. **Measures and calibrates real trays** via a low-cost ESP32 + HX711 load-cell + SHT31 sensor kit posting to a Cloudflare Workers + D1 backend — and runs a physics-driven simulation mode until hardware is connected.
-4. **Maps regional evidence across Al Dhafra** on an interactive MapLibre GL map with live accuracy tracking and provenance-tagged CSV exports.
+All values are **Modelled** (ERA5 + Nada's models, mid case); see [RESULTS.md](docs/proof/RESULTS.md) for every site.
 
----
+- **Sizing from the brochure leaves sites short.** A site needing 100 L/day, sized at one Watergen GEN-M1 from its 220 L/day rating, ran its 200 L tank dry on 0.3% of held-out days (2024 to 2026) on the Marawah coast and on 43% in Liwa Village.
+- **Inland, no fleet of machines alone is enough.** In Liwa the model gives days in the cool, dry months when a machine makes nothing, so a tank sized to those spells is needed. The Plan page shows the tank each fleet size needs.
+- **Forecasting barely helps a passive tray.** Knowing each night's weather perfectly adds only 0.3% to 1.5% water over a fixed 18:00 to 07:00 timer. Nada no longer presents forecasting as the reason to use it.
 
 ## Visual Tour
 
@@ -61,18 +69,13 @@ Every figure in Nada carries a provenance badge so judges, researchers, and oper
 
 ---
 
-## What the App Does
+## Long-term yield
 
-| Screen | Purpose |
-| :--- | :--- |
-| **Tonight** | Select an Al Dhafra site (or use device GPS). View tonight's expected grams per tray with uncertainty range, a **Good / Fair / Poor** verdict with weather reasons, optimal uncover-to-close window, plausibility flags, and the predicted uptake curve. |
-| **Coach** | Four timed steps synced to tonight's forecast — *Uncover at dusk*, *Capture overnight*, *Close at dawn*, *Collect in midday sun* — paired with an animated tray cross-section, browser notifications, and one-click `.ics` calendar export. |
-| **Tray** | Live single-tray telemetry: captured water (g), humidity (%), temperature (°C), real-time uptake curve vs. mid estimate, forecast error by night, one-click local `(τ, k)` model calibration, and weighed-cup logging. Includes multi-site simulated playback synced to the live sky. |
-| **Network** | Interactive Al Dhafra MapLibre GL map with sky-reactive styling, Yield / Accuracy / Total lenses, site inspector card, summary KPIs, sortable site table, and provenance-separated CSV exports. |
-| **Kit** | Size a community or camp deployment: trays needed and expected litres over *N* nights at any Al Dhafra site against WHO drinking-water baselines (2 L/adult/day) or custom targets. |
-| **Method** | Full model equations, parameter table generated directly from [`model/params.ts`](model/params.ts) with literature citations or `ASSUMPTION` tags, explicit limitations, and the ESP32 hardware build guide. |
-
----
+- **Weather:** hourly ERA5 reanalysis 2010 to 2026 for nine sites, downloaded by the `Fetch climate data` workflow (`scripts/fetch-climate.mjs`) into `data/era5/`.
+- **Machine:** output scales with the water the air holds above the saturation of a cold coil, anchored to the [Watergen GEN-M1](https://www.watergen.com/wp-content/uploads/2020/10/Watergen-GEN-M1-Spec.pdf) rated point (220 L/day at 26.6 °C, 60% RH; runs at 15 to 40 °C, RH ≥ 15%). Coil temperature 10 / 7 / 4 °C is an `ASSUMPTION`. No output cap, so likely optimistic.
+- **Tray:** every night through the sorption model below.
+- **P50 / P90:** per calendar month, the median day and the day reached on 9 days in 10.
+- **On-site correction:** the ratio of measured to modelled water over a kit's nights scales the long-term record (measure-correlate-predict).
 
 ## The Physics Model
 
