@@ -37,7 +37,8 @@ function Inner({ width, points, measured, measuredKind = 'measured', windowStart
 
   const t0 = points[0].time, t1 = points[points.length - 1].time
   const x = useMemo(() => scaleTime({ domain: [t0, t1], range: rtl ? [iw, 0] : [0, iw] }), [t0, t1, iw, rtl])
-  const yMax = Math.max(1, ...points.map((p) => p.high), ...(measured ?? []).map((m) => m.grams))
+  const shown = (measured ?? []).filter((m) => m.time >= t0 && m.time <= t1)
+  const yMax = Math.max(1, ...points.map((p) => p.high), ...shown.map((m) => m.grams))
   const y = useMemo(() => scaleLinear({ domain: [0, yMax * 1.08], range: [ih, 0], nice: true }), [yMax, ih])
   const yRh = useMemo(() => scaleLinear({ domain: [0, 100], range: [ih, 0] }), [ih])
 
@@ -108,8 +109,8 @@ function Inner({ width, points, measured, measuredKind = 'measured', windowStart
           )}
           <Area data={points} x={(p) => x(p.time)} y0={(p) => y(p.low)} y1={(p) => y(p.high)} fill={`url(#band-${gid})`} curve={curveMonotoneX} />
           <LinePath data={points} x={(p) => x(p.time)} y={(p) => y(p.mid)} stroke="var(--color-dew)" strokeWidth={1.75} curve={curveMonotoneX} />
-          {measured && measured.length > 1 && (
-            <LinePath data={measured} x={(p) => x(p.time)} y={(p) => y(p.grams)}
+          {shown.length > 1 && (
+            <LinePath data={shown} x={(p) => x(p.time)} y={(p) => y(p.grams)}
               stroke={measuredKind === 'simulated' ? 'var(--color-horizon)' : 'var(--color-ivory)'} strokeWidth={2}
               strokeDasharray={measuredKind === 'simulated' ? '6 3' : undefined} />
           )}

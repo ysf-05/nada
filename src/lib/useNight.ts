@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { forecastNight, type NightForecast } from '../../model'
 import { useSite } from './SiteContext'
-import { loadTray } from './trayConfig'
+import { loadCalibration, loadTray } from './trayConfig'
 import { useForecast, type ForecastState } from './weather'
 
 export type NightState = ForecastState | { status: 'nonight' } | { status: 'ready'; night: NightForecast }
@@ -14,7 +14,7 @@ export function useNight(now: Date = new Date()): NightState {
   return useMemo<NightState>(() => {
     if (fc.status !== 'ok') return fc
     try {
-      return { status: 'ready', night: forecastNight(fc.weather, site, new Date(hourKey * 3600000), loadTray()) }
+      return { status: 'ready', night: forecastNight(fc.weather, site, new Date(hourKey * 3600000), loadTray(), loadCalibration('local')) }
     } catch {
       return { status: 'nonight' }
     }
