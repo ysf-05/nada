@@ -1,0 +1,68 @@
+import { useEffect, useState } from 'react'
+import type { Range } from '@/model'
+
+export interface MonthRow { month: number; days: number; p50: Range; p90: Range; mean: Range }
+
+/** public/data/yield/<site>.json, written by scripts/build-yield.ts */
+export interface SiteYield {
+  site: string
+  source: string
+  grid: { lat: number; lon: number }
+  from: string
+  to: string
+  awg: { unit: string; ratedLPerDay: number; months: MonthRow[]; dailyMid: (number | null)[] }
+  tray: { dryGelGrams: number; areaM2: number; months: MonthRow[]; dailyMidMl: (number | null)[] }
+}
+
+export interface PlanRow { name: 'brochure' | 'average' | 'p90'; units: number | null; shortDays: number | null; tankEmptyDays: number | null }
+export interface SiteProof {
+  site: string
+  grid: { lat: number; lon: number }
+  testDays: number
+  trainMeanLPerDay: number
+  worstMonth: number
+  worstMonthP90LPerDay: number
+  testShareOfRated: number
+  plans: PlanRow[]
+  tray: { nights: number; perfectGainMedianPct: number; perfectGainMeanPct: number; totalGainPct: number }
+}
+export interface Proof { rules: string; needLPerDay: number; tankLitres: number; train: string; test: string; sites: SiteProof[] }
+
+const cache = new Map<string, Promise<unknown>>()
+function load<T>(path: string): Promise<T> {
+  let p = cache.get(path)
+  if (!p) {
+    p = fetch(`${import.meta.env.BASE_URL}${path}`).then((r) => {
+      if (!r.ok) throw new Error(`${path}: ${r.status}`)
+      return r.json()
+    })
+    p.catch(() => cache.delete(path))
+    cache.set(path, p)
+  }
+  return p as Promise<T>
+}
+
+export type Loaded<T> = { status: 'loading' } | { status: 'error' } | { status: 'ok'; data: T }
+
+function useLoad<T>(path: string | null): Loaded<T> {
+  const [s, setS] = useState<Loaded<T>>({ status: 'loading' })
+  useEffect(() => {
+    if (!path) return
+    let live = true
+    setS({ status: 'loading' })
+    load<T>(path).then((data) => live && setS({ status: 'ok', data })).catch(() => live && setS({ status: 'error' }))
+    return () => { live = false }
+  }, [path])
+  return s
+}
+
+export const useSiteYield = (climateId: string) => useLoad<SiteYield>(`data/yield/${climateId}.json`)
+export const useProof = () => useLoad<Proof>('data/proof.json')
+
+/** Mean of the monthly means: a whole-year average per day. */
+export const yearMean = (months: MonthRow[], k: keyof Range = 'mid') =>
+  months.reduce((a, m) => a + m.mean[k] * m.days, 0) / Math.max(1, months.reduce((a, m) => a + m.days, 0))
+
+/** The month with the lowest P90 (mid). */
+export const worstMonth = (months: MonthRow[]) => months.filter((m) => m.days > 0).reduce((a, m) => (m.p90.mid < a.p90.mid ? m : a))
+export const bestMonth = (months: MonthRow[]) => months.filter((m) => m.days > 0).reduce((a, m) => (m.p50.mid > a.p50.mid ? m : a))

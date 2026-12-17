@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
 import { motion } from 'framer-motion'
-import { ChevronDown, Cloud, Compass, FlaskConical, Languages, LocateFixed, Map, MoonStar, Package, Sun, Sunrise, Sunset } from 'lucide-react'
+import { ChevronDown, Cloud, FlaskConical, Gauge, ShieldCheck, Languages, LocateFixed, Map, MoonStar, Package, Sun, Sunrise, Sunset } from 'lucide-react'
 import { useI18n } from '@/i18n/I18n'
 import { useSite } from '@/lib/SiteContext'
 import { SITES } from '@/lib/sites'
@@ -10,13 +10,15 @@ import { LOGO_PALETTES, NadaLogo } from '@/components/nada/NadaLogo'
 import { cn } from '@/lib/utils'
 
 const NAV = [
-  { href: '/', key: 'nav.tonight', icon: MoonStar },
-  { href: '/coach', key: 'nav.coach', icon: Compass },
-  { href: '/tray', key: 'nav.tray', icon: Cloud },
-  { href: '/network', key: 'nav.network', icon: Map },
-  { href: '/kit', key: 'nav.kit', icon: Package },
+  { href: '/', key: 'nav.site', icon: Gauge },
+  { href: '/plan', key: 'nav.plan', icon: Package },
+  { href: '/proof', key: 'nav.proof', icon: ShieldCheck },
+  { href: '/measure', key: 'nav.measure', icon: Cloud },
+  { href: '/observatory', key: 'nav.observatory', icon: Map },
   { href: '/method', key: 'nav.method', icon: FlaskConical },
 ] as const
+
+const ALIAS: Record<string, string> = { '/tray': '/measure', '/coach': '/measure', '/network': '/observatory', '/kit': '/plan', '/certificate': '/', '/tonight': '/' }
 
 export const PHASE_ICON: Record<Phase, typeof Sun> = { sunset: Sunset, night: MoonStar, sunrise: Sunrise, day: Sun }
 
@@ -114,7 +116,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
           <nav aria-label={t('nav.main')} className="veil-soft mx-auto hidden md:flex items-center gap-0.5 rounded-full p-1">
             {NAV.map((n) => {
-              const on = loc === n.href
+              const on = loc === n.href || ALIAS[loc] === n.href
               return (
                 <Link key={n.href} href={n.href} data-testid={`link-nav-${n.key.split('.')[1]}`} className={cn('relative rounded-full px-3.5 py-1.5 text-[13px] transition-colors', on ? 'text-[hsl(232_45%_10%)]' : 'text-[hsl(38_40%_90%/.75)] hover:text-[hsl(38_45%_96%)]')}>
                   {on && <motion.span layoutId="navPill" className="absolute inset-0 rounded-full bg-[hsl(38_50%_92%)]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
@@ -142,7 +144,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* mobile tab bar */}
       <nav aria-label={t('nav.main')} className="veil fixed inset-x-3 bottom-3 z-40 grid grid-cols-6 rounded-2xl p-1 md:hidden">
         {NAV.map((n) => {
-          const on = loc === n.href
+          const on = loc === n.href || ALIAS[loc] === n.href
           const Icon = n.icon
           return (
             <Link key={n.href} href={n.href} data-testid={`link-tab-${n.key.split('.')[1]}`} className={cn('flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px]', on ? 'bg-[hsl(38_50%_92%)] text-[hsl(232_45%_10%)]' : 'text-[hsl(38_40%_90%/.7)]')}>

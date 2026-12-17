@@ -406,3 +406,13 @@ html[dir='rtl'] .eyebrow { letter-spacing: 0.04em; font-size: 0.8rem; }
 .maplibregl-ctrl-attrib a { color: hsl(38 30% 85%) !important; }
 input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 ::selection { background: hsl(28 88% 66% / .35); }
+
+/* Print: the yield certificate on plain paper */
+@media print {
+  header, nav, .no-print, [data-sky-backdrop] { display: none !important; }
+  html, body, .grain { background: #fff !important; color: #111 !important; }
+  .grain::before, .grain::after { display: none !important; }
+  .veil, .veil-soft { background: #fff !important; border: 1px solid #ccc !important; box-shadow: none !important; backdrop-filter: none !important; }
+  .text-sky, .certificate * { color: #111 !important; text-shadow: none !important; }
+  .certificate section { break-inside: avoid; }
+}

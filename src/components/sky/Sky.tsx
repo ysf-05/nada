@@ -421,7 +421,7 @@ export function SkyBackdrop() {
   const starry = phase === 'night' || phase === 'sunset'
 
   return (
-    <div className="fixed inset-0 z-0 overflow-hidden bg-[hsl(232_45%_7%)]" aria-hidden>
+    <div data-sky-backdrop className="fixed inset-0 z-0 overflow-hidden bg-[hsl(232_45%_7%)]" aria-hidden>
       {/* Unified desert painting + grounded wildlife container */}
       <motion.div className="absolute -inset-x-[4%] -top-[2%] -bottom-[10%]" style={{ x: tx, y: ty }}>
         <AnimatePresence initial={false}>
