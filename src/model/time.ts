@@ -15,12 +15,22 @@ export function parseLocalTimes(times: string[], utcOffsetSeconds: number): Date
 }
 
 /** Local calendar parts in a time zone. */
-export function localParts(d: Date, tz = TZ): { y: number; mo: number; d: number; h: number; mi: number } {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-GB', {
+// Building an Intl.DateTimeFormat is far slower than using one, and localParts runs for
+// every reading of every simulated night, so one formatter is kept per time zone.
+const formatters = new Map<string, Intl.DateTimeFormat>()
+function formatterFor(tz: string) {
+  let f = formatters.get(tz)
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-GB', {
       timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-    }).formatToParts(d).map((p) => [p.type, p.value]),
-  )
+    })
+    formatters.set(tz, f)
+  }
+  return f
+}
+
+export function localParts(d: Date, tz = TZ): { y: number; mo: number; d: number; h: number; mi: number } {
+  const parts = Object.fromEntries(formatterFor(tz).formatToParts(d).map((p) => [p.type, p.value]))
   return { y: +parts.year, mo: +parts.month, d: +parts.day, h: +parts.hour, mi: +parts.minute }
 }
 
