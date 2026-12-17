@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # Replit writes its internal package mirror into package-lock.json; point it back at the public registry
+      - run: sed -i 's#http://package-firewall.replit.internal/npm/#https://registry.npmjs.org/#g' package-lock.json
       - run: npm ci
       - run: npm test
       - run: npm run build
