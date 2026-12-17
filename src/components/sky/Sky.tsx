@@ -3,7 +3,7 @@ import { useLocation } from 'wouter'
 import { AnimatePresence, motion, useIsPresent, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { localParts } from '@/model'
 import { CelestialBody } from './CelestialBody'
-import { SCENE_SIZES, sceneSrc, sceneSrcSet, warmPhase, wildlifeSrc } from './assets'
+import { sceneSrc, warmPhase, wildlifeSrc } from './assets'
 
 export type Phase = 'sunset' | 'night' | 'sunrise' | 'day'
 export const PHASES: Phase[] = ['sunset', 'night', 'sunrise', 'day']
@@ -428,8 +428,6 @@ export function SkyBackdrop() {
           <motion.img
             key={phase}
             src={sceneSrc(phase)}
-            srcSet={sceneSrcSet(phase)}
-            sizes={SCENE_SIZES}
             fetchPriority="high"
             decoding="async"
             alt=""

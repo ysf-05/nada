@@ -26,11 +26,12 @@
             var g = function (t) { for (var i = 0; i < parts.length; i++) if (parts[i].type === t) return +parts[i].value; return 0 };
             p = ph(g('hour') + g('minute') / 60);
           }
-          var b = '%BASE_URL%opt/scenes/' + p + '-', l = document.createElement('link');
+          // Same width choice as sceneWidth in src/components/sky/assets.ts.
+          var need = Math.max(innerWidth * 1.08, innerHeight * 1.12) * (devicePixelRatio || 1) * 0.9;
+          var w = need <= 960 ? 960 : need <= 1440 ? 1440 : 2048;
+          var l = document.createElement('link');
           l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp'; l.setAttribute('fetchpriority', 'high');
-          l.href = b + '2048.webp';
-          l.setAttribute('imagesrcset', b + '960.webp 960w, ' + b + '1440.webp 1440w, ' + b + '2048.webp 2048w');
-          l.setAttribute('imagesizes', 'max(108vw, 112vh)');
+          l.href = '%BASE_URL%opt/scenes/' + p + '-' + w + '.webp';
           document.head.appendChild(l);
         } catch (e) { /* the app loads the painting itself */ }
       })();
