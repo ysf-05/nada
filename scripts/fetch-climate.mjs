@@ -28,9 +28,13 @@ async function fetchSite(s) {
     `?latitude=${s.lat}&longitude=${s.lon}&start_date=${START}&end_date=${END}` +
     `&hourly=${VARS.join(',')}&models=era5&timezone=Asia%2FDubai&wind_speed_unit=kmh`
   for (let attempt = 1; attempt <= 5; attempt++) {
-    const res = await fetch(url)
-    if (res.ok) return res.json()
-    console.warn(`${s.id}: HTTP ${res.status}, attempt ${attempt}`)
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(120_000) })
+      if (res.ok) return await res.json()
+      console.warn(`${s.id}: HTTP ${res.status}, attempt ${attempt}`)
+    } catch (e) {
+      console.warn(`${s.id}: ${e.cause?.code ?? e.message}, attempt ${attempt}`)
+    }
     await sleep(attempt * 65_000)
   }
   throw new Error(`${s.id}: giving up`)
@@ -41,13 +45,15 @@ const q = (xs, f) => xs.map((v) => (v === null || v === undefined ? null : Math.
 const only = process.argv[2]
 mkdirSync('data/era5', { recursive: true })
 let first = true
+let failed = 0
 for (const s of CLIMATE_SITES) {
   if (only && s.id !== only) continue
   const out = `data/era5/${s.id}.json.gz`
   if (!only && existsSync(out)) { console.log(`${s.id}: exists, skipped`); continue }
   if (!first) await sleep(70_000) // stay well under Open-Meteo's per-minute limit
   first = false
-  const j = await fetchSite(s)
+  let j
+  try { j = await fetchSite(s) } catch (e) { console.error(e.message); failed++; continue }
   const h = j.hourly
   const body = {
     source: 'ERA5 reanalysis (Copernicus C3S) via Open-Meteo archive API, CC BY 4.0',
@@ -60,3 +66,4 @@ for (const s of CLIMATE_SITES) {
   writeFileSync(out, gzipSync(JSON.stringify(body)))
   console.log(`${s.id}: ${h.time.length} hours, grid ${j.latitude},${j.longitude}`)
 }
+if (failed) { console.error(`${failed} site(s) failed`); process.exitCode = 1 }
