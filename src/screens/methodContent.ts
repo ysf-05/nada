@@ -1,0 +1,91 @@
+// Method page copy. Factual only: equations, parameters, limitations, hardware.
+export const METHOD = {
+  en: {
+    model: 'Model',
+    isoTitle: 'Equilibrium uptake',
+    isoText: 'Grams of water per gram of dry gel at relative humidity RH (a fraction from 0 to 1). Fitted through two measured points; outside 30–70% RH it is an extrapolation and is marked unvalidated.',
+    kinTitle: 'Uptake over the night',
+    kinText: 'First-order approach to equilibrium, solved exactly for each hour with that hour’s forecast RH. When RH falls, u falls too (desorption). k scales the isotherm and is 1 until a tray is calibrated.',
+    trayTitle: 'From gel to water',
+    trayText: 'Captured water is what the load cell measures. Liquid collected is modelled until the cup is weighed.',
+    timesTitle: 'Times and verdict',
+    timesText: 'Uncover when the sun sets. Close at the modelled peak, and no later than when the sun clears 5°. Collect after {h} hours of sun (elevation above 15°, cloud below 70%). The verdict compares mid-case uptake with {good} g/g (good) and {fair} g/g (fair).',
+    capTitle: 'Plausibility flag',
+    capText: 'Forecasts above {cap} kg of water per m² per night are flagged, not clipped.',
+    calTitle: 'Calibration',
+    calText: 'For each τ on a log grid from 0.25 to 12 h, k has a closed-form least-squares value because the model is linear in k when uptake starts at zero. The τ with the smallest squared error is kept.',
+    params: 'Parameters',
+    col: { name: 'Parameter', low: 'Low', mid: 'Mid', high: 'High', basis: 'Basis' },
+    assumption: 'Assumption',
+    config: 'Setting',
+    crossCheck: 'Cross-check: {label} reach {u0}–{u1} g/g at {rh0}–{rh1}% RH.',
+    limits: 'Limitations',
+    limitList: [
+      'The isotherm comes from two laboratory points on one family of gels. Home-made gels will differ; the low and high cases cover 0.7× to 1.2×.',
+      'τ, the release fraction and the collection efficiency are assumptions until tray data calibrates them.',
+      'Uptake depends only on RH in this model. Gel temperature, solar heating, wind and dust are not modelled.',
+      'Forecasts are for a grid cell at 2 m height. The air just above a tray on the sand can be more or less humid.',
+      'Load cells drift with temperature. Nada flags readings that fall below the evening baseline.',
+      'Water from salt-loaded gels has not been tested for drinking quality here. Test it before anyone drinks it.',
+      'Verdict thresholds are app choices, not physical constants.',
+    ],
+    hardware: 'Hardware',
+    hwText: 'The tray needs no electricity. This sensing kit only measures it. Parts: ESP32 development board, HX711 amplifier, 5 kg bar load cell, SHT31 humidity and temperature sensor, USB power bank.',
+    wiring: 'Wiring',
+    firmware: 'Firmware posts {device_id, ts, grams, rh, temp_c} every 5 minutes. Sketch: hardware/nada_tray in the repository.',
+    sources: 'Sources',
+  },
+  ar: {
+    model: 'النموذج',
+    isoTitle: 'الامتصاص عند التوازن',
+    isoText: 'غرامات الماء لكل غرام من الجل الجاف عند رطوبة نسبية RH (كسر من 0 إلى 1). المنحنى مُطابق على نقطتين مقيستين؛ خارج نطاق 30–70٪ هو استقراء ويُعلَّم بأنه غير موثّق.',
+    kinTitle: 'الامتصاص خلال الليل',
+    kinText: 'اقتراب من التوازن من الرتبة الأولى، يُحل بدقة لكل ساعة برطوبة تلك الساعة المتوقعة. عندما تنخفض الرطوبة تنخفض u أيضًا. المعامل k يضاعف المنحنى ويساوي 1 حتى تُعايَر الصينية.',
+    trayTitle: 'من الجل إلى الماء',
+    trayText: 'الماء الملتقط هو ما يقيسه حسّاس الوزن. الماء المجموع قيمة نموذجية حتى يوزن الكوب.',
+    timesTitle: 'الأوقات والتقييم',
+    timesText: 'اكشف الصينية عند الغروب. أغلقها عند ذروة النموذج، وقبل أن ترتفع الشمس 5°. اجمع الماء بعد {h} ساعات من الشمس (ارتفاع فوق 15° وغيوم أقل من 70٪). التقييم يقارن الامتصاص الأوسط بـ{good} غ/غ (جيدة) و{fair} غ/غ (متوسطة).',
+    capTitle: 'علامة المعقولية',
+    capText: 'التوقعات التي تتجاوز {cap} كغ ماء لكل م² في الليلة تُعلَّم ولا تُقص.',
+    calTitle: 'المعايرة',
+    calText: 'لكل قيمة τ على شبكة لوغاريتمية من 0.25 إلى 12 ساعة، لـk قيمة مغلقة بطريقة المربعات الصغرى لأن النموذج خطي في k عندما يبدأ الامتصاص من الصفر. نحتفظ بـτ ذات الخطأ الأصغر.',
+    params: 'المعاملات',
+    col: { name: 'المعامل', low: 'أدنى', mid: 'أوسط', high: 'أعلى', basis: 'الأساس' },
+    assumption: 'افتراض',
+    config: 'إعداد',
+    crossCheck: 'للمقارنة: {label} تبلغ {u0}–{u1} غ/غ عند رطوبة {rh0}–{rh1}٪.',
+    limits: 'القيود',
+    limitList: [
+      'منحنى الامتصاص مأخوذ من نقطتين مخبريتين لعائلة واحدة من الجل. الجل المصنوع منزليًا يختلف؛ الحالتان الدنيا والعليا تغطيان 0.7× إلى 1.2×.',
+      'τ ونسبة الإطلاق وكفاءة التجميع افتراضات حتى تعايرها بيانات الصينية.',
+      'الامتصاص في هذا النموذج يعتمد على الرطوبة فقط. حرارة الجل والتسخين الشمسي والرياح والغبار غير ممثّلة.',
+      'التوقعات لخلية شبكية على ارتفاع 2 م. الهواء فوق الصينية على الرمل قد يكون أرطب أو أجف.',
+      'حسّاسات الوزن تنحرف مع الحرارة. تعلّم ندى القراءات التي تنخفض عن وزن المساء.',
+      'لم تُختبر هنا صلاحية ماء الجل المحمّل بالملح للشرب. اختبره قبل أن يشربه أحد.',
+      'حدود التقييم اختيارات في التطبيق وليست ثوابت فيزيائية.',
+    ],
+    hardware: 'العتاد',
+    hwText: 'الصينية لا تحتاج إلى كهرباء. هذه العدّة للقياس فقط. القطع: لوحة ESP32، مضخّم HX711، حسّاس وزن 5 كغ، حسّاس رطوبة وحرارة SHT31، بطارية USB.',
+    wiring: 'التوصيل',
+    firmware: 'البرنامج يرسل {device_id, ts, grams, rh, temp_c} كل 5 دقائق. الملف: hardware/nada_tray في المستودع.',
+    sources: 'المصادر',
+  },
+}
+
+export const WIRING = `Load cell        HX711
+  red    ─────── E+
+  black  ─────── E−
+  white  ─────── A−
+  green  ─────── A+
+
+HX711            ESP32
+  VCC    ─────── 3V3
+  GND    ─────── GND
+  DT     ─────── GPIO 16
+  SCK    ─────── GPIO 4
+
+SHT31            ESP32
+  VIN    ─────── 3V3
+  GND    ─────── GND
+  SDA    ─────── GPIO 21
+  SCL    ─────── GPIO 22`
