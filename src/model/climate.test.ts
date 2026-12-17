@@ -78,3 +78,12 @@ describe('statistics and plans', () => {
     expect(s.tankEmptyDays).toBeCloseTo(1 / 5)
   })
 })
+
+describe('storage needed', () => {
+  it('is the largest run of deficit (sequent peak)', async () => {
+    const { storageNeeded } = await import('./index')
+    expect(storageNeeded([100, 0, 0, 100, 0], 1, 50)).toBe(100)
+    expect(storageNeeded([100, 100], 1, 50)).toBe(0)
+    expect(storageNeeded([0, 0, 0], 5, 10)).toBe(30)
+  })
+})

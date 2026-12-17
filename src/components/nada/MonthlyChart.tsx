@@ -9,7 +9,7 @@ export function MonthlyChart({ months, scale = 1, dp = 0, unit, rated, height = 
 }) {
   const { t, dir, locale } = useI18n()
   const f = useFmt()
-  const mName = (m: number) => new Date(Date.UTC(2025, m - 1, 15)).toLocaleDateString(locale, { month: 'short', timeZone: 'UTC' })
+  const mName = (m: number) => new Date(Date.UTC(2025, m - 1, 15)).toLocaleDateString(locale, { month: typeof window !== 'undefined' && window.innerWidth < 640 ? 'narrow' : 'short', timeZone: 'UTC' })
   const data = months.map((m) => ({
     m: mName(m.month),
     p50: m.p50.mid * scale,

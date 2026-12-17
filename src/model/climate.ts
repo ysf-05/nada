@@ -172,3 +172,16 @@ export function liquidFromGrams(g: Range): Range {
     high: (g.high * RELEASE_FRACTION.high * COLLECTION_EFFICIENCY.high) / 1000,
   }
 }
+
+/**
+ * Storage needed so a supply never runs short over a daily record (sequent-peak method):
+ * the largest running deficit of need over output, in litres.
+ */
+export function storageNeeded(dailyPerUnit: number[], units: number, needPerDay: number): number {
+  let k = 0, max = 0
+  for (const y of dailyPerUnit) {
+    k = Math.max(0, k + needPerDay - y * units)
+    if (k > max) max = k
+  }
+  return max
+}

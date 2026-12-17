@@ -7,6 +7,7 @@ import { SITES, climateFor } from '@/lib/sites'
 import { VERDICT_SHARE, bestMonth, useSiteYield, worstMonth, yearMean, type SiteYield } from '@/lib/yieldData'
 import { Badge, ErrorBox, PageHead, Panel, Skel, Stat, btn, useFmt } from '@/components/nada/bits'
 import { cn } from '@/lib/utils'
+import type { Range } from '@/model'
 
 const chartChunk = import('@/components/nada/MonthlyChart')
 const MonthlyChart = lazy(() => chartChunk.then((m) => ({ default: m.MonthlyChart })))
@@ -37,6 +38,7 @@ export default function SiteCheck() {
 function Ready({ y }: { y: SiteYield }) {
   const { t, locale } = useI18n()
   const f = useFmt()
+  const rng = (r: Range, k = 1) => `${f.n(Math.min(r.low, r.mid, r.high) * k)}–${f.n(Math.max(r.low, r.mid, r.high) * k)}`
   const [view, setView] = useState<'machine' | 'tray'>('machine')
   const rated = y.awg.ratedLPerDay
   const avg = { low: yearMean(y.awg.months, 'low'), mid: yearMean(y.awg.months, 'mid'), high: yearMean(y.awg.months, 'high') }
@@ -44,7 +46,8 @@ function Ready({ y }: { y: SiteYield }) {
   const worst = worstMonth(y.awg.months), best = bestMonth(y.awg.months)
   const tWorst = worstMonth(y.tray.months), tBest = bestMonth(y.tray.months)
   const tAvg = { low: yearMean(y.tray.months, 'low'), mid: yearMean(y.tray.months, 'mid'), high: yearMean(y.tray.months, 'high') }
-  const verdict = share >= VERDICT_SHARE.works ? t('check.verdict.works') : share >= VERDICT_SHARE.part ? t('check.verdict.part', { month: monthName(worst.month, locale) }) : t('check.verdict.rarely')
+  const partKey = worst.p90.mid < 0.05 * rated ? 'check.verdict.partTank' : 'check.verdict.part'
+  const verdict = share >= VERDICT_SHARE.works ? t('check.verdict.works') : share >= VERDICT_SHARE.part ? t(partKey, { month: monthName(worst.month, locale) }) : t('check.verdict.rarely')
 
   return (
     <div className="space-y-6">
@@ -80,18 +83,18 @@ function Ready({ y }: { y: SiteYield }) {
           <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
             <Suspense fallback={<Skel className="h-[280px]" />}><MonthlyChart months={y.awg.months} unit={t('check.perUnitDay')} rated={rated} /></Suspense>
             <div className="grid content-start gap-5">
-              <Stat label={t('check.yearAvg')} value={f.n(avg.mid)} unit={t('check.perUnitDay')} prov="modelled" sub={`${f.n(avg.low)}–${f.n(avg.high)}`} testId="text-awg-avg" />
-              <Stat label={`${t('check.worst')} · ${monthName(worst.month, locale)}`} value={f.n(worst.p90.mid)} unit={t('check.perUnitDay')} prov="modelled" sub={`${f.n(worst.p90.low)}–${f.n(worst.p90.high)}`} />
-              <Stat label={`${t('check.best')} · ${monthName(best.month, locale)}`} value={f.n(best.p50.mid)} unit={t('check.perUnitDay')} prov="modelled" sub={`${f.n(best.p50.low)}–${f.n(best.p50.high)}`} />
+              <Stat label={t('check.yearAvg')} value={f.n(avg.mid)} unit={t('check.perUnitDay')} prov="modelled" sub={rng(avg)} testId="text-awg-avg" />
+              <Stat label={`${t('check.worst')} · ${monthName(worst.month, locale)}`} value={f.n(worst.p90.mid)} unit={t('check.perUnitDay')} prov="modelled" sub={rng(worst.p90)} />
+              <Stat label={`${t('check.best')} · ${monthName(best.month, locale)}`} value={f.n(best.p50.mid)} unit={t('check.perUnitDay')} prov="modelled" sub={rng(best.p50)} />
             </div>
           </div>
         ) : (
           <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
             <Suspense fallback={<Skel className="h-[280px]" />}><MonthlyChart months={y.tray.months} scale={1000} unit={t('check.perTrayNight')} /></Suspense>
             <div className="grid content-start gap-5">
-              <Stat label={t('check.yearAvg')} value={f.n(tAvg.mid * 1000)} unit={t('check.perTrayNight')} prov="modelled" sub={`${f.n(tAvg.low * 1000)}–${f.n(tAvg.high * 1000)}`} />
-              <Stat label={`${t('check.worst')} · ${monthName(tWorst.month, locale)}`} value={f.n(tWorst.p90.mid * 1000)} unit={t('check.perTrayNight')} prov="modelled" sub={`${f.n(tWorst.p90.low * 1000)}–${f.n(tWorst.p90.high * 1000)}`} />
-              <Stat label={`${t('check.best')} · ${monthName(tBest.month, locale)}`} value={f.n(tBest.p50.mid * 1000)} unit={t('check.perTrayNight')} prov="modelled" sub={`${f.n(tBest.p50.low * 1000)}–${f.n(tBest.p50.high * 1000)}`} />
+              <Stat label={t('check.yearAvg')} value={f.n(tAvg.mid * 1000)} unit={t('check.perTrayNight')} prov="modelled" sub={rng(tAvg, 1000)} />
+              <Stat label={`${t('check.worst')} · ${monthName(tWorst.month, locale)}`} value={f.n(tWorst.p90.mid * 1000)} unit={t('check.perTrayNight')} prov="modelled" sub={rng(tWorst.p90, 1000)} />
+              <Stat label={`${t('check.best')} · ${monthName(tBest.month, locale)}`} value={f.n(tBest.p50.mid * 1000)} unit={t('check.perTrayNight')} prov="modelled" sub={rng(tBest.p50, 1000)} />
               <p className="text-xs opacity-70">{t('check.trayNote')}</p>
             </div>
           </div>

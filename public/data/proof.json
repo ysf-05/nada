@@ -1,0 +1,405 @@
+{
+ "rules": "docs/proof/RULES.md",
+ "needLPerDay": 100,
+ "tankLitres": 200,
+ "train": "2010–2023",
+ "test": "2024-01-01 to end of record",
+ "sites": [
+  {
+   "site": "al-mirfa",
+   "grid": {
+    "lat": 24,
+    "lon": 53.5
+   },
+   "testDays": 1065,
+   "trainMeanLPerDay": 235.1,
+   "worstMonth": 2,
+   "worstMonthP90LPerDay": 26.8,
+   "testShareOfRated": 1.116,
+   "plans": [
+    {
+     "name": "brochure",
+     "units": 1,
+     "shortDays": 0.141,
+     "tankEmptyDays": 0.038
+    },
+    {
+     "name": "average",
+     "units": 1,
+     "shortDays": 0.141,
+     "tankEmptyDays": 0.038
+    },
+    {
+     "name": "p90",
+     "units": 4,
+     "shortDays": 0.008,
+     "tankEmptyDays": 0
+    },
+    {
+     "name": "storage",
+     "units": 43,
+     "shortDays": 0.002,
+     "tankEmptyDays": 0
+    }
+   ],
+   "tray": {
+    "nights": 6177,
+    "perfectGainMedianPct": -0.1,
+    "perfectGainMeanPct": 1.3,
+    "totalGainPct": 0.9
+   }
+  },
+  {
+   "site": "delma",
+   "grid": {
+    "lat": 24.5,
+    "lon": 52.25
+   },
+   "testDays": 1065,
+   "trainMeanLPerDay": 322.2,
+   "worstMonth": 1,
+   "worstMonthP90LPerDay": 49.8,
+   "testShareOfRated": 1.529,
+   "plans": [
+    {
+     "name": "brochure",
+     "units": 1,
+     "shortDays": 0.07,
+     "tankEmptyDays": 0.015
+    },
+    {
+     "name": "average",
+     "units": 1,
+     "shortDays": 0.07,
+     "tankEmptyDays": 0.015
+    },
+    {
+     "name": "p90",
+     "units": 3,
+     "shortDays": 0.006,
+     "tankEmptyDays": 0
+    },
+    {
+     "name": "storage",
+     "units": 12,
+     "shortDays": 0,
+     "tankEmptyDays": 0
+    }
+   ],
+   "tray": {
+    "nights": 6177,
+    "perfectGainMedianPct": -0.4,
+    "perfectGainMeanPct": 0.4,
+    "totalGainPct": 0.3
+   }
+  },
+  {
+   "site": "ghayathi",
+   "grid": {
+    "lat": 23.75,
+    "lon": 52.75
+   },
+   "testDays": 1065,
+   "trainMeanLPerDay": 154.8,
+   "worstMonth": 2,
+   "worstMonthP90LPerDay": 1.2,
+   "testShareOfRated": 0.746,
+   "plans": [
+    {
+     "name": "brochure",
+     "units": 1,
+     "shortDays": 0.356,
+     "tankEmptyDays": 0.196
+    },
+    {
+     "name": "average",
+     "units": 1,
+     "shortDays": 0.356,
+     "tankEmptyDays": 0.196
+    },
+    {
+     "name": "p90",
+     "units": 82,
+     "shortDays": 0.019,
+     "tankEmptyDays": 0.001
+    },
+    {
+     "name": "storage",
+     "units": null,
+     "shortDays": null,
+     "tankEmptyDays": null
+    }
+   ],
+   "tray": {
+    "nights": 6177,
+    "perfectGainMedianPct": 0,
+    "perfectGainMeanPct": 1.7,
+    "totalGainPct": 1.2
+   }
+  },
+  {
+   "site": "liwa-village",
+   "grid": {
+    "lat": 23,
+    "lon": 53.75
+   },
+   "testDays": 1065,
+   "trainMeanLPerDay": 95.2,
+   "worstMonth": 2,
+   "worstMonthP90LPerDay": 0,
+   "testShareOfRated": 0.456,
+   "plans": [
+    {
+     "name": "brochure",
+     "units": 1,
+     "shortDays": 0.57,
+     "tankEmptyDays": 0.431
+    },
+    {
+     "name": "average",
+     "units": 2,
+     "shortDays": 0.352,
+     "tankEmptyDays": 0.188
+    },
+    {
+     "name": "p90",
+     "units": null,
+     "shortDays": null,
+     "tankEmptyDays": null
+    },
+    {
+     "name": "storage",
+     "units": null,
+     "shortDays": null,
+     "tankEmptyDays": null
+    }
+   ],
+   "tray": {
+    "nights": 6177,
+    "perfectGainMedianPct": -0.1,
+    "perfectGainMeanPct": 1.2,
+    "totalGainPct": 1.3
+   }
+  },
+  {
+   "site": "madinat-zayed",
+   "grid": {
+    "lat": 23.75,
+    "lon": 53.75
+   },
+   "testDays": 1065,
+   "trainMeanLPerDay": 167.9,
+   "worstMonth": 2,
+   "worstMonthP90LPerDay": 4.9,
+   "testShareOfRated": 0.802,
+   "plans": [
+    {
+     "name": "brochure",
+     "units": 1,
+     "shortDays": 0.313,
+     "tankEmptyDays": 0.161
+    },
+    {
+     "name": "average",
+     "units": 1,
+     "shortDays": 0.313,
+     "tankEmptyDays": 0.161
+    },
+    {
+     "name": "p90",
+     "units": 21,
+     "shortDays": 0.014,
+     "tankEmptyDays": 0.001
+    },
+    {
+     "name": "storage",
+     "units": null,
+     "shortDays": null,
+     "tankEmptyDays": null
+    }
+   ],
+   "tray": {
+    "nights": 6177,
+    "perfectGainMedianPct": 0,
+    "perfectGainMeanPct": 2.2,
+    "totalGainPct": 1.4
+   }
+  },
+  {
+   "site": "marawah",
+   "grid": {
+    "lat": 24.25,
+    "lon": 53.25
+   },
+   "testDays": 1065,
+   "trainMeanLPerDay": 315.5,
+   "worstMonth": 1,
+   "worstMonthP90LPerDay": 63.6,
+   "testShareOfRated": 1.501,
+   "plans": [
+    {
+     "name": "brochure",
+     "units": 1,
+     "shortDays": 0.064,
+     "tankEmptyDays": 0.003
+    },
+    {
+     "name": "average",
+     "units": 1,
+     "shortDays": 0.064,
+     "tankEmptyDays": 0.003
+    },
+    {
+     "name": "p90",
+     "units": 2,
+     "shortDays": 0.009,
+     "tankEmptyDays": 0
+    },
+    {
+     "name": "storage",
+     "units": 6,
+     "shortDays": 0.002,
+     "tankEmptyDays": 0
+    }
+   ],
+   "tray": {
+    "nights": 6177,
+    "perfectGainMedianPct": -0.2,
+    "perfectGainMeanPct": 0.9,
+    "totalGainPct": 0.8
+   }
+  },
+  {
+   "site": "ruwais",
+   "grid": {
+    "lat": 24,
+    "lon": 52.75
+   },
+   "testDays": 1065,
+   "trainMeanLPerDay": 207.4,
+   "worstMonth": 2,
+   "worstMonthP90LPerDay": 8.5,
+   "testShareOfRated": 0.997,
+   "plans": [
+    {
+     "name": "brochure",
+     "units": 1,
+     "shortDays": 0.205,
+     "tankEmptyDays": 0.087
+    },
+    {
+     "name": "average",
+     "units": 1,
+     "shortDays": 0.205,
+     "tankEmptyDays": 0.087
+    },
+    {
+     "name": "p90",
+     "units": 12,
+     "shortDays": 0.012,
+     "tankEmptyDays": 0
+    },
+    {
+     "name": "storage",
+     "units": null,
+     "shortDays": null,
+     "tankEmptyDays": null
+    }
+   ],
+   "tray": {
+    "nights": 6177,
+    "perfectGainMedianPct": 0,
+    "perfectGainMeanPct": 2,
+    "totalGainPct": 1.2
+   }
+  },
+  {
+   "site": "sila",
+   "grid": {
+    "lat": 24,
+    "lon": 51.75
+   },
+   "testDays": 1065,
+   "trainMeanLPerDay": 236.4,
+   "worstMonth": 1,
+   "worstMonthP90LPerDay": 9.3,
+   "testShareOfRated": 1.126,
+   "plans": [
+    {
+     "name": "brochure",
+     "units": 1,
+     "shortDays": 0.159,
+     "tankEmptyDays": 0.074
+    },
+    {
+     "name": "average",
+     "units": 1,
+     "shortDays": 0.159,
+     "tankEmptyDays": 0.074
+    },
+    {
+     "name": "p90",
+     "units": 11,
+     "shortDays": 0.016,
+     "tankEmptyDays": 0
+    },
+    {
+     "name": "storage",
+     "units": null,
+     "shortDays": null,
+     "tankEmptyDays": null
+    }
+   ],
+   "tray": {
+    "nights": 6177,
+    "perfectGainMedianPct": 0.2,
+    "perfectGainMeanPct": 2,
+    "totalGainPct": 1.5
+   }
+  },
+  {
+   "site": "tal-moreeb",
+   "grid": {
+    "lat": 23,
+    "lon": 53.75
+   },
+   "testDays": 1065,
+   "trainMeanLPerDay": 100,
+   "worstMonth": 3,
+   "worstMonthP90LPerDay": 0,
+   "testShareOfRated": 0.478,
+   "plans": [
+    {
+     "name": "brochure",
+     "units": 1,
+     "shortDays": 0.546,
+     "tankEmptyDays": 0.403
+    },
+    {
+     "name": "average",
+     "units": 2,
+     "shortDays": 0.33,
+     "tankEmptyDays": 0.165
+    },
+    {
+     "name": "p90",
+     "units": null,
+     "shortDays": null,
+     "tankEmptyDays": null
+    },
+    {
+     "name": "storage",
+     "units": null,
+     "shortDays": null,
+     "tankEmptyDays": null
+    }
+   ],
+   "tray": {
+    "nights": 6177,
+    "perfectGainMedianPct": -0.1,
+    "perfectGainMeanPct": 1.2,
+    "totalGainPct": 1.3
+   }
+  }
+ ]
+}

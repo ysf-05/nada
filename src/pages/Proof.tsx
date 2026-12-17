@@ -34,11 +34,11 @@ function Ready({ p }: { p: ProofData }) {
         <h2 className="font-display text-2xl md:text-3xl">{t('proof.t1', { need: p.needLPerDay, tank: p.tankLitres })}</h2>
         <p className="mt-2 text-xs opacity-70">{t('proof.t1sub', { train: p.train, test: p.test })} <Badge kind="modelled" /></p>
         <div className="mt-5 overflow-x-auto">
-          <table className="num w-full min-w-[640px] text-sm" data-testid="table-test1">
+          <table className="num w-full min-w-[760px] text-sm" data-testid="table-test1">
             <thead><tr className="text-xs opacity-70">
               <th className="py-2 text-start font-medium">{t('proof.site')}</th>
               <th className="py-2 text-end font-medium">{t('proof.share')}</th>
-              {(['brochure', 'average', 'p90'] as const).map((k) => <th key={k} className="py-2 text-end font-medium">{t(`plan.${k}` as 'plan.p90')}<div className="font-normal opacity-80">{t('plan.machines')} · {t('plan.empty')}</div></th>)}
+              {(['brochure', 'average', 'p90', 'storage'] as const).map((k) => <th key={k} className="py-2 text-end font-medium">{t(`plan.${k}` as 'plan.p90')}<div className="font-normal opacity-80">{t('plan.machines')} · {t('plan.empty')}</div></th>)}
             </tr></thead>
             <tbody>{sites.map((s) => (
               <tr key={s.site} className="border-t border-[hsl(38_40%_90%/.08)]">
@@ -46,7 +46,7 @@ function Ready({ p }: { p: ProofData }) {
                 <td className="py-2 text-end">{pct(s.testShareOfRated)}</td>
                 {s.plans.map((pl) => (
                   <td key={pl.name} className={cn('py-2 text-end', pl.tankEmptyDays === null ? 'opacity-60' : pl.tankEmptyDays > 0 ? 'text-[hsl(6_82%_78%)]' : 'text-[hsl(166_68%_78%)]')}>
-                    {pl.units === null ? t('plan.none') : `${pl.units} · ${pct(pl.tankEmptyDays)}`}
+                    {pl.units === null ? t('proof.none') : `${pl.units} · ${pct(pl.tankEmptyDays)}`}
                   </td>
                 ))}
               </tr>

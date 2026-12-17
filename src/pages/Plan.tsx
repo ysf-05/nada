@@ -5,7 +5,7 @@ import { useI18n } from '@/i18n/I18n'
 import { useSite } from '@/lib/SiteContext'
 import { climateFor } from '@/lib/sites'
 import { useSiteYield, worstMonth, yearMean, type SiteYield } from '@/lib/yieldData'
-import { DRINKING_L_PER_PERSON_DAY, WHO_GDWQ, scorePlan, unitsFor } from '@/model'
+import { DRINKING_L_PER_PERSON_DAY, WHO_GDWQ, scorePlan, storageNeeded, unitsFor } from '@/model'
 import { Badge, ErrorBox, PageHead, Panel, Skel, btn, useFmt } from '@/components/nada/bits'
 import { monthName } from '@/pages/SiteCheck'
 import { cn } from '@/lib/utils'
@@ -46,6 +46,7 @@ function Ready({ y }: { y: SiteYield }) {
     return [mk('brochure', y.awg.ratedLPerDay), mk('average', yearMean(y.awg.months)), mk('p90', worst.p90.mid)]
   }, [need, tank, daily, y, worst])
 
+  const combos = useMemo(() => [1, 2, 3, 5, 10, 20].map((u) => ({ units: u, litres: storageNeeded(daily, u, need) })), [daily, need])
   const trays = { low: unitsFor(need, tWorst.p90.high), mid: unitsFor(need, tWorst.p90.mid), high: unitsFor(need, tWorst.p90.low) }
   const pct = (x: number) => `${f.n(x * 100, x > 0 && x < 0.01 ? 1 : 0)}%`
   const field = (label: string, value: number, set: (n: number) => void, opts: { min?: number; step?: number; testId: string; suffix?: React.ReactNode }) => (
@@ -88,6 +89,19 @@ function Ready({ y }: { y: SiteYield }) {
             })}
           </div>
           <p className="mt-4 text-xs opacity-65">{t('plan.over', { from: y.from, to: y.to })}</p>
+        </Panel>
+
+        <Panel delay={0.08}>
+          <div className="mb-1 flex items-center gap-2 text-sm font-medium"><Container className="h-4 w-4 text-[hsl(36_90%_72%)]" />{t('plan.comboTitle')}<Badge kind="modelled" /></div>
+          <p className="mb-4 text-xs opacity-70">{t('plan.comboSub', { from: y.from, to: y.to })}</p>
+          <div className="overflow-x-auto">
+            <table className="num w-full min-w-[420px] text-sm" data-testid="table-combo">
+              <thead><tr className="text-xs opacity-70"><th className="py-1.5 text-start font-medium">{t('plan.machines')}</th><th className="py-1.5 text-end font-medium">{t('plan.tankNeeded')}</th><th className="py-1.5 text-end font-medium">{t('plan.tankDays')}</th></tr></thead>
+              <tbody>{combos.map((c) => (
+                <tr key={c.units} className="border-t border-[hsl(38_40%_90%/.08)]"><td className="py-1.5">{f.n(c.units)}</td><td className="py-1.5 text-end">{f.n(c.litres)} {t('unit.L')}</td><td className="py-1.5 text-end">{need > 0 ? f.n(c.litres / need, 1) : '—'}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
         </Panel>
 
         <div className="grid gap-6 md:grid-cols-2">

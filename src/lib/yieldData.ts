@@ -14,7 +14,7 @@ export interface SiteYield {
   tray: { dryGelGrams: number; areaM2: number; months: MonthRow[]; dailyMidMl: (number | null)[] }
 }
 
-export interface PlanRow { name: 'brochure' | 'average' | 'p90'; units: number | null; shortDays: number | null; tankEmptyDays: number | null }
+export interface PlanRow { name: 'brochure' | 'average' | 'p90' | 'storage'; units: number | null; shortDays: number | null; tankEmptyDays: number | null }
 export interface SiteProof {
   site: string
   grid: { lat: number; lon: number }

@@ -35,7 +35,7 @@ interface SiteProof {
   worstMonth: number
   worstMonthP90LPerDay: number
   testShareOfRated: number
-  plans: { name: 'brochure' | 'average' | 'p90'; units: number | null; shortDays: number | null; tankEmptyDays: number | null }[]
+  plans: { name: 'brochure' | 'average' | 'p90' | 'storage'; units: number | null; shortDays: number | null; tankEmptyDays: number | null }[]
   tray: { nights: number; perfectGainMedianPct: number; perfectGainMeanPct: number; totalGainPct: number }
 }
 const proofs: SiteProof[] = []
@@ -86,10 +86,21 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json.gz')).sort()) {
     site: s.site, grid: { lat: s.lat, lon: s.lon }, testDays: test.length,
     trainMeanLPerDay: r1(trainMean), worstMonth: worst.month, worstMonthP90LPerDay: r1(worst.p90.mid),
     testShareOfRated: r3(mean(test) / AWG_GEN_M1.ratedLPerDay),
-    plans: [plan('brochure', AWG_GEN_M1.ratedLPerDay), plan('average', trainMean), plan('p90', worst.p90.mid)],
+    plans: [plan('brochure', AWG_GEN_M1.ratedLPerDay), plan('average', trainMean), plan('p90', worst.p90.mid), storagePlan(train.map((d) => d.v.mid), test)],
     tray: { nights: nights.length, perfectGainMedianPct: r1(quantile(gains, 0.5)), perfectGainMeanPct: r1(mean(gains)), totalGainPct: r1((totP / totT - 1) * 100) },
   })
   console.log(`${s.site}: ${awg.length} days, ${nights.length} nights`)
+}
+
+// Test 3 (RULES.md): fewest machines whose tank never ran empty in the training years
+function storagePlan(trainMid: number[], test: number[]): SiteProof['plans'][number] {
+  for (let u = 1; u <= 200; u++) {
+    if (scorePlan(trainMid, u, NEED, TANK).tankEmptyDays === 0) {
+      const sc = scorePlan(test, u, NEED, TANK)
+      return { name: 'storage', units: u, shortDays: r3(sc.shortDays), tankEmptyDays: r3(sc.tankEmptyDays) }
+    }
+  }
+  return { name: 'storage', units: null, shortDays: null, tankEmptyDays: null }
 }
 
 function series(daily: DailyValue[], f: (v: DailyValue['v']) => number): (number | null)[] {
@@ -103,14 +114,14 @@ const proof = { rules: 'docs/proof/RULES.md', needLPerDay: NEED, tankLitres: TAN
 writeFileSync('public/data/proof.json', JSON.stringify(proof, null, 1))
 
 const pct = (x: number | null) => (x === null ? 'n/a' : `${Math.round(x * 1000) / 10}%`)
-const name = (n: string) => ({ brochure: 'Brochure', average: 'Average', p90: 'Nada P90' })[n]
+const name = (n: string) => ({ brochure: 'Brochure', average: 'Average', p90: 'Nada P90', storage: 'Nada storage (Test 3)' })[n]
 let md = `# Proof: results\n\nMade by \`npm run yield\` from \`data/era5/\`, following [RULES.md](RULES.md). All values are Modelled (ERA5 reanalysis + Nada's models), mid case.\n\n`
 md += `## Test 1: sizing a site that needs ${NEED} L/day (GEN-M1 machines, ${TANK} L tank), scored on held-out days\n\n`
 md += `| Site | Test days | Output as share of rated | Plan | Machines | Days short | Days tank empty |\n|---|---|---|---|---|---|---|\n`
 for (const p of proofs) for (const pl of p.plans) {
   md += `| ${p.site} | ${p.testDays} | ${pct(p.testShareOfRated)} | ${name(pl.name)} | ${pl.units ?? 'none enough'} | ${pct(pl.shortDays)} | ${pct(pl.tankEmptyDays)} |\n`
 }
-md += `\n## Test 2: perfect forecast vs a fixed 18:00 to 07:00 timer for a passive tray\n\n| Site | Nights | Median gain | Mean gain | Gain in total water |\n|---|---|---|---|---|\n`
+md += `\nTal Moreeb and Liwa Village fall in the same ERA5 grid cell (23.00° N, 53.75° E), so their rows can differ only through rounding in the stored data.\n\n## Test 2: perfect forecast vs a fixed 18:00 to 07:00 timer for a passive tray\n\n| Site | Nights | Median gain | Mean gain | Gain in total water |\n|---|---|---|---|---|\n`
 for (const p of proofs) md += `| ${p.site} | ${p.tray.nights} | ${p.tray.perfectGainMedianPct}% | ${p.tray.perfectGainMeanPct}% | ${p.tray.totalGainPct}% |\n`
 writeFileSync('docs/proof/RESULTS.md', md)
 console.log(md)
