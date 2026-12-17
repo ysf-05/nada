@@ -33,6 +33,8 @@ export interface NightPoint {
   high: number
   rh: number
   temp: number
+  wind: number
+  cloud: number
   rhFilled: boolean
   extrapolated: boolean
   sunElevation: number
@@ -134,7 +136,7 @@ export function forecastNight(
   const kgPerM2 = grams.mid / 1000 / tray.areaM2
   const points: NightPoint[] = time.map((t, j) => ({
     time: t, low: lowRun[j] * g, mid: midRun[j] * g, high: highRun[j] * g,
-    rh: rh[j] * 100, temp: temp[j], rhFilled: rhGap.filled[j], extrapolated: isExtrapolated(rh[j]), sunElevation: elev[j],
+    rh: rh[j] * 100, temp: temp[j], wind: wind[j], cloud: cloud[j], rhFilled: rhGap.filled[j], extrapolated: isExtrapolated(rh[j]), sunElevation: elev[j],
   }))
 
   return {
