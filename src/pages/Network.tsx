@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import * as maplibregl from 'maplibre-gl'
+import type * as MapLibre from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -15,9 +15,24 @@ import { Switch } from '@/components/ui/switch'
 import { useSky, type Phase } from '@/components/sky/Sky'
 import { cn } from '@/lib/utils'
 
-maplibregl.setWorkerUrl(new URL(maplibreWorkerUrl, location.href).href)
-
 const OPENFREEMAP_LIGHT = 'https://tiles.openfreemap.org/styles/positron'
+
+// MapLibre is most of this page's code. It loads in its own chunk, starting as soon as this
+// page's chunk runs, so the tables and the map preview render without waiting for it.
+// The map style is requested at the same moment so it is cached when the map asks for it.
+let maplibreChunk: Promise<typeof MapLibre> | null = null
+function loadMapLibre() {
+  maplibreChunk ??= import('maplibre-gl').then((m) => {
+    const lib = ((m as { default?: typeof MapLibre }).default ?? m) as typeof MapLibre
+    lib.setWorkerUrl(new URL(maplibreWorkerUrl, location.href).href)
+    return lib
+  })
+  return maplibreChunk
+}
+if (typeof window !== 'undefined') {
+  loadMapLibre().catch(() => { maplibreChunk = null })
+  fetch(OPENFREEMAP_LIGHT, { mode: 'cors', credentials: 'omit' }).catch(() => undefined)
+}
 const AL_DHAFRA_BOUNDS: [[number, number], [number, number]] = [[51.55, 22.8], [54.15, 24.45]]
 const AL_DHAFRA_MAX_BOUNDS: [[number, number], [number, number]] = [[50.6, 22.1], [55.4, 25.1]]
 
@@ -296,8 +311,9 @@ function TrayMap({ measured, simulated, selectedId, onSelect }: {
   const { phase } = useSky()
   const theme = SKY_MAP_THEME[phase]
   const el = useRef<HTMLDivElement>(null)
-  const map = useRef<maplibregl.Map | null>(null)
-  const markers = useRef<maplibregl.Marker[]>([])
+  const map = useRef<MapLibre.Map | null>(null)
+  const markers = useRef(new Map<string, MapLibre.Marker>())
+  const [lib, setLib] = useState<typeof MapLibre | null>(null)
   const loadedStyle = useRef<string | null>(null)
   const [failed, setFailed] = useState(() => !hasWebGL())
   const [ready, setReady] = useState(false)
@@ -305,18 +321,28 @@ function TrayMap({ measured, simulated, selectedId, onSelect }: {
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [zoomedIn, setZoomedIn] = useState(false)
   const [showCredit, setShowCredit] = useState(false)
+  const onSelectRef = useRef(onSelect)
+  useEffect(() => { onSelectRef.current = onSelect }, [onSelect])
 
   const all = useMemo(() => [...measured, ...simulated], [measured, simulated])
   const active = useMemo(() => all.find((r) => r.id === selectedId) ?? all[0] ?? null, [all, selectedId])
 
   // Initialize MapLibre strictly bounded to Al Dhafra
   useEffect(() => {
-    if (failed || !el.current) return
+    if (failed) return
+    let live = true
+    loadMapLibre().then((l) => { if (live) setLib(() => l) }, () => { if (live) setFailed(true) })
+    return () => { live = false }
+  }, [failed])
+
+  useEffect(() => {
+    const maplibregl = lib
+    if (failed || !el.current || !maplibregl) return
     if (!rtlRequested) {
       rtlRequested = true
       maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', true).catch(() => {})
     }
-    let m: maplibregl.Map
+    let m: MapLibre.Map
     try {
       m = new maplibregl.Map({
         container: el.current,
@@ -335,9 +361,10 @@ function TrayMap({ measured, simulated, selectedId, onSelect }: {
     m.on('load', () => { clearTimeout(timer); setReady(true) })
     m.on('zoomend', () => setZoomedIn(m.getZoom() >= 8.3))
     map.current = m
-    return () => { clearTimeout(timer); m.remove(); map.current = null; loadedStyle.current = null }
+    const placed = markers.current
+    return () => { clearTimeout(timer); placed.forEach((x) => x.remove()); placed.clear(); m.remove(); map.current = null; loadedStyle.current = null }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [failed])
+  }, [failed, lib])
 
   // Switch between light & dark vector base styles when sky phase changes between day/sunrise and sunset/night
   useEffect(() => {
@@ -347,7 +374,7 @@ function TrayMap({ measured, simulated, selectedId, onSelect }: {
       loadedStyle.current = theme.style
       m.setStyle(theme.style)
     }
-  }, [theme.style, failed])
+  }, [theme.style, failed, lib])
 
   // Fly camera smoothly when user selects a tray
   useEffect(() => {
@@ -356,7 +383,7 @@ function TrayMap({ measured, simulated, selectedId, onSelect }: {
     const target = all.find((r) => r.id === selectedId)
     if (!target) return
     m.flyTo({ center: [target.lon + 0.12, target.lat], zoom: 9.2, duration: 1100, essential: true })
-  }, [selectedId, all, failed])
+  }, [selectedId, all, failed, lib])
 
   const resetView = () => {
     onSelect(null)
@@ -366,13 +393,18 @@ function TrayMap({ measured, simulated, selectedId, onSelect }: {
   // Render interactive pulsing Al Dhafra tray beacons strictly anchored dead-center on exact GPS coordinates
   useEffect(() => {
     const m = map.current
-    if (!m || failed) return
-    markers.current.forEach((x) => x.remove())
+    if (!m || failed || !lib) return
 
     const maxYield = Math.max(...all.map((r) => rowStats(r).last?.captured ?? 0), 1)
     const maxTotal = Math.max(...all.map((r) => rowStats(r).totalG), 1)
 
-    markers.current = all.map((r) => {
+    // Markers are kept between renders and only their contents change, so hovering a beacon
+    // no longer tears down and rebuilds every marker on the map.
+    const placed = markers.current
+    const keep = new Set(all.map((r) => r.id))
+    placed.forEach((mk, id) => { if (!keep.has(id)) { mk.remove(); placed.delete(id) } })
+
+    all.forEach((r) => {
       const st = rowStats(r)
       const sim = r.provenance === 'simulated'
       const isSel = selectedId === r.id
@@ -392,12 +424,26 @@ function TrayMap({ measured, simulated, selectedId, onSelect }: {
 
       const color = isSel || isHov ? theme.accent : sim ? theme.simColor : theme.measuredColor
       // Outer container lets MapLibre own position:absolute & transform cleanly — zero coordinate drift!
-      const elMarker = document.createElement('div')
-      elMarker.style.cursor = 'pointer'
+      let mk = placed.get(r.id)
+      if (!mk) {
+        const fresh = document.createElement('div')
+        fresh.style.cursor = 'pointer'
+        fresh.setAttribute('data-testid', `marker-${r.id}`)
+        fresh.addEventListener('mouseenter', () => setHoveredId(r.id))
+        fresh.addEventListener('mouseleave', () => setHoveredId((prev) => (prev === r.id ? null : prev)))
+        fresh.addEventListener('click', (e) => {
+          e.stopPropagation()
+          onSelectRef.current(r.id)
+        })
+        mk = new lib.Marker({ element: fresh, anchor: 'center' }).setLngLat([r.lon, r.lat]).addTo(m)
+        placed.set(r.id, mk)
+      } else {
+        mk.setLngLat([r.lon, r.lat])
+      }
+      const elMarker = mk.getElement()
       elMarker.style.zIndex = isSel || isHov ? '10' : '1'
-      elMarker.setAttribute('data-testid', `marker-${r.id}`)
 
-      elMarker.innerHTML = `
+      const html = `
         <div style="position:relative;display:flex;align-items:center;justify-content:center;width:${haloSize}px;height:${haloSize}px;">
           <span style="position:absolute;inset:0;border-radius:9999px;background:${color};opacity:${isSel || isHov ? 0.34 : 0.16};transition:all .25s;"></span>
           <span style="position:relative;width:${isSel || isHov ? 15 : 12}px;height:${isSel || isHov ? 15 : 12}px;border-radius:9999px;border:2px ${sim ? 'dashed' : 'solid'} ${color};background:hsl(232 45% 10% / .9);box-shadow:0 0 ${isSel || isHov ? 22 : 12}px ${color};transition:all .25s;"></span>
@@ -407,17 +453,9 @@ function TrayMap({ measured, simulated, selectedId, onSelect }: {
           </span>
         </div>
       `
-      elMarker.addEventListener('mouseenter', () => setHoveredId(r.id))
-      elMarker.addEventListener('mouseleave', () => setHoveredId((prev) => (prev === r.id ? null : prev)))
-      elMarker.addEventListener('click', (e) => {
-        e.stopPropagation()
-        onSelect(r.id)
-      })
-      return new maplibregl.Marker({ element: elMarker, anchor: 'center' })
-        .setLngLat([r.lon, r.lat])
-        .addTo(m)
+      if (elMarker.dataset.html !== html) { elMarker.innerHTML = html; elMarker.dataset.html = html }
     })
-  }, [all, selectedId, hoveredId, zoomedIn, ready, failed, metric, lang, theme.accent, theme.simColor, theme.measuredColor, t, f, onSelect])
+  }, [all, selectedId, hoveredId, zoomedIn, ready, failed, lib, metric, lang, theme.accent, theme.simColor, theme.measuredColor, t, f])
 
   const proj = (lon: number, lat: number) => ({
     x: ((lon - 51.45) / (54.25 - 51.45)) * 100,
