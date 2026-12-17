@@ -16,7 +16,7 @@ export default function App() {
   return (
     <I18nProvider>
       <SiteProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <Routes>
             <Route element={<Shell />}>
               <Route index element={<Tonight />} />
