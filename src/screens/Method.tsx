@@ -74,20 +74,21 @@ export default function Method() {
 
       <H2>{m.params}</H2>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-sm">
+        <table className="w-full text-sm">
           <thead className="text-ivory-dim">
             <tr className="border-b border-ivory/20">
-              {[m.col.name, m.col.low, m.col.mid, m.col.high, m.col.basis].map((h) => <th key={h} className="py-2 pe-4 text-start font-semibold">{h}</th>)}
+              {[m.col.name, m.col.low, m.col.mid, m.col.high].map((h) => <th key={h} className="py-2 pe-4 text-start font-semibold">{h}</th>)}
+              <th className="hidden py-2 text-start font-semibold md:table-cell">{m.col.basis}</th>
             </tr>
           </thead>
           <tbody className="tabular">
             {rows.map((r, i) => (
               <tr key={i} className="border-b border-ivory/10 align-top">
-                <td className="py-3 pe-4" dir="ltr">{r.name}</td>
+                <td className="py-3 pe-4"><span dir="ltr">{r.name}</span><div className="mt-2 text-xs text-ivory-dim md:hidden">{r.basis}</div></td>
                 <td className="py-3 pe-4">{r.low !== undefined ? n(r.low) : ''}</td>
                 <td className="py-3 pe-4">{n(r.mid)}</td>
                 <td className="py-3 pe-4">{r.high !== undefined ? n(r.high) : ''}</td>
-                <td className="py-3">{r.basis}</td>
+                <td className="hidden py-3 md:table-cell">{r.basis}</td>
               </tr>
             ))}
           </tbody>

@@ -78,11 +78,11 @@ export function Shell() {
 
       <main className="mx-auto max-w-6xl px-5 pt-10 pb-40 md:px-10 md:pt-16">
         <Outlet />
+        <footer className="mt-24 border-t border-ivory/10 pt-6 text-sm md:hidden">
+          <NavLink to="/method" className="text-ivory-dim underline underline-offset-4 hover:text-ivory">{t('nav.method')}</NavLink>
+        </footer>
       </main>
 
-      <NavLink to="/method" className="fixed bottom-[5.25rem] end-5 text-xs text-ivory-dim underline underline-offset-4 md:hidden">
-        {t('nav.method')}
-      </NavLink>
       {/* Mobile tab bar */}
       <nav
         aria-label={t('nav.main')}

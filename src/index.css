@@ -84,3 +84,6 @@ body { min-height: 100dvh; margin: 0; }
   padding: 0.5rem 0.75rem;
 }
 .nada-popup .maplibregl-popup-tip { border-top-color: var(--color-navy); border-bottom-color: var(--color-navy); }
+
+/* Projector and large screens: scale the whole type system up */
+@media (min-width: 1600px) { :root { font-size: 118.75%; } }

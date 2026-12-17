@@ -5,7 +5,9 @@ import { OPEN_METEO_URL } from '../lib/weather'
 import { PageHeader } from '../design/PageHeader'
 import { Figure } from '../design/Figure'
 import { Badge } from '../design/Badge'
-import { UptakeChart } from '../design/UptakeChart'
+import { lazy, Suspense } from 'react'
+// Chart code (visx, d3) loads after the headline numbers
+const UptakeChart = lazy(() => import('../design/UptakeChart').then((m) => ({ default: m.UptakeChart })))
 import { PLAUSIBILITY_KG_PER_M2_NIGHT, SOURCES, TZ } from '../../model'
 
 export default function Tonight() {
@@ -80,7 +82,7 @@ export default function Tonight() {
 
       <section className="mt-16">
         <div className="mb-4 flex items-center gap-2"><h2 className="eyebrow">{t('tonight.curve')}</h2><Badge kind="modelled" /></div>
-        <UptakeChart points={chartPoints} windowStart={n.uncover} windowEnd={n.close} />
+        <Suspense fallback={<div style={{ height: 260 }} />}><UptakeChart points={chartPoints} windowStart={n.uncover} windowEnd={n.close} /></Suspense>
       </section>
 
       <section className="mt-16">
