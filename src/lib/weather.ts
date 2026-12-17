@@ -28,7 +28,7 @@ export function toHourly(r: OMResponse): HourlyWeather {
   }
 }
 
-export async function fetchForecast(lat: number, lon: number, days = 3, signal?: AbortSignal): Promise<HourlyWeather> {
+export async function fetchForecast(lat: number, lon: number, days = 16, signal?: AbortSignal): Promise<HourlyWeather> {
   const key = `nada.om.${lat.toFixed(2)},${lon.toFixed(2)},${days}`
   try {
     const cached = JSON.parse(sessionStorage.getItem(key) ?? 'null') as { at: number; body: OMResponse } | null
@@ -49,7 +49,7 @@ export type ForecastState =
   | { status: 'error'; retry: () => void }
   | { status: 'ok'; weather: HourlyWeather }
 
-export function useForecast(lat: number, lon: number, days = 3): ForecastState {
+export function useForecast(lat: number, lon: number, days = 16): ForecastState {
   const [state, setState] = useState<ForecastState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const retry = useCallback(() => setAttempt((a) => a + 1), [])

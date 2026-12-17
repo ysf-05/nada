@@ -13,12 +13,13 @@ const STOPS: Stop[] = [
     dune: [hex('#3a2839'), hex('#2c1f30'), hex('#1d1524')] },
   { el: -4, top: hex('#141c4a'), mid: hex('#463a70'), low: hex('#d29658'), glow: 0.75, stars: 0.15,
     dune: [hex('#7a4f52'), hex('#5e3b44'), hex('#3d2833')] },
-  { el: 3, top: hex('#1f2c5e'), mid: hex('#7c6385'), low: hex('#eab26a'), glow: 0.85, stars: 0,
+  { el: 3, top: hex('#1f2c5e'), mid: hex('#6a5679'), low: hex('#d9a262'), glow: 0.75, stars: 0,
     dune: [hex('#b9806f'), hex('#94605c'), hex('#6a4247')] },
-  { el: 15, top: hex('#1f3360'), mid: hex('#4f6488'), low: hex('#c9a47c'), glow: 0.35, stars: 0,
-    dune: [hex('#c99282'), hex('#a8736b'), hex('#7a4f52')] },
-  { el: 90, top: hex('#1d3462'), mid: hex('#46608a'), low: hex('#bfa384'), glow: 0.2, stars: 0,
-    dune: [hex('#c99282'), hex('#a8736b'), hex('#7a4f52')] },
+  // Daytime stays deep enough for ivory text to read outdoors
+  { el: 15, top: hex('#1c2f5a'), mid: hex('#3d5079'), low: hex('#8d7a80'), glow: 0.22, stars: 0,
+    dune: [hex('#a8736b'), hex('#8a5a57'), hex('#643f45')] },
+  { el: 90, top: hex('#1b3059'), mid: hex('#3a4e78'), low: hex('#86787f'), glow: 0.12, stars: 0,
+    dune: [hex('#a8736b'), hex('#8a5a57'), hex('#643f45')] },
 ]
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
