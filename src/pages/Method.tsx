@@ -8,7 +8,7 @@ import {
 } from '@/model'
 import { VERDICT_SHARE } from '@/lib/yieldData'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
-import { Badge, PageHead, Panel, useFmt } from '@/components/nada/bits'
+import { Badge, PageHead, Panel, useFmt } from '@/components/thamad/bits'
 
 function Eq({ children }: { children: ReactNode }) {
   return (

@@ -25,7 +25,7 @@ export function buildIcs(items: Reminder[]): string {
   items.forEach((r, i) => {
     lines.push(
       'BEGIN:VEVENT',
-      `UID:nada-${icsDate(r.at)}-${i}@nada`,
+      `UID:thamad-${icsDate(r.at)}-${i}@thamad`,
       `DTSTAMP:${icsDate(new Date())}`,
       `DTSTART:${icsDate(r.at)}`,
       `DTEND:${icsDate(new Date(r.at.getTime() + 15 * 60000))}`,

@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n/I18n'
 import { useSite } from '@/lib/SiteContext'
 import { SITES } from '@/lib/sites'
 import { PHASES, SkyBackdrop, useSky, type Phase } from '@/components/sky/Sky'
-import { LOGO_PALETTES, NadaLogo } from '@/components/nada/NadaLogo'
+import { LOGO_PALETTES, ThamadLogo } from '@/components/thamad/ThamadLogo'
 import { cn } from '@/lib/utils'
 
 const NAV = [
@@ -100,7 +100,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className={cn('sticky top-0 z-30 transition-all duration-300', scrolled ? 'bg-[hsl(232_44%_8%/.78)] backdrop-blur-xl border-b border-[hsl(38_40%_90%/.08)] shadow-[0_12px_32px_-16px_rgba(4,6,16,0.75)] py-3' : 'pt-4 pb-2')}>
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 md:px-8">
           <Link href="/" className="group flex items-center gap-2.5 shrink-0" data-testid="link-home">
-            <NadaLogo />
+            <ThamadLogo />
             <span className="flex items-baseline gap-2">
               <span className="font-display text-2xl italic leading-none">Thamad</span>
               <span

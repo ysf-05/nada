@@ -41,7 +41,7 @@ export const METHOD = {
     hardware: 'Hardware',
     hwText: 'The tray needs no electricity. This sensing kit only measures it. Parts: ESP32 development board, HX711 amplifier, 5 kg bar load cell, SHT31 humidity and temperature sensor, USB power bank.',
     wiring: 'Wiring',
-    firmware: 'Firmware posts {device_id, ts, grams, rh, temp_c} every 5 minutes. Sketch: hardware/nada_tray in the repository.',
+    firmware: 'Firmware posts {device_id, ts, grams, rh, temp_c} every 5 minutes. Sketch: hardware/thamad_tray in the repository.',
     sources: 'Sources',
   },
   ar: {
@@ -85,7 +85,7 @@ export const METHOD = {
     hardware: 'العتاد',
     hwText: 'الصينية لا تحتاج إلى كهرباء. هذه العدّة للقياس فقط. القطع: لوحة ESP32، مضخّم HX711، حسّاس وزن 5 كغ، حسّاس رطوبة وحرارة SHT31، بطارية USB.',
     wiring: 'التوصيل',
-    firmware: 'البرنامج يرسل {device_id, ts, grams, rh, temp_c} كل 5 دقائق. الملف: hardware/nada_tray في المستودع.',
+    firmware: 'البرنامج يرسل {device_id, ts, grams, rh, temp_c} كل 5 دقائق. الملف: hardware/thamad_tray في المستودع.',
     sources: 'المصادر',
   },
 }

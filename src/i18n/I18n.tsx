@@ -13,7 +13,7 @@ interface I18nValue {
 }
 
 const I18nContext = createContext<I18nValue | null>(null)
-const STORAGE_KEY = 'nada.lang'
+const STORAGE_KEY = 'thamad.lang'
 
 function initialLang(): Lang {
   const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null

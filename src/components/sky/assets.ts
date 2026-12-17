@@ -16,7 +16,7 @@ const sceneWidth = (() => {
 
 export const sceneSrc = (p: Phase) => `${base}opt/scenes/${p}-${sceneWidth}.webp`
 
-// 'wildlife/camel-day.png' -> '/nada/opt/wildlife/camel-day.webp'
+// 'wildlife/camel-day.png' -> '/thamad/opt/wildlife/camel-day.webp'
 export const wildlifeSrc = (frame: string) => `${base}opt/${frame.replace(/\.png$/i, '.webp')}`
 
 const warmed = new Map<string, Promise<void>>()

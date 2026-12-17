@@ -7,13 +7,13 @@ import { useTrayConfig, saveCalibration } from '@/lib/trayConfig'
 import { simulateNight, SIM_TRAYS } from '@/lib/simulate'
 import { API_BASE, fetchReadings, fetchSummary, usePolling } from '@/lib/api'
 import { calibrate, cleanSeries, forecastError, localParts, nightlyYields, type CalibrationResult, type NightForecast, type Reading } from '@/model'
-import { Badge, Flag, Panel, btn, useFmt, type Prov } from '@/components/nada/bits'
+import { Badge, Flag, Panel, btn, useFmt, type Prov } from '@/components/thamad/bits'
 import { phaseForHour, useSky, type Phase } from '@/components/sky/Sky'
 import { cn } from '@/lib/utils'
 
 type Src = { kind: 'none' } | { kind: 'sim'; id: string } | { kind: 'dev'; id: string }
 interface Cup { at: string; g: number }
-const CUP_KEY = 'nada.cups'
+const CUP_KEY = 'thamad.cups'
 
 const SIM_ICON_COLOR: Record<Phase, string> = {
   sunset: 'text-[hsl(276_74%_78%)]',

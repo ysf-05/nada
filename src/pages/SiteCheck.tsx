@@ -5,11 +5,11 @@ import { useI18n } from '@/i18n/I18n'
 import { useSite } from '@/lib/SiteContext'
 import { SITES, climateFor } from '@/lib/sites'
 import { VERDICT_SHARE, bestMonth, useSiteYield, worstMonth, yearMean, type SiteYield } from '@/lib/yieldData'
-import { Badge, ErrorBox, PageHead, Panel, Skel, Stat, btn, useFmt } from '@/components/nada/bits'
+import { Badge, ErrorBox, PageHead, Panel, Skel, Stat, btn, useFmt } from '@/components/thamad/bits'
 import { cn } from '@/lib/utils'
 import type { Range } from '@/model'
 
-const chartChunk = import('@/components/nada/MonthlyChart')
+const chartChunk = import('@/components/thamad/MonthlyChart')
 const MonthlyChart = lazy(() => chartChunk.then((m) => ({ default: m.MonthlyChart })))
 
 export function monthName(m: number, locale: string, style: 'long' | 'short' = 'long') {

@@ -1,6 +1,6 @@
 /*
-  Nada tray logger: ESP32 + HX711 load cell + SHT31.
-  Posts {device_id, ts, grams, rh, temp_c} to the Nada API every 5 minutes.
+  Thamad tray logger: ESP32 + HX711 load cell + SHT31.
+  Posts {device_id, ts, grams, rh, temp_c} to the Thamad API every 5 minutes.
 
   Libraries (Arduino Library Manager): HX711 by Bogdan Necula, Adafruit SHT31.
   The tray itself needs no electricity; this kit only measures it.
@@ -15,7 +15,7 @@
 // ---- Edit these ----
 const char* WIFI_SSID = "your-wifi";
 const char* WIFI_PASS = "your-password";
-const char* API_URL   = "https://nada-api.<your-subdomain>.workers.dev/api/ingest";
+const char* API_URL   = "https://thamad-api.<your-subdomain>.workers.dev/api/ingest";
 const char* API_KEY   = "your-ingest-key";
 const char* DEVICE_ID = "liwa-01";
 float CAL_FACTOR      = 420.0;   // raw units per gram; set with a known weight (see README)
@@ -60,7 +60,7 @@ void loop() {
     HTTPClient http;
     http.begin(API_URL);
     http.addHeader("Content-Type", "application/json");
-    http.addHeader("X-Nada-Key", API_KEY);
+    http.addHeader("X-Thamad-Key", API_KEY);
     int code = http.POST(body);
     Serial.printf("POST %d %s\n", code, body.c_str());
     http.end();

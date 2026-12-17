@@ -2,10 +2,10 @@ import { ExternalLink } from 'lucide-react'
 import { useI18n } from '@/i18n/I18n'
 import { SITES } from '@/lib/sites'
 import { useProof, type Proof as ProofData } from '@/lib/yieldData'
-import { Badge, ErrorBox, PageHead, Panel, Skel, useFmt } from '@/components/nada/bits'
+import { Badge, ErrorBox, PageHead, Panel, Skel, useFmt } from '@/components/thamad/bits'
 import { cn } from '@/lib/utils'
 
-const REPO = 'https://github.com/ysf-05/nada/blob/main/'
+const REPO = 'https://github.com/ysf-05/thamad/blob/main/'
 
 export default function Proof() {
   const { t } = useI18n()

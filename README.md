@@ -7,8 +7,8 @@
 Built for **Tatweer Hackathon Edition 2 · Track 1: Environment**  
 Bilingual **English & Arabic (RTL)** · Live **Open-Meteo** Forecasts · **ESP32 + Cloudflare D1** Telemetry
 
-[![Live Demo](https://img.shields.io/badge/Live_App-GitHub_Pages-1f6feb?style=for-the-badge)](https://ysf-05.github.io/nada/)
-[![Track](https://img.shields.io/badge/Tatweer_Hackathon_Ed._2-Track_1:_Environment-d97706?style=for-the-badge)](#why-nada)
+[![Live Demo](https://img.shields.io/badge/Live_App-GitHub_Pages-1f6feb?style=for-the-badge)](https://ysf-05.github.io/thamad/)
+[![Track](https://img.shields.io/badge/Tatweer_Hackathon_Ed._2-Track_1:_Environment-d97706?style=for-the-badge)](#why-thamad)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](LICENSE)
 
 <br />
@@ -107,7 +107,7 @@ Load cell        HX711            HX711            ESP32            SHT31       
   green  ─────── A+                 SCK    ─────── GPIO 4             SCL    ─────── GPIO 22
 ```
 
-- **Firmware**: [`hardware/nada_tray/nada_tray.ino`](hardware/nada_tray/nada_tray.ino) — posts `{ device_id, ts, grams, rh, temp_c }` every 5 minutes via NTP time and `X-Nada-Key`.
+- **Firmware**: [`hardware/thamad_tray/thamad_tray.ino`](hardware/thamad_tray/thamad_tray.ino) — posts `{ device_id, ts, grams, rh, temp_c }` every 5 minutes via NTP time and `X-Thamad-Key`.
 - **Edge API**: [`worker/`](worker/) — Cloudflare Workers + D1 (`devices`, `readings`, `forecasts` in [`worker/schema.sql`](worker/schema.sql)), with a daily 16:00 Gulf-time cron that snapshots prior forecasts so *Forecast vs. Measured* compares against real locked-in predictions.
 
 ---
@@ -125,13 +125,13 @@ npm run build      # TypeScript check + production static bundle in dist/
 
 ### Deploy
 
-- **Web app (GitHub Pages)**: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs `npm ci`, `npm test`, and `npm run build` on every push to `main` and publishes automatically. Add a repository variable `NADA_API` to connect a live Cloudflare Worker.
+- **Web app (GitHub Pages)**: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs `npm ci`, `npm test`, and `npm run build` on every push to `main` and publishes automatically. Add a repository variable `THAMAD_API` to connect a live Cloudflare Worker.
 - **Tray API (Cloudflare Workers + D1)**:
   ```bash
   cd worker
   npm install
   npx wrangler login
-  npx wrangler d1 create nada            # paste database_id into wrangler.toml
+  npx wrangler d1 create thamad            # paste database_id into wrangler.toml
   npm run db:init
   npx wrangler secret put INGEST_KEY
   npm run deploy
@@ -142,10 +142,10 @@ npm run build      # TypeScript check + production static bundle in dist/
 ## Repository Structure
 
 ```text
-nada/
+thamad/
 ├── src/                    # React + TypeScript bilingual (EN / AR RTL) web app
 │   ├── components/
-│   │   ├── nada/           # Sky-reactive NadaLogo, Shell, TrayArt, provenance Badges
+│   │   ├── thamad/           # Sky-reactive ThamadLogo, Shell, TrayArt, provenance Badges
 │   │   └── sky/            # Four-sky Al Dhafra canvas, Sun/Moon arc, wildlife silhouettes
 │   ├── pages/              # Tonight, Coach, Tray, Network, Kit, Method
 │   ├── model/              # Sorption isotherm, kinetics, solar geometry, calibration
@@ -153,7 +153,7 @@ nada/
 │   └── lib/                # Open-Meteo client, tray simulator, CSV & .ics generators
 ├── model/                  # Standalone model package + Vitest unit tests (model.test.ts)
 ├── worker/                 # Cloudflare Workers + D1 telemetry API & cron forecaster
-├── hardware/nada_tray/     # ESP32 + HX711 + SHT31 Arduino firmware
+├── hardware/thamad_tray/     # ESP32 + HX711 + SHT31 Arduino firmware
 ├── public/                 # Al Dhafra sky paintings, wildlife silhouettes, static assets
 └── docs/screenshots/       # Showcase captures across all four sky phases
 ```

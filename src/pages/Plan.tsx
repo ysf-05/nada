@@ -6,7 +6,7 @@ import { useSite } from '@/lib/SiteContext'
 import { climateFor } from '@/lib/sites'
 import { useSiteYield, worstMonth, yearMean, type SiteYield } from '@/lib/yieldData'
 import { DRINKING_L_PER_PERSON_DAY, WHO_GDWQ, scorePlan, storageNeeded, unitsFor } from '@/model'
-import { Badge, ErrorBox, PageHead, Panel, Skel, btn, useFmt } from '@/components/nada/bits'
+import { Badge, ErrorBox, PageHead, Panel, Skel, btn, useFmt } from '@/components/thamad/bits'
 import { monthName } from '@/pages/SiteCheck'
 import { cn } from '@/lib/utils'
 

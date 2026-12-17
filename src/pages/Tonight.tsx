@@ -7,16 +7,16 @@ import { useSite } from '@/lib/SiteContext'
 import { useNight } from '@/lib/useNight'
 import { OPEN_METEO_URL } from '@/lib/weather'
 import { PLAUSIBILITY_KG_PER_M2_NIGHT, type NightForecast } from '@/model'
-import { Badge, ErrorBox, Flag, Panel, Skel, useFmt } from '@/components/nada/bits'
-import { ChartLegend } from '@/components/nada/ChartLegend'
-import { TrayArt } from '@/components/nada/TrayArt'
+import { Badge, ErrorBox, Flag, Panel, Skel, useFmt } from '@/components/thamad/bits'
+import { ChartLegend } from '@/components/thamad/ChartLegend'
+import { TrayArt } from '@/components/thamad/TrayArt'
 import { PHASES, useSky } from '@/components/sky/Sky'
-import { PHASE_ICON } from '@/components/nada/Shell'
+import { PHASE_ICON } from '@/components/thamad/Shell'
 import { cn } from '@/lib/utils'
 
 // The chart library is the heaviest part of the app, so it loads in its own chunk,
 // starting as soon as this page does, alongside the forecast request.
-const chartChunk = import('@/components/nada/UptakeChart')
+const chartChunk = import('@/components/thamad/UptakeChart')
 const UptakeChart = lazy(() => chartChunk.then((m) => ({ default: m.UptakeChart })))
 
 const VERDICT_TONE = { good: 'hsl(168 72% 74%)', fair: 'hsl(40 92% 74%)', poor: 'hsl(6 82% 74%)' }

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { TRAY_DEFAULTS, type Calibration, type Tray } from '@/model'
 
-const KEY = 'nada.tray'
-const CAL_KEY = 'nada.calibration'
+const KEY = 'thamad.tray'
+const CAL_KEY = 'thamad.calibration'
 
 export function loadTray(): Tray {
   try {

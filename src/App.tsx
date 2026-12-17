@@ -7,7 +7,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { I18nProvider, useI18n } from '@/i18n/I18n';
 import { SiteProvider } from '@/lib/SiteContext';
 import { SkyProvider } from '@/components/sky/Sky';
-import { Shell } from '@/components/nada/Shell';
+import { Shell } from '@/components/thamad/Shell';
 import SiteCheck from '@/pages/SiteCheck';
 import { lazyPage, preloadPages } from '@/lib/lazyPage';
 
