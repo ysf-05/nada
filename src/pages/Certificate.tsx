@@ -39,7 +39,7 @@ function Ready({ y }: { y: SiteYield }) {
       <tbody>{rows.map((m) => (
         <tr key={m.month} className="border-t border-[hsl(38_40%_90%/.08)]">
           <td className="py-1.5">{monthName(m.month, locale)}</td>
-          <td className="py-1.5 text-end">{f.n(m.p50.mid * scale, dp)} <span className="opacity-55">({f.n(m.p50.low * scale, dp)}–{f.n(m.p50.high * scale, dp)})</span></td>
+          <td className="py-1.5 text-end">{f.n(m.p50.mid * scale, dp)} <span className="opacity-55">({'\u2066'}{f.n(Math.min(m.p50.low, m.p50.mid, m.p50.high) * scale, dp)}–{f.n(Math.max(m.p50.low, m.p50.mid, m.p50.high) * scale, dp)}{'\u2069'})</span></td>
           <td className="py-1.5 text-end">{f.n(m.p90.mid * scale, dp)}</td>
         </tr>
       ))}</tbody>
@@ -51,7 +51,7 @@ function Ready({ y }: { y: SiteYield }) {
       <div className="no-print flex justify-end"><button onClick={() => window.print()} className={btn.primary} data-testid="button-print"><Printer className="h-4 w-4" />{t('cert.print')}</button></div>
       <Panel className="grid gap-6 md:grid-cols-4">
         <div><div className="eyebrow mb-1">{t('check.shareRated')}</div><div className="num font-display text-4xl">{f.n(share * 100)}%</div><Badge kind="modelled" /></div>
-        <div><div className="eyebrow mb-1">{t('check.worst')}</div><div className="num font-display text-4xl">{f.n(worst.p90.mid)} <span className="text-base">{t('unit.L')}</span></div><span className="text-xs opacity-75">{monthName(worst.month, locale)} · </span><Badge kind="modelled" /></div>
+        <div><div className="eyebrow mb-1">{t('check.worst')}</div><div className="num font-display text-4xl">{f.n(worst.p90.mid)} <span className="text-base">{t('check.perUnitDay')}</span></div><span className="text-xs opacity-75">{monthName(worst.month, locale)} · </span><Badge kind="modelled" /></div>
         <div><div className="eyebrow mb-1">{t('cert.grid')}</div><div className="num text-lg">{f.n(y.grid.lat, 2)}° N, {f.n(y.grid.lon, 2)}° E</div><div className="eyebrow mb-1 mt-3">{t('cert.period')}</div><div className="num text-sm">{y.from} – {y.to} · {t('cert.days', { n: f.n(days) })}</div></div>
         <div><div className="eyebrow mb-1">{t('cert.status')}</div><div className="text-sm">{t('cert.statusUncorrected')}</div></div>
       </Panel>

@@ -38,7 +38,7 @@ export default function SiteCheck() {
 function Ready({ y }: { y: SiteYield }) {
   const { t, locale } = useI18n()
   const f = useFmt()
-  const rng = (r: Range, k = 1) => `${f.n(Math.min(r.low, r.mid, r.high) * k)}–${f.n(Math.max(r.low, r.mid, r.high) * k)}`
+  const rng = (r: Range, k = 1) => `\u2066${f.n(Math.min(r.low, r.mid, r.high) * k)}–${f.n(Math.max(r.low, r.mid, r.high) * k)}\u2069`
   const [view, setView] = useState<'machine' | 'tray'>('machine')
   const rated = y.awg.ratedLPerDay
   const avg = { low: yearMean(y.awg.months, 'low'), mid: yearMean(y.awg.months, 'mid'), high: yearMean(y.awg.months, 'high') }
