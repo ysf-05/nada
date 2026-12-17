@@ -10,7 +10,7 @@ import { API_BASE, fetchSummary, usePolling, type TraySummary } from '@/lib/api'
 import { simulatedNetwork, type NetRow } from '@/lib/simNetwork'
 import { networkCsv } from '@/lib/csv'
 import { downloadText } from '@/lib/reminders'
-import { Badge, Flag, PageHead, Panel, Skel, btn, useFmt } from '@/components/nada/bits'
+import { Badge, Flag, PageHead, Panel, Skel, btn, useFmt } from '@/components/thamad/bits'
 import { Switch } from '@/components/ui/switch'
 import { useSky, type Phase } from '@/components/sky/Sky'
 import { cn } from '@/lib/utils'
@@ -61,7 +61,7 @@ const SKY_MAP_THEME: Record<
   }
 > = {
   sunset: {
-    // Connects to Sunset NadaLogo: burnt amber-orange, golden sand, dusk plum
+    // Connects to Sunset ThamadLogo: burnt amber-orange, golden sand, dusk plum
     style: OPENFREEMAP_LIGHT,
     filter: 'sepia(0.58) hue-rotate(-24deg) saturate(1.22) brightness(0.76) contrast(1.06)',
     vignette: 'radial-gradient(ellipse at 65% 38%, hsl(26 78% 48% / 0.14) 0%, hsl(258 38% 14% / 0.62) 100%)',
@@ -79,7 +79,7 @@ const SKY_MAP_THEME: Record<
     hoverPillBg: 'hsl(256 38% 18% / 0.92)',
   },
   night: {
-    // Connects to Night NadaLogo: moonlit cyan-teal, ice dew, twilight periwinkle
+    // Connects to Night ThamadLogo: moonlit cyan-teal, ice dew, twilight periwinkle
     style: OPENFREEMAP_LIGHT,
     filter: 'invert(0.92) hue-rotate(198deg) saturate(1.42) brightness(0.84) contrast(1.05)',
     vignette: 'radial-gradient(ellipse at 50% 42%, hsl(236 55% 44% / 0.14) 0%, hsl(254 48% 11% / 0.64) 100%)',
@@ -97,7 +97,7 @@ const SKY_MAP_THEME: Record<
     hoverPillBg: 'hsl(234 42% 16% / 0.94)',
   },
   sunrise: {
-    // Connects to Sunrise NadaLogo: soft dawn peach-apricot, warm blush-gold, morning sky-blue
+    // Connects to Sunrise ThamadLogo: soft dawn peach-apricot, warm blush-gold, morning sky-blue
     style: OPENFREEMAP_LIGHT,
     filter: 'sepia(0.26) hue-rotate(-18deg) saturate(0.95) brightness(0.86) contrast(1.05)',
     vignette: 'radial-gradient(ellipse at 50% 45%, transparent 48%, hsl(255 32% 16% / 0.48) 100%)',
@@ -115,7 +115,7 @@ const SKY_MAP_THEME: Record<
     hoverPillBg: 'hsl(274 30% 21% / 0.92)',
   },
   day: {
-    // Connects to Day NadaLogo: oasis turquoise-azure & desert sun-gold
+    // Connects to Day ThamadLogo: oasis turquoise-azure & desert sun-gold
     style: OPENFREEMAP_LIGHT,
     filter: 'sepia(0.32) saturate(0.85) brightness(0.88) contrast(1.04)',
     vignette: 'radial-gradient(ellipse at 50% 45%, transparent 48%, hsl(28 36% 18% / 0.42) 100%)',
@@ -204,15 +204,15 @@ export default function Network() {
 
       {hasMeasured ? (
         <>
-          <Section title={t('network.measuredHeading')} rows={measured} prov="measured" loading={summary.status === 'loading'} error={summary.status === 'error'} note={t('network.totalNote')} empty={t('network.none')} exportLabel={t('network.export')} file="nada-measured.csv" selectedId={selectedId} onSelect={setSelectedId} />
+          <Section title={t('network.measuredHeading')} rows={measured} prov="measured" loading={summary.status === 'loading'} error={summary.status === 'error'} note={t('network.totalNote')} empty={t('network.none')} exportLabel={t('network.export')} file="thamad-measured.csv" selectedId={selectedId} onSelect={setSelectedId} />
           {showSim && (
             <div className="mt-10 border-t border-dashed border-[hsl(330_50%_70%/.3)] pt-10">
-              <Section title={t('network.simHeading')} rows={sim.rows} prov="simulated" loading={sim.status === 'loading'} error={sim.status === 'error'} note={t('network.simNote')} empty={t('network.none')} exportLabel={t('network.exportSim')} file="nada-simulated.csv" selectedId={selectedId} onSelect={setSelectedId} />
+              <Section title={t('network.simHeading')} rows={sim.rows} prov="simulated" loading={sim.status === 'loading'} error={sim.status === 'error'} note={t('network.simNote')} empty={t('network.none')} exportLabel={t('network.exportSim')} file="thamad-simulated.csv" selectedId={selectedId} onSelect={setSelectedId} />
             </div>
           )}
         </>
       ) : (
-        <Section title={t('network.simHeading')} rows={sim.rows} prov="simulated" loading={sim.status === 'loading'} error={sim.status === 'error'} note={t('network.simNote')} empty={t('network.none')} exportLabel={t('network.exportSim')} file="nada-simulated.csv" selectedId={selectedId} onSelect={setSelectedId} />
+        <Section title={t('network.simHeading')} rows={sim.rows} prov="simulated" loading={sim.status === 'loading'} error={sim.status === 'error'} note={t('network.simNote')} empty={t('network.none')} exportLabel={t('network.exportSim')} file="thamad-simulated.csv" selectedId={selectedId} onSelect={setSelectedId} />
       )}
     </div>
   )

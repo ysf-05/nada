@@ -6,7 +6,7 @@ import { useSite } from '@/lib/SiteContext'
 import { useForecast } from '@/lib/weather'
 import { loadTray } from '@/lib/trayConfig'
 import { DRINKING_L_PER_PERSON_DAY, WHO_GDWQ, forecastNights, sizeKit } from '@/model'
-import { Badge, ErrorBox, PageHead, Panel, Skel, btn, useFmt } from '@/components/nada/bits'
+import { Badge, ErrorBox, PageHead, Panel, Skel, btn, useFmt } from '@/components/thamad/bits'
 import { cn } from '@/lib/utils'
 
 type Use = 'drinking' | 'seedling' | 'custom'

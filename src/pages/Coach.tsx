@@ -6,10 +6,10 @@ import { useSite } from '@/lib/SiteContext'
 import { useNight } from '@/lib/useNight'
 import { buildIcs, downloadText, scheduleReminders, type Reminder } from '@/lib/reminders'
 import { RELEASE_SUN_HOURS, type NightForecast } from '@/model'
-import { Badge, ErrorBox, Panel, Skel, Stat, btn, useFmt } from '@/components/nada/bits'
-import { TrayArt } from '@/components/nada/TrayArt'
+import { Badge, ErrorBox, Panel, Skel, Stat, btn, useFmt } from '@/components/thamad/bits'
+import { TrayArt } from '@/components/thamad/TrayArt'
 import { PHASES, useSky } from '@/components/sky/Sky'
-import { PHASE_ICON } from '@/components/nada/Shell'
+import { PHASE_ICON } from '@/components/thamad/Shell'
 import { cn } from '@/lib/utils'
 
 export default function Coach() {
@@ -157,7 +157,7 @@ function Walk({ night }: { night: NightForecast }) {
       <Panel className="mt-10" delay={0.2}>
         <div className="flex flex-wrap items-center gap-3">
           <button onClick={() => void remind()} className={btn.ghost} data-testid="button-remind"><BellRing className="h-4 w-4" /> {t('coach.notify')}</button>
-          <button onClick={() => downloadText('nada-tonight.ics', buildIcs(reminders), 'text/calendar')} className={btn.ghost} data-testid="button-calendar">
+          <button onClick={() => downloadText('thamad-tonight.ics', buildIcs(reminders), 'text/calendar')} className={btn.ghost} data-testid="button-calendar">
             <CalendarPlus className="h-4 w-4" /> {t('coach.calendar')}
           </button>
           <span className="flex items-center gap-2 text-xs opacity-60">{t('coach.timesNote', { site: site.name[lang] })} <Badge kind="modelled" /></span>

@@ -10,7 +10,7 @@ interface SiteValue {
 }
 
 const SiteContext = createContext<SiteValue | null>(null)
-const KEY = 'nada.site'
+const KEY = 'thamad.site'
 
 export function SiteProvider({ children }: { children: ReactNode }) {
   const [site, setSite] = useState<Site>(() => {

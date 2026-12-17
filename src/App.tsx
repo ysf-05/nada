@@ -7,13 +7,17 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { I18nProvider, useI18n } from '@/i18n/I18n';
 import { SiteProvider } from '@/lib/SiteContext';
 import { SkyProvider } from '@/components/sky/Sky';
-import { Shell } from '@/components/nada/Shell';
-import Tonight from '@/pages/Tonight';
+import { Shell } from '@/components/thamad/Shell';
+import SiteCheck from '@/pages/SiteCheck';
 import { lazyPage, preloadPages } from '@/lib/lazyPage';
 
-// Tonight is the landing page and ships with the app; the rest load in their own chunks
+// Site check is the landing page and ships with the app; the rest load in their own chunks
 // and are fetched in the background right after the first paint.
+const Tonight = lazyPage(() => import('@/pages/Tonight'));
 const Coach = lazyPage(() => import('@/pages/Coach'));
+const Plan = lazyPage(() => import('@/pages/Plan'));
+const Certificate = lazyPage(() => import('@/pages/Certificate'));
+const Proof = lazyPage(() => import('@/pages/Proof'));
 const TrayPage = lazyPage(() => import('@/pages/Tray'));
 const Network = lazyPage(() => import('@/pages/Network'));
 const Kit = lazyPage(() => import('@/pages/Kit'));
@@ -38,9 +42,15 @@ function Router() {
     <RoutedErrorBoundary>
       <Suspense fallback={null}>
       <Switch>
-        <Route path="/" component={Tonight} />
+        <Route path="/" component={SiteCheck} />
+        <Route path="/plan" component={Plan} />
+        <Route path="/certificate" component={Certificate} />
+        <Route path="/proof" component={Proof} />
+        <Route path="/tonight" component={Tonight} />
         <Route path="/coach" component={Coach} />
+        <Route path="/measure" component={TrayPage} />
         <Route path="/tray" component={TrayPage} />
+        <Route path="/observatory" component={Network} />
         <Route path="/network" component={Network} />
         <Route path="/kit" component={Kit} />
         <Route path="/method" component={Method} />

@@ -73,13 +73,13 @@ export const LOGO_PALETTES: Record<Phase, LogoPalette> = {
 
 const COLOR_TRANSITION = '1500ms cubic-bezier(0.4, 0, 0.2, 1)'
 
-export function NadaLogo({ className }: { className?: string }) {
+export function ThamadLogo({ className }: { className?: string }) {
   const { phase } = useSky()
   const p = LOGO_PALETTES[phase]
   const uid = useId().replace(/:/g, '')
-  const dropGradId = `nada-drop-${uid}`
-  const duneGradId = `nada-dune-${uid}`
-  const clipId = `nada-clip-${uid}`
+  const dropGradId = `thamad-drop-${uid}`
+  const duneGradId = `thamad-dune-${uid}`
+  const clipId = `thamad-clip-${uid}`
 
   const stopStyle = { transition: `stop-color ${COLOR_TRANSITION}` }
   const strokeStyle = { transition: `stroke ${COLOR_TRANSITION}` }

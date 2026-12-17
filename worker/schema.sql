@@ -1,4 +1,4 @@
--- Nada tray data (Cloudflare D1, free tier)
+-- Thamad tray data (Cloudflare D1, free tier)
 CREATE TABLE IF NOT EXISTS devices (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,

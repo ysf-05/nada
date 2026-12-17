@@ -1,4 +1,4 @@
-name = "nada-api"
+name = "thamad-api"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
@@ -8,7 +8,7 @@ crons = ["0 12 * * *"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "nada"
+database_name = "thamad"
 database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
 
 # Set the ingest key with: npx wrangler secret put INGEST_KEY

@@ -1,0 +1,127 @@
+import { useMemo, useState } from 'react'
+import { motion } from 'framer-motion'
+import { Container, Cpu, Grid3x3 } from 'lucide-react'
+import { useI18n } from '@/i18n/I18n'
+import { useSite } from '@/lib/SiteContext'
+import { climateFor } from '@/lib/sites'
+import { useSiteYield, worstMonth, yearMean, type SiteYield } from '@/lib/yieldData'
+import { DRINKING_L_PER_PERSON_DAY, WHO_GDWQ, scorePlan, storageNeeded, unitsFor } from '@/model'
+import { Badge, ErrorBox, PageHead, Panel, Skel, btn, useFmt } from '@/components/thamad/bits'
+import { monthName } from '@/pages/SiteCheck'
+import { cn } from '@/lib/utils'
+
+export default function Plan() {
+  const { t, lang } = useI18n()
+  const { site } = useSite()
+  const y = useSiteYield(climateFor(site).id)
+  const name = site.id === 'device' ? t('site.device') : site.name[lang]
+  return (
+    <div>
+      <PageHead eyebrow={t('plan.eyebrow')} title={t('plan.title', { site: name })} />
+      {y.status === 'loading' && <Skel className="h-96" />}
+      {y.status === 'error' && <ErrorBox text={t('check.error')} retry={() => location.reload()} label={t('tonight.retry')} />}
+      {y.status === 'ok' && <Ready y={y.data} />}
+    </div>
+  )
+}
+
+function Ready({ y }: { y: SiteYield }) {
+  const { t, locale } = useI18n()
+  const f = useFmt()
+  const [people, setPeople] = useState(50)
+  const [lpp, setLpp] = useState(DRINKING_L_PER_PERSON_DAY)
+  const [tankDays, setTankDays] = useState(2)
+  const [outage, setOutage] = useState(7)
+  const need = people * lpp
+  const tank = need * tankDays
+  const daily = useMemo(() => y.awg.dailyMid.filter((v): v is number => v !== null), [y])
+  const worst = worstMonth(y.awg.months)
+  const tWorst = worstMonth(y.tray.months)
+
+  const plans = useMemo(() => {
+    const mk = (key: 'brochure' | 'average' | 'p90', perUnit: number) => {
+      const units = unitsFor(need, perUnit)
+      return { key, units, score: Number.isFinite(units) && need > 0 ? scorePlan(daily, units, need, tank) : null }
+    }
+    return [mk('brochure', y.awg.ratedLPerDay), mk('average', yearMean(y.awg.months)), mk('p90', worst.p90.mid)]
+  }, [need, tank, daily, y, worst])
+
+  const combos = useMemo(() => [1, 2, 3, 5, 10, 20].map((u) => ({ units: u, litres: storageNeeded(daily, u, need) })), [daily, need])
+  const trays = { low: unitsFor(need, tWorst.p90.high), mid: unitsFor(need, tWorst.p90.mid), high: unitsFor(need, tWorst.p90.low) }
+  const pct = (x: number) => `${f.n(x * 100, x > 0 && x < 0.01 ? 1 : 0)}%`
+  const field = (label: string, value: number, set: (n: number) => void, opts: { min?: number; step?: number; testId: string; suffix?: React.ReactNode }) => (
+    <label className="block text-xs opacity-90">{label}
+      <input type="number" min={opts.min ?? 0} step={opts.step ?? 1} value={value} onChange={(e) => set(Math.max(opts.min ?? 0, Number(e.target.value)))} className={cn(btn.input, 'mt-1')} data-testid={opts.testId} />
+      {opts.suffix}
+    </label>
+  )
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
+      <Panel className="space-y-4 self-start">
+        {field(t('plan.people'), people, setPeople, { min: 1, testId: 'input-people' })}
+        {field(t('plan.perPerson'), lpp, setLpp, { step: 0.5, testId: 'input-lpp', suffix: <span className="mt-1 flex items-center gap-2 opacity-70"><a href={WHO_GDWQ.url} target="_blank" rel="noreferrer" className="underline decoration-dotted">{t('kit.whoNote')}</a><Badge kind="source" /></span> })}
+        <div className="num flex items-center justify-between border-t border-[hsl(38_40%_90%/.1)] pt-4 text-sm"><span className="opacity-75">{t('plan.need')}</span><span className="font-display text-2xl">{f.n(need, 0)} {t('unit.L')}</span></div>
+        {field(`${t('plan.tank')} (${t('unit.L')} = ${tankDays} × ${f.n(need)})`, tankDays, setTankDays, { min: 0, step: 0.5, testId: 'input-tank-days' })}
+        {field(t('plan.outage'), outage, setOutage, { min: 1, testId: 'input-outage' })}
+      </Panel>
+
+      <div className="space-y-6">
+        <Panel delay={0.05}>
+          <div className="mb-4 flex items-center gap-2 text-sm font-medium"><Cpu className="h-4 w-4 text-[hsl(36_90%_72%)]" />{t('plan.machinesTitle')} · {y.awg.unit}<Badge kind="modelled" /></div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {plans.map((p) => {
+              const safe = p.score && p.score.tankEmptyDays === 0
+              return (
+                <motion.div key={p.key} layout className={cn('rounded-2xl border p-4', p.key === 'p90' ? 'border-[hsl(178_45%_62%/.55)] bg-[hsl(178_45%_62%/.07)]' : 'border-[hsl(38_40%_90%/.14)]')} data-testid={`plan-${p.key}`}>
+                  <div className="text-xs opacity-85">{t(`plan.${p.key}` as 'plan.p90')}</div>
+                  {p.score ? (
+                    <>
+                      <div className="num mt-2 font-display text-5xl">{f.n(p.units)}<span className="ms-2 font-sans text-sm opacity-70">{t('plan.machines')}</span></div>
+                      <div className="num mt-3 space-y-1 text-xs">
+                        <div className="flex justify-between"><span className="opacity-75">{t('plan.short')}</span><span>{pct(p.score.shortDays)}</span></div>
+                        <div className={cn('flex justify-between', safe ? 'text-[hsl(166_68%_78%)]' : 'text-[hsl(6_82%_78%)]')}><span className="opacity-90">{t('plan.empty')}</span><span>{pct(p.score.tankEmptyDays)}</span></div>
+                      </div>
+                    </>
+                  ) : <p className="mt-3 text-sm opacity-80">{t('plan.none')}</p>}
+                </motion.div>
+              )
+            })}
+          </div>
+          <p className="mt-4 text-xs opacity-65">{t('plan.over', { from: y.from, to: y.to })}</p>
+        </Panel>
+
+        <Panel delay={0.08}>
+          <div className="mb-1 flex items-center gap-2 text-sm font-medium"><Container className="h-4 w-4 text-[hsl(36_90%_72%)]" />{t('plan.comboTitle')}<Badge kind="modelled" /></div>
+          <p className="mb-4 text-xs opacity-70">{t('plan.comboSub', { from: y.from, to: y.to })}</p>
+          <div className="overflow-x-auto">
+            <table className="num w-full min-w-[420px] text-sm" data-testid="table-combo">
+              <thead><tr className="text-xs opacity-70"><th className="py-1.5 text-start font-medium">{t('plan.machines')}</th><th className="py-1.5 text-end font-medium">{t('plan.tankNeeded')}</th><th className="py-1.5 text-end font-medium">{t('plan.tankDays')}</th></tr></thead>
+              <tbody>{combos.map((c) => (
+                <tr key={c.units} className="border-t border-[hsl(38_40%_90%/.08)]"><td className="py-1.5">{f.n(c.units)}</td><td className="py-1.5 text-end">{f.n(c.litres)} {t('unit.L')}</td><td className="py-1.5 text-end">{need > 0 ? f.n(c.litres / need, 1) : '—'}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </Panel>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <Panel delay={0.1}>
+            <div className="mb-3 flex items-center gap-2 text-sm font-medium"><Grid3x3 className="h-4 w-4 text-[hsl(36_90%_72%)]" />{t('plan.traysTitle')}<Badge kind="modelled" /></div>
+            {Number.isFinite(trays.mid) ? (
+              <>
+                <div className="num font-display text-5xl" data-testid="text-trays">{f.n(trays.mid)}</div>
+                <div className="num mt-1 text-xs opacity-75">{f.n(trays.low)}–{Number.isFinite(trays.high) ? f.n(trays.high) : '∞'} · {f.n(trays.mid * 0.04, 0)} m²</div>
+                <p className="mt-3 text-xs opacity-70">{t('plan.traysSub', { month: monthName(tWorst.month, locale) })}</p>
+              </>
+            ) : <p className="text-sm opacity-80">{t('plan.traysNone')}</p>}
+          </Panel>
+          <Panel delay={0.14}>
+            <div className="mb-3 flex items-center gap-2 text-sm font-medium"><Container className="h-4 w-4 text-[hsl(36_90%_72%)]" />{t('plan.tankTitle')}<Badge kind="modelled" /></div>
+            <div className="num font-display text-5xl" data-testid="text-tank">{f.n(need * outage)}<span className="ms-2 font-sans text-sm opacity-70">{t('unit.L')}</span></div>
+            <p className="mt-3 text-xs opacity-70">{t('plan.tankSub', { days: outage })}</p>
+          </Panel>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -3,7 +3,7 @@ import { motion, useInView } from 'framer-motion'
 import type { Phase } from '@/components/sky/Sky'
 
 /**
- * Refined architectural cross-section of Nada's passive desert hydrogel water harvester.
+ * Refined architectural cross-section of Thamad's passive desert hydrogel water harvester.
  * Uses ONE consistent, painterly brushed-bronze / dark-desert-slate & borosilicate glass
  * material palette that harmonizes with Al Dhafra's oil-painted dunes across every sky phase.
  */

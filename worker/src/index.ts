@@ -1,8 +1,8 @@
 /**
- * Nada tray API: a Cloudflare Worker with a D1 database (both free tier).
+ * Thamad tray API: a Cloudflare Worker with a D1 database (both free tier).
  *
- *   POST /api/ingest     {device_id, ts, grams, rh, temp_c} or an array   (X-Nada-Key)
- *   POST /api/devices    {id, name, lat, lon, site_id?, gel_g?, area_m2?}   (X-Nada-Key)
+ *   POST /api/ingest     {device_id, ts, grams, rh, temp_c} or an array   (X-Thamad-Key)
+ *   POST /api/devices    {id, name, lat, lon, site_id?, gel_g?, area_m2?}   (X-Thamad-Key)
  *   GET  /api/devices
  *   GET  /api/readings?device_id=…&from=ISO&to=ISO
  *   GET  /api/summary    per tray: nightly measured capture, stored forecasts, totals
@@ -22,7 +22,7 @@ interface Device { id: string; name: string; site_id: string | null; lat: number
 const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, OPTIONS',
-  'access-control-allow-headers': 'content-type, x-nada-key',
+  'access-control-allow-headers': 'content-type, x-thamad-key',
 }
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...CORS } })
@@ -118,7 +118,7 @@ export default {
     const url = new URL(req.url)
     try {
       if (req.method === 'POST' && (url.pathname === '/api/ingest' || url.pathname === '/api/devices')) {
-        if (!env.INGEST_KEY || req.headers.get('x-nada-key') !== env.INGEST_KEY) return fail(401, 'missing or wrong X-Nada-Key')
+        if (!env.INGEST_KEY || req.headers.get('x-thamad-key') !== env.INGEST_KEY) return fail(401, 'missing or wrong X-Thamad-Key')
         return url.pathname === '/api/ingest' ? await ingest(req, env) : await registerDevice(req, env)
       }
       if (req.method === 'GET' && url.pathname === '/api/devices') return json(await devices(env))

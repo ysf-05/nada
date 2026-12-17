@@ -29,7 +29,7 @@ export function toHourly(r: OMResponse): HourlyWeather {
 }
 
 export async function fetchForecast(lat: number, lon: number, days = 16, signal?: AbortSignal, pastDays = 1): Promise<HourlyWeather> {
-  const key = `nada.om.${lat.toFixed(2)},${lon.toFixed(2)},${days},${pastDays}`
+  const key = `thamad.om.${lat.toFixed(2)},${lon.toFixed(2)},${days},${pastDays}`
   try {
     const cached = JSON.parse(sessionStorage.getItem(key) ?? 'null') as { at: number; body: OMResponse } | null
     if (cached && Date.now() - cached.at < 30 * 60_000) return toHourly(cached.body)

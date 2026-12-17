@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { NightYield, Reading } from '@/model'
 
 /** Base URL of the tray API (Cloudflare Worker). Unset means no hardware is connected yet. */
-export const API_BASE: string | undefined = (import.meta.env.VITE_NADA_API as string | undefined)?.replace(/\/$/, '') || undefined
+export const API_BASE: string | undefined = (import.meta.env.VITE_THAMAD_API as string | undefined)?.replace(/\/$/, '') || undefined
 
 export interface Device { id: string; name: string; site_id: string | null; lat: number; lon: number; gel_g: number; area_m2: number }
 export interface StoredForecast { night: string; grams_low: number; grams_mid: number; grams_high: number }

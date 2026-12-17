@@ -4,10 +4,11 @@ import { useI18n } from '@/i18n/I18n'
 import { METHOD } from '@/lib/methodContent'
 import { OPEN_METEO_URL } from '@/lib/weather'
 import {
-  COLLECTION_EFFICIENCY, CROSS_CHECK, ISOTHERM, PLAUSIBILITY_KG_PER_M2_NIGHT, RELEASE_FRACTION, RELEASE_SUN_HOURS, SOURCES, TAU_HOURS, TRAY_DEFAULTS, VERDICT_G_PER_G, WHO_GDWQ,
+  COLLECTION_EFFICIENCY, CROSS_CHECK, ISOTHERM, PLAUSIBILITY_KG_PER_M2_NIGHT, RELEASE_FRACTION, RELEASE_SUN_HOURS, SOURCES, TAU_HOURS, TRAY_DEFAULTS, VERDICT_G_PER_G, WHO_GDWQ, AWG_COIL_C, AWG_GEN_M1, AWG_SOURCE,
 } from '@/model'
+import { VERDICT_SHARE } from '@/lib/yieldData'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
-import { Badge, PageHead, Panel, useFmt } from '@/components/nada/bits'
+import { Badge, PageHead, Panel, useFmt } from '@/components/thamad/bits'
 
 function Eq({ children }: { children: ReactNode }) {
   return (
@@ -158,13 +159,24 @@ export default function Method() {
     { name: 'Plausibility (kg/m²)', low: '', mid: `${PLAUSIBILITY_KG_PER_M2_NIGHT}`, high: '', basis: 'PMC13521032', prov: 'source' },
     { name: 'Dry gel (g)', low: '', mid: `${TRAY_DEFAULTS.dryGelGrams}`, high: '', basis: m.config, prov: 'modelled' },
     { name: 'Tray area (m²)', low: '', mid: `${TRAY_DEFAULTS.areaM2}`, high: '', basis: m.config, prov: 'modelled' },
+    { name: `${AWG_GEN_M1.name} rated (L/day @ ${AWG_GEN_M1.ratedTempC} °C, ${AWG_GEN_M1.ratedRh}% RH)`, low: '', mid: `${AWG_GEN_M1.ratedLPerDay}`, high: '', basis: AWG_SOURCE.label, prov: 'source' },
+    { name: `AWG operating range`, low: '', mid: `${AWG_GEN_M1.minTempC}–${AWG_GEN_M1.maxTempC} °C, RH ≥ ${AWG_GEN_M1.minRh}%`, high: '', basis: AWG_SOURCE.label, prov: 'source' },
+    { name: 'AWG coil temperature (°C)', low: `${AWG_COIL_C.low}`, mid: `${AWG_COIL_C.mid}`, high: `${AWG_COIL_C.high}`, basis: m.assumption, prov: 'modelled' },
   ]
-  const sources = [...Object.values(SOURCES), WHO_GDWQ, { label: 'Open-Meteo weather forecast API', url: OPEN_METEO_URL }]
+  const sources = [...Object.values(SOURCES), WHO_GDWQ, AWG_SOURCE, { label: 'Open-Meteo weather forecast API', url: OPEN_METEO_URL }, { label: 'ERA5 hourly reanalysis (Copernicus C3S), via the Open-Meteo historical weather API', url: 'https://open-meteo.com/en/docs/historical-weather-api' }]
   return (
     <div className="mx-auto max-w-4xl">
       <PageHead eyebrow={t('method.eyebrow')} title={t('method.title')} />
       <Panel>
-        <Accordion type="multiple" defaultValue={['model']} className="w-full">
+        <Accordion type="multiple" defaultValue={['yield']} className="w-full">
+          <AccordionItem value="yield" className="border-[hsl(38_40%_90%/.1)]">
+            <AccordionTrigger className="font-display text-2xl hover:no-underline" data-testid="accordion-yield">{m.yieldTitle}</AccordionTrigger>
+            <AccordionContent className="space-y-5 text-sm leading-relaxed opacity-90">
+              {m.yieldItems.map((it) => (
+                <div key={it.title}><h3 className="font-semibold">{it.title}</h3><p className="mt-1.5 text-sm opacity-80">{it.text.replace('{works}', `${VERDICT_SHARE.works * 100}`).replace('{part}', `${VERDICT_SHARE.part * 100}`)}</p></div>
+              ))}
+            </AccordionContent>
+          </AccordionItem>
           <AccordionItem value="model" className="border-[hsl(38_40%_90%/.1)]">
             <AccordionTrigger className="font-display text-2xl hover:no-underline" data-testid="accordion-model">{m.model}</AccordionTrigger>
             <AccordionContent className="space-y-6 text-sm leading-relaxed opacity-90">
