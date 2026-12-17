@@ -113,13 +113,13 @@ function SimView({ id }: { id: string }) {
   const sim = SIM_TRAYS.find((s) => s.id === id)!
   const night = state.status === 'ready' ? state.night : null
   const all = useMemo(() => (night ? simulateNight(night, tray.dryGelGrams, sim.seed) : []), [night, tray.dryGelGrams, sim.seed])
-  const [idx, setIdx] = useState(8)
+  const [idx, setIdx] = useState(1)
   const [playing, setPlaying] = useState(true)
 
   useEffect(() => {
-    setIdx(Math.min(8, Math.max(1, all.length)))
+    setIdx(1)
     setPlaying(true)
-  }, [all.length])
+  }, [all])
 
   useEffect(() => {
     if (!playing || idx >= all.length) return
@@ -149,7 +149,14 @@ function SimView({ id }: { id: string }) {
     <div className="flex flex-wrap items-center gap-2 text-xs">
       <button
         className={cn(btn.ghost, 'px-3 py-1.5 text-xs')}
-        onClick={() => setPlaying((p) => !p)}
+        onClick={() => {
+          if (idx >= all.length) {
+            setIdx(1)
+            setPlaying(true)
+          } else {
+            setPlaying((p) => !p)
+          }
+        }}
         data-testid="button-playpause"
       >
         {playing && idx < all.length ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
