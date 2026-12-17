@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   calibrate, cleanSeries, fillGaps, forecastNight, integrateUptake, isExtrapolated,
-  nightWindow, parseLocalTimes, uEq, localParts, ISOTHERM, sizeKit, forecastNights, type HourlyWeather,
+  nightWindow, parseLocalTimes, uEq, localParts, ISOTHERM, sizeKit, forecastNights, nightlyYields, nightOf, type HourlyWeather,
 } from './index'
 
 describe('isotherm', () => {
@@ -188,5 +188,29 @@ describe('kit sizing', () => {
     const nights = forecastNights(syntheticWeather(humidNight), LIWA, NOW, { dryGelGrams: 100, areaM2: 0.04 })
     expect(nights.length).toBe(1)
     expect(localParts(nights[0].uncover).d).toBe(17)
+  })
+})
+
+describe('measured nightly yields', () => {
+  const at = (iso: string) => new Date(iso + '+04:00').toISOString()
+  const r = (iso: string, grams: number) => ({ device_id: 't1', ts: at(iso), grams, rh: 60, temp_c: 20 })
+  it('groups by local night and measures peak minus evening baseline', () => {
+    const ys = nightlyYields([
+      r('2026-12-16T16:00', 512), r('2026-12-16T18:00', 500), r('2026-12-17T03:00', 640),
+      r('2026-12-17T07:00', 690), r('2026-12-17T10:00', 610),
+      r('2026-12-17T18:00', 505), r('2026-12-18T05:00', 560),
+    ])
+    expect(ys.map((y) => y.night)).toEqual(['2026-12-16', '2026-12-17'])
+    expect(ys[0].captured).toBe(190)
+    expect(ys[1].captured).toBe(55)
+  })
+  it('assigns early-morning readings to the previous night', () => {
+    expect(nightOf(new Date(at('2026-12-17T02:00')))).toBe('2026-12-16')
+    expect(nightOf(new Date(at('2026-12-17T13:00')))).toBeNull()
+  })
+  it('flags readings that fall below the baseline', () => {
+    const ys = nightlyYields([r('2026-12-16T18:00', 500), r('2026-12-17T01:00', 495), r('2026-12-17T05:00', 520)])
+    expect(ys[0].negativeDrift).toBe(true)
+    expect(ys[0].captured).toBe(20)
   })
 })
