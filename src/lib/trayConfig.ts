@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { TRAY_DEFAULTS, type Calibration, type Tray } from '../../model'
+import { TRAY_DEFAULTS, type Calibration, type Tray } from '@/model'
 
 const KEY = 'nada.tray'
 const CAL_KEY = 'nada.calibration'

@@ -1,4 +1,4 @@
-import { atLocal, forecastNight, localParts, nightlyYields, TRAY_DEFAULTS, type NightForecast } from '../../model'
+import { atLocal, forecastNight, localParts, nightlyYields, TRAY_DEFAULTS, type NightForecast } from '@/model'
 import { SITES } from './sites'
 import { fetchForecast } from './weather'
 import { simulateNight, SIM_TRAYS } from './simulate'

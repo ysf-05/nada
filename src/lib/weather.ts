@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { parseLocalTimes, type HourlyWeather } from '../../model'
+import { parseLocalTimes, type HourlyWeather } from '@/model'
 
 export const OPEN_METEO_URL = 'https://open-meteo.com/'
 const VARS = 'temperature_2m,relative_humidity_2m,dew_point_2m,wind_speed_10m,cloud_cover'

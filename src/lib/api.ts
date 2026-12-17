@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { NightYield, Reading } from '../../model'
+import type { NightYield, Reading } from '@/model'
 
 /** Base URL of the tray API (Cloudflare Worker). Unset means no hardware is connected yet. */
 export const API_BASE: string | undefined = (import.meta.env.VITE_NADA_API as string | undefined)?.replace(/\/$/, '') || undefined

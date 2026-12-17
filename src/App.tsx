@@ -1,34 +1,73 @@
-import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { I18nProvider } from './i18n/I18n'
-import { SiteProvider } from './lib/SiteContext'
-import { Shell } from './app/Shell'
-import Tonight from './screens/Tonight'
+import { type ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+import { ErrorBoundary } from '@/components/error-boundary';
+import { Toaster } from '@/components/ui/toaster';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { I18nProvider, useI18n } from '@/i18n/I18n';
+import { SiteProvider } from '@/lib/SiteContext';
+import { SkyProvider } from '@/components/sky/Sky';
+import { Shell } from '@/components/nada/Shell';
+import Tonight from '@/pages/Tonight';
+import Coach from '@/pages/Coach';
+import TrayPage from '@/pages/Tray';
+import Network from '@/pages/Network';
+import Kit from '@/pages/Kit';
+import Method from '@/pages/Method';
 
-// Split by screen so the first visit only downloads Tonight; the map library loads only on Network
-const Coach = lazy(() => import('./screens/Coach'))
-const Tray = lazy(() => import('./screens/Tray'))
-const Network = lazy(() => import('./screens/Network'))
-const Kit = lazy(() => import('./screens/Kit'))
-const Method = lazy(() => import('./screens/Method'))
+const queryClient = new QueryClient();
 
-export default function App() {
+function Lost() {
+  const { t } = useI18n();
   return (
-    <I18nProvider>
-      <SiteProvider>
-        <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Routes>
-            <Route element={<Shell />}>
-              <Route index element={<Tonight />} />
-              <Route path="coach" element={<Suspense fallback={null}><Coach /></Suspense>} />
-              <Route path="tray" element={<Suspense fallback={null}><Tray /></Suspense>} />
-              <Route path="network" element={<Suspense fallback={null}><Network /></Suspense>} />
-              <Route path="kit" element={<Suspense fallback={null}><Kit /></Suspense>} />
-              <Route path="method" element={<Suspense fallback={null}><Method /></Suspense>} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </SiteProvider>
-    </I18nProvider>
-  )
+    <div className="flex min-h-[60vh] flex-col justify-end">
+      <div className="eyebrow mb-3">404</div>
+      <h1 className="font-display text-6xl">{t('notfound.title')}</h1>
+      <Link href="/" className="mt-6 w-fit rounded-full bg-[hsl(28_88%_66%)] px-5 py-2.5 text-sm font-semibold text-[hsl(232_45%_10%)]" data-testid="link-back-home">{t('notfound.back')}</Link>
+    </div>
+  );
 }
+
+function Router() {
+  return (
+    <RoutedErrorBoundary>
+      <Switch>
+        <Route path="/" component={Tonight} />
+        <Route path="/coach" component={Coach} />
+        <Route path="/tray" component={TrayPage} />
+        <Route path="/network" component={Network} />
+        <Route path="/kit" component={Kit} />
+        <Route path="/method" component={Method} />
+        <Route component={Lost} />
+      </Switch>
+    </RoutedErrorBoundary>
+  );
+}
+
+function RoutedErrorBoundary({ children }: { children: ReactNode }) {
+  const [location] = useLocation();
+  return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <I18nProvider>
+        <SiteProvider>
+          <SkyProvider>
+            <TooltipProvider delayDuration={200}>
+              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+                <Shell>
+                  <Router />
+                </Shell>
+              </WouterRouter>
+              <Toaster />
+            </TooltipProvider>
+          </SkyProvider>
+        </SiteProvider>
+      </I18nProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

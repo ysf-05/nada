@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { forecastNight, type NightForecast } from '../../model'
+import { forecastNight, type NightForecast } from '@/model'
 import { useSite } from './SiteContext'
 import { loadCalibration, loadTray } from './trayConfig'
 import { useForecast, type ForecastState } from './weather'
