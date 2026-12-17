@@ -36,7 +36,7 @@ In practice, passive trays fail when operators guess the timing or expect labora
 
 Nada adapts its entire visual atmosphere — sky painting, sun/moon arc, desert wildlife silhouettes, dynamic astrolabe dew-drop emblem, map theme, and provenance palettes — to the four phases of the Al Dhafra day (`?sky=sunset`, `?sky=night`, `?sky=sunrise`, `?sky=day`).
 
-| Tonight · Sunset Forecast | Coach · Dusk-to-Day Ritual |
+| Tonight · Sunset Forecast | Coach · Dusk-to-Day Procedure |
 | :---: | :---: |
 | ![Tonight screen in Sunset mode](docs/screenshots/tonight-sunset.jpg) | ![Coach screen guiding uncover at dusk](docs/screenshots/coach-sunrise.jpg) |
 | **Live Al Dhafra forecast**, Good/Fair/Poor verdict, uncertainty band, and plausibility flags. | **Four-step interactive tray animation**, timed instructions, reminders, and calendar export. |
