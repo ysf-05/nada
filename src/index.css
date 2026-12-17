@@ -74,3 +74,13 @@ body { min-height: 100dvh; margin: 0; }
 }
 
 @keyframes twinkle { 0%, 100% { opacity: var(--o, 0.8); } 50% { opacity: calc(var(--o, 0.8) * 0.35); } }
+
+.nada-popup .maplibregl-popup-content {
+  background: var(--color-navy);
+  color: var(--color-ivory);
+  border: 1px solid rgb(242 235 221 / 0.2);
+  font: 600 0.8125rem/1.4 var(--font-sans);
+  white-space: pre-line;
+  padding: 0.5rem 0.75rem;
+}
+.nada-popup .maplibregl-popup-tip { border-top-color: var(--color-navy); border-bottom-color: var(--color-navy); }

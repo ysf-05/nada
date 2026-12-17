@@ -28,15 +28,15 @@ export function toHourly(r: OMResponse): HourlyWeather {
   }
 }
 
-export async function fetchForecast(lat: number, lon: number, days = 16, signal?: AbortSignal): Promise<HourlyWeather> {
-  const key = `nada.om.${lat.toFixed(2)},${lon.toFixed(2)},${days}`
+export async function fetchForecast(lat: number, lon: number, days = 16, signal?: AbortSignal, pastDays = 1): Promise<HourlyWeather> {
+  const key = `nada.om.${lat.toFixed(2)},${lon.toFixed(2)},${days},${pastDays}`
   try {
     const cached = JSON.parse(sessionStorage.getItem(key) ?? 'null') as { at: number; body: OMResponse } | null
     if (cached && Date.now() - cached.at < 30 * 60_000) return toHourly(cached.body)
   } catch { /* ignore */ }
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-    `&hourly=${VARS}&timezone=Asia%2FDubai&past_days=1&forecast_days=${days}&wind_speed_unit=kmh`
+    `&hourly=${VARS}&timezone=Asia%2FDubai&past_days=${pastDays}&forecast_days=${days}&wind_speed_unit=kmh`
   const res = await fetch(url, { signal })
   if (!res.ok) throw new Error(`Open-Meteo ${res.status}`)
   const body = (await res.json()) as OMResponse
