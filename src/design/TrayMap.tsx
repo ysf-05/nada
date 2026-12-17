@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+// Bundling moves MapLibre away from its worker file, so point it at the worker explicitly
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+
+maplibregl.setWorkerUrl(new URL(workerUrl, location.href).href)
 
 export interface MapTray { id: string; name: string; lat: number; lon: number; simulated: boolean; label: string }
 
