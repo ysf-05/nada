@@ -66,3 +66,6 @@ export const yearMean = (months: MonthRow[], k: keyof Range = 'mid') =>
 /** The month with the lowest P90 (mid). */
 export const worstMonth = (months: MonthRow[]) => months.filter((m) => m.days > 0).reduce((a, m) => (m.p90.mid < a.p90.mid ? m : a))
 export const bestMonth = (months: MonthRow[]) => months.filter((m) => m.days > 0).reduce((a, m) => (m.p50.mid > a.p50.mid ? m : a))
+
+/** ASSUMPTION: verdict thresholds on the average share of rated output (a reading aid, not physics). */
+export const VERDICT_SHARE = { works: 0.5, part: 0.25 }

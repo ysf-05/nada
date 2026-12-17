@@ -4,15 +4,12 @@ import { ArrowRight, FileCheck2, Gauge, MoonStar, Package } from 'lucide-react'
 import { useI18n } from '@/i18n/I18n'
 import { useSite } from '@/lib/SiteContext'
 import { SITES, climateFor } from '@/lib/sites'
-import { bestMonth, useSiteYield, worstMonth, yearMean, type SiteYield } from '@/lib/yieldData'
+import { VERDICT_SHARE, bestMonth, useSiteYield, worstMonth, yearMean, type SiteYield } from '@/lib/yieldData'
 import { Badge, ErrorBox, PageHead, Panel, Skel, Stat, btn, useFmt } from '@/components/nada/bits'
 import { cn } from '@/lib/utils'
 
 const chartChunk = import('@/components/nada/MonthlyChart')
 const MonthlyChart = lazy(() => chartChunk.then((m) => ({ default: m.MonthlyChart })))
-
-/** ASSUMPTION: verdict thresholds on the average share of rated output (a reading aid, not physics). */
-export const VERDICT_SHARE = { works: 0.5, part: 0.25 }
 
 export function monthName(m: number, locale: string, style: 'long' | 'short' = 'long') {
   return new Date(Date.UTC(2025, m - 1, 15)).toLocaleDateString(locale, { month: style, timeZone: 'UTC' })
