@@ -1,1 +1,76 @@
 @import "tailwindcss";
+
+@theme {
+  /* Liwa sky palette */
+  --color-navy: #0a0f26;
+  --color-night: #141a3d;
+  --color-dusk: #2a2a5c;
+  --color-horizon: #e3a857;
+  --color-dune: #c99282;
+  --color-dune-deep: #7a4f52;
+  --color-ivory: #f2ebdd;
+  --color-ivory-dim: #c9c1b2;
+  /* The dew accent: water and data only */
+  --color-dew: #8ed8d0;
+  --color-dew-deep: #3f9e97;
+
+  --font-display: "Newsreader Variable", "Noto Naskh Arabic", Georgia, serif;
+  --font-sans: "Hanken Grotesk Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--letter-spacing: 0.16em;
+}
+
+:root {
+  color-scheme: dark;
+  background: var(--color-navy);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Arabic: swap to Arabic faces first, drop tracking and italics */
+:root[lang="ar"] {
+  --font-display: "Noto Naskh Arabic", "Newsreader Variable", serif;
+  --font-sans: "IBM Plex Sans Arabic", "Hanken Grotesk Variable", system-ui, sans-serif;
+}
+:root[lang="ar"] .eyebrow { letter-spacing: 0; text-transform: none; font-size: 0.8125rem; }
+:root[lang="ar"] em { font-style: normal; color: var(--color-horizon); }
+
+body { min-height: 100dvh; margin: 0; }
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 340;
+  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+}
+.display em { font-style: italic; font-weight: 300; }
+
+.eyebrow {
+  font-size: var(--text-eyebrow);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-ivory-dim);
+}
+
+.tabular { font-variant-numeric: tabular-nums lining-nums; }
+
+:focus-visible {
+  outline: 2px solid var(--color-horizon);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@keyframes twinkle { 0%, 100% { opacity: var(--o, 0.8); } 50% { opacity: calc(var(--o, 0.8) * 0.35); } }
