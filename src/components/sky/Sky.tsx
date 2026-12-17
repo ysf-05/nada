@@ -3,6 +3,7 @@ import { useLocation } from 'wouter'
 import { AnimatePresence, motion, useIsPresent, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { localParts } from '@/model'
 import { CelestialBody } from './CelestialBody'
+import { SCENE_SIZES, sceneSrc, sceneSrcSet, warmPhase, wildlifeSrc } from './assets'
 
 export type Phase = 'sunset' | 'night' | 'sunrise' | 'day'
 export const PHASES: Phase[] = ['sunset', 'night', 'sunrise', 'day']
@@ -150,7 +151,6 @@ function frameForProgress(spec: WildlifeSpec, v: number): number {
 function WildlifeActor({ phase, loc, isAutoAnimPage }: { phase: Phase; loc: string; isAutoAnimPage: boolean }) {
   const isPresent = useIsPresent()
   const w = WILDLIFE[phase]
-  const base = import.meta.env.BASE_URL
 
   const initialRatio = isAutoAnimPage ? 0 : getScrollRatio()
   const animProgress = useMotionValue(initialRatio)
@@ -344,7 +344,8 @@ function WildlifeActor({ phase, loc, isAutoAnimPage }: { phase: Phase; loc: stri
           return (
             <img
               key={src}
-              src={`${base}${src}`}
+              src={wildlifeSrc(src)}
+              decoding="async"
               alt={idx === 0 ? w.alt : ''}
               className={`${idx === 0 ? 'relative' : 'absolute inset-0'} h-auto w-full select-none object-contain`}
               style={{
@@ -363,7 +364,29 @@ function WildlifeActor({ phase, loc, isAutoAnimPage }: { phase: Phase; loc: stri
 }
 
 export function SkyBackdrop() {
-  const { phase } = useSky()
+  const { phase: wanted } = useSky()
+  // Show a new phase only once its painting and animal frames are decoded, so the crossfade
+  // never starts on a half-loaded image. Cached phases switch on the same frame.
+  const [phase, setPhase] = useState<Phase>(wanted)
+  useEffect(() => {
+    if (wanted === phase) return
+    let live = true
+    const go = () => { if (live) setPhase(wanted) }
+    const t = setTimeout(go, 2500)
+    warmPhase(wanted, WILDLIFE[wanted].frames).then(go)
+    return () => { live = false; clearTimeout(t) }
+  }, [wanted, phase])
+
+  // After the first paint, fetch the other three phases in the background.
+  useEffect(() => {
+    const later = (fn: () => void) => ('requestIdleCallback' in window ? window.requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1200))
+    later(() => {
+      warmPhase(phase, WILDLIFE[phase].frames).then(() => {
+        PHASES.filter((p) => p !== phase).reduce((chain, p) => chain.then(() => warmPhase(p, WILDLIFE[p].frames)), Promise.resolve())
+      })
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [loc] = useLocation()
   const isAutoAnimPage = loc === '/coach' || loc === '/kit'
 
@@ -396,7 +419,6 @@ export function SkyBackdrop() {
   }, [mx, my])
 
   const starry = phase === 'night' || phase === 'sunset'
-  const base = import.meta.env.BASE_URL
 
   return (
     <div className="fixed inset-0 z-0 overflow-hidden bg-[hsl(232_45%_7%)]" aria-hidden>
@@ -405,7 +427,11 @@ export function SkyBackdrop() {
         <AnimatePresence initial={false}>
           <motion.img
             key={phase}
-            src={`${base}scenes/${phase}.jpg`}
+            src={sceneSrc(phase)}
+            srcSet={sceneSrcSet(phase)}
+            sizes={SCENE_SIZES}
+            fetchPriority="high"
+            decoding="async"
             alt=""
             className="absolute inset-0 h-full w-full object-cover object-bottom"
             initial={{ opacity: 0 }}

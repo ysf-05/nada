@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 worker/node_modules
 worker/.wrangler
+
+# WebP copies made by scripts/optimize-images.mjs
+public/opt

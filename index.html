@@ -12,6 +12,29 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Nada (ندى) — Al Dhafra Water Harvesting" />
     <meta name="twitter:description" content="Nada (ندى) — Al Dhafra Water Harvesting — dew forecasts, a dusk-to-day tray coach and regional evidence for no-power hydrogel trays." />
+    <script>
+      // Start downloading tonight's sky painting before the app's JavaScript arrives.
+      // Mirrors phaseForHour() and the ?sky= preview in src/components/sky/Sky.tsx.
+      (function () {
+        try {
+          var ph = function (x) { return x >= 16.75 && x < 19 ? 'sunset' : x >= 19 || x < 5 ? 'night' : x < 7.5 ? 'sunrise' : 'day' };
+          var q = new URLSearchParams(location.search).get('sky'), p = null, m;
+          if (q && /^(sunset|night|sunrise|day)$/.test(q)) p = q;
+          else if (q && (m = /^(\d{1,2}):?(\d{2})?$/.exec(q))) p = ph((+m[1] % 24) + (+(m[2] || 0)) / 60);
+          if (!p) {
+            var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+            var g = function (t) { for (var i = 0; i < parts.length; i++) if (parts[i].type === t) return +parts[i].value; return 0 };
+            p = ph(g('hour') + g('minute') / 60);
+          }
+          var b = '%BASE_URL%opt/scenes/' + p + '-', l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp'; l.setAttribute('fetchpriority', 'high');
+          l.href = b + '2048.webp';
+          l.setAttribute('imagesrcset', b + '960.webp 960w, ' + b + '1440.webp 1440w, ' + b + '2048.webp 2048w');
+          l.setAttribute('imagesizes', 'max(108vw, 112vh)');
+          document.head.appendChild(l);
+        } catch (e) { /* the app loads the painting itself */ }
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
