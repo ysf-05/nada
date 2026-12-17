@@ -56,4 +56,14 @@ to use Nada.
 
 ## Changes after this file was committed
 
-(none yet)
+### 18 Dec 2026: Test 3 added
+
+Added after Tests 1 and 2 were run and before Test 3 was computed. Tests 1 and 2 are unchanged.
+Reason: in Test 1 the P90 plan sizes for the worst single day pattern and needs very large fleets
+inland, while the brochure plan runs dry. A buyer with a tank needs a plan between the two.
+
+**Test 3: Nada storage plan.** Same site need (100 L/day) and tank (200 L) as Test 1. The plan is
+the smallest whole number of GEN-M1 machines for which the tank never ran empty on any day of the
+training years (2010 to 2023), replaying every day in order with the tank starting full. Scored on
+the same held-out period as Test 1, with the same two measures. If no number up to 200 machines
+works, the result is reported as none.
