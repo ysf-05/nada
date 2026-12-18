@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import {
-  AWG_GEN_M1, COIL_OFF_C, COOLING_ON_C, REF_FLOW_M3H, dailyAwg, dailyCondensate, decodeClimate, monthlyStats, nightlyTray, quantile, scorePlan, unitsFor,
+  AWG_GEN_M1, AWG_RUN_KW, COIL_OFF_C, dailyAwgKwh, COOLING_ON_C, REF_FLOW_M3H, dailyAwg, dailyCondensate, decodeClimate, monthlyStats, nightlyTray, quantile, scorePlan, unitsFor,
   yearOf, type ClimateFile, type DailyValue, type MonthStats,
 } from '../src/model/index'
 
@@ -58,6 +58,8 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json.gz')).sort()) {
       months: roundMonths(monthlyStats(awg), r1),
       /** mid-case litres per day, one per day from `from` (null = day skipped) */
       dailyMid: series(awg, (v) => Math.round(v.mid)),
+      /** kWh per litre (mid case) by calendar month and over the whole record, from hours running */
+      energy: energyPerLitre(awg, dailyAwgKwh(s)),
     },
     tray: {
       dryGelGrams: 100, areaM2: 0.04,
@@ -111,6 +113,12 @@ function storagePlan(trainMid: number[], test: number[]): SiteProof['plans'][num
     }
   }
   return { name: 'storage', units: null, shortDays: null, tankEmptyDays: null }
+}
+
+function energyPerLitre(litres: DailyValue[], kwh: DailyValue[]) {
+  const sum = (xs: DailyValue[], m?: number) => xs.filter((x) => !m || +x.date.slice(5, 7) === m).reduce((a, x) => a + x.v.mid, 0)
+  const ratio = (m?: number) => { const l = sum(litres, m); return l > 0 ? r3(sum(kwh, m) / l) : null }
+  return { runKw: r3(AWG_RUN_KW), kwhPerL: ratio(), months: Array.from({ length: 12 }, (_, i) => ratio(i + 1)) }
 }
 
 function series(daily: DailyValue[], f: (v: DailyValue['v']) => number): (number | null)[] {

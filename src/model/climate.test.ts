@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   AWG_COIL_C, AWG_GEN_M1, awgLitresPerHour, correctionFactor, dailyAwg, decodeClimate, humidityRatio,
   monthlyStats, nightlyTray, quantile, scorePlan, uEq, unitsFor, type ClimateFile,
-  bestWindow, integrateUptake, ISOTHERM, TAU_HOURS,
+  bestWindow, integrateUptake, ISOTHERM, TAU_HOURS, AWG_RUN_KW, awgKwhPerHour, dailyAwgKwh,
 } from './index'
 
 const flat = (days: number, temp: number, rh: number): ClimateFile => ({
@@ -101,5 +101,22 @@ describe('best window', () => {
     const timer = integrateUptake(rh.slice(3, 16), TAU_HOURS.mid, ISOTHERM.scale.mid).at(-1)!
     expect(bestWindow(rh)).toBeGreaterThanOrEqual(timer)
     expect(bestWindow(rh)).toBeGreaterThanOrEqual(Math.max(...integrateUptake(rh.slice(10, 18), TAU_HOURS.mid, ISOTHERM.scale.mid)))
+  })
+})
+
+describe('machine energy', () => {
+  it('uses 350 Wh per litre at the rated point', () => {
+    const l = awgLitresPerHour(AWG_GEN_M1.ratedTempC, AWG_GEN_M1.ratedRh, 7)
+    expect(awgKwhPerHour(AWG_GEN_M1.ratedTempC, AWG_GEN_M1.ratedRh, 7) / l).toBeCloseTo(0.35, 6)
+    expect(AWG_RUN_KW).toBeCloseTo(3.208, 2)
+  })
+  it('uses nothing while idle, and more per litre in drier air', () => {
+    expect(awgKwhPerHour(35, 15, 7)).toBe(0)
+    const perL = (rh: number) => awgKwhPerHour(30, rh, 7) / awgLitresPerHour(30, rh, 7)
+    expect(perL(35)).toBeGreaterThan(perL(70))
+  })
+  it('daily energy follows the running hours', () => {
+    const s = decodeClimate(flat(2, AWG_GEN_M1.ratedTempC, AWG_GEN_M1.ratedRh))
+    expect(dailyAwgKwh(s)[0].v.mid).toBeCloseTo(24 * AWG_RUN_KW, 6)
   })
 })

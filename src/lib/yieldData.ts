@@ -10,7 +10,7 @@ export interface SiteYield {
   grid: { lat: number; lon: number }
   from: string
   to: string
-  awg: { unit: string; ratedLPerDay: number; months: MonthRow[]; dailyMid: (number | null)[] }
+  awg: { unit: string; ratedLPerDay: number; months: MonthRow[]; dailyMid: (number | null)[]; energy: { runKw: number; kwhPerL: number | null; months: (number | null)[] } }
   tray: { dryGelGrams: number; areaM2: number; months: MonthRow[]; dailyMidMl: (number | null)[] }
   /** litres per day per `flowM3h` of fresh air through a building's AC coil */
   condensate: {

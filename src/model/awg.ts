@@ -63,3 +63,22 @@ export function awgLitresPerHour(tC: number, rhPct: number, coilC: number, unit 
   if (!(f > 0)) return 0
   return Math.min((unit.ratedLPerDay / 24) * f, unit.maxLPerDay / 24)
 }
+
+/**
+ * ASSUMPTION: the machine draws the power of its rated point (350 Wh/L × 220 L/day ÷ 24 h ≈ 3.2 kW)
+ * for every hour it is running and condensing. The spec sheet also lists 2.2 kW nominal and 3.5 kW
+ * peak; the rated-point figure is used because it is the one tied to an output.
+ */
+export const AWG_RUN_KW = (AWG_GEN_M1.whPerLRated * AWG_GEN_M1.ratedLPerDay) / 24 / 1000
+
+/** kWh used in one hour (0 when the machine is idle). */
+export function awgKwhPerHour(tC: number, rhPct: number, coilC: number, unit = AWG_GEN_M1): number {
+  return awgLitresPerHour(tC, rhPct, coilC, unit) > 0 ? (unit.whPerLRated * unit.ratedLPerDay) / 24 / 1000 : 0
+}
+
+/** SOURCE: Masdar's seawater desalination pilots used less than 3.6 kWh per m³ of water. */
+export const DESAL_SWRO = {
+  kwhPerM3: 3.6,
+  label: 'Masdar renewable-energy desalination pilot factsheet',
+  url: 'https://masdar.ae/-/media/corporate/projects/downloads/renewable-energy-desalination-pilot/desal-factsheet.pdf',
+}

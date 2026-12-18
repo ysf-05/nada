@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   AIR_DENSITY_KG_M3, COIL_OFF_C, COOLING_ON_C, condensateLitresPerHour, dailyCondensate, decodeClimate,
-  humidityRatio, scorePlan, storageNeeded, type ClimateFile,
+  humidityRatio, scorePlan, storageNeeded, waterBudget, type ClimateFile,
 } from './index'
 
 const flat = (days: number, temp: number, rh: number): ClimateFile => ({
@@ -44,5 +44,20 @@ describe('plans with a second source', () => {
     expect(scorePlan(machine, 1, 15, 0).shortDays).toBe(1)
     expect(storageNeeded(machine, 1, 15, ac)).toBe(0)
     expect(storageNeeded(machine, 1, 15)).toBe(20)
+  })
+})
+
+describe('water budget', () => {
+  it('uses the free source first and adds up to the need', () => {
+    const b = waterBudget([10, 0, 10, 0], 1, 12, 0, [4, 4, 4, 4])
+    expect(b.fromExtra).toBe(16)
+    expect(b.fromMachines).toBe(16)
+    expect(b.unmet).toBe(16)
+    expect(b.fromExtra + b.fromMachines + b.unmet).toBe(4 * 12)
+  })
+  it('a tank carries surplus into dry days', () => {
+    const b = waterBudget([20, 0], 1, 10, 10)
+    expect(b.unmet).toBe(0)
+    expect(b.fromMachines).toBe(20)
   })
 })
