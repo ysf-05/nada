@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Container, Cpu, Grid3x3 } from 'lucide-react'
+import { AirVent, Container, Cpu, Grid3x3 } from 'lucide-react'
 import { useI18n } from '@/i18n/I18n'
 import { useSite } from '@/lib/SiteContext'
 import { climateFor } from '@/lib/sites'
@@ -9,6 +9,7 @@ import { DRINKING_L_PER_PERSON_DAY, WHO_GDWQ, scorePlan, storageNeeded, unitsFor
 import { Badge, ErrorBox, PageHead, Panel, Skel, btn, useFmt } from '@/components/thamad/bits'
 import { monthName } from '@/pages/SiteCheck'
 import { cn } from '@/lib/utils'
+import { M3H_PER_CFM, useAcSetup } from '@/lib/acSetup'
 
 export default function Plan() {
   const { t, lang } = useI18n()
@@ -34,19 +35,37 @@ function Ready({ y }: { y: SiteYield }) {
   const [outage, setOutage] = useState(7)
   const need = people * lpp
   const tank = need * tankDays
-  const daily = useMemo(() => y.awg.dailyMid.filter((v): v is number => v !== null), [y])
+  const [ac, setAc] = useAcSetup()
+  const [useAc, setUseAc] = useState(false)
+  const flow = useAc ? ac.flowM3h : 0
+  const acData = y.condensate.schedules[ac.schedule]
+  const k = flow / y.condensate.flowM3h
+  // machine and AC water on the same days (days missing from either are left out)
+  const { daily, acDaily } = useMemo(() => {
+    const d: number[] = [], a: number[] = []
+    y.awg.dailyMid.forEach((v, i) => {
+      const c = acData.dailyMid[i]
+      if (v !== null && c !== null && c !== undefined) { d.push(v); a.push(c * k) }
+    })
+    return { daily: d, acDaily: a }
+  }, [y, acData, k])
+  const acMean = yearMean(acData.months) * k
+  const acWorst = acData.months.find((m) => m.month === worstMonth(y.awg.months).month)!.p90.mid * k
   const worst = worstMonth(y.awg.months)
   const tWorst = worstMonth(y.tray.months)
 
   const plans = useMemo(() => {
-    const mk = (key: 'brochure' | 'average' | 'p90', perUnit: number) => {
-      const units = unitsFor(need, perUnit)
-      return { key, units, score: Number.isFinite(units) && need > 0 ? scorePlan(daily, units, need, tank) : null }
+    // AC water is counted first: its average for the brochure and average plans, its bad-day value in
+    // the machine's worst month for the P90 plan
+    const mk = (key: 'brochure' | 'average' | 'p90', perUnit: number, fromAc: number) => {
+      const rest = Math.max(0, need - fromAc)
+      const units = rest === 0 ? 0 : unitsFor(rest, perUnit)
+      return { key, units, score: Number.isFinite(units) && need > 0 ? scorePlan(daily, units, need, tank, acDaily) : null }
     }
-    return [mk('brochure', y.awg.ratedLPerDay), mk('average', yearMean(y.awg.months)), mk('p90', worst.p90.mid)]
-  }, [need, tank, daily, y, worst])
+    return [mk('brochure', y.awg.ratedLPerDay, acMean), mk('average', yearMean(y.awg.months), acMean), mk('p90', worst.p90.mid, acWorst)]
+  }, [need, tank, daily, acDaily, y, worst, acMean, acWorst])
 
-  const combos = useMemo(() => [1, 2, 3, 5, 10, 20].map((u) => ({ units: u, litres: storageNeeded(daily, u, need) })), [daily, need])
+  const combos = useMemo(() => [1, 2, 3, 5, 10, 20].map((u) => ({ units: u, litres: storageNeeded(daily, u, need, acDaily) })), [daily, acDaily, need])
   const trays = { low: unitsFor(need, tWorst.p90.high), mid: unitsFor(need, tWorst.p90.mid), high: unitsFor(need, tWorst.p90.low) }
   const pct = (x: number) => `${f.n(x * 100, x > 0 && x < 0.01 ? 1 : 0)}%`
   const field = (label: string, value: number, set: (n: number) => void, opts: { min?: number; step?: number; testId: string; suffix?: React.ReactNode }) => (
@@ -64,6 +83,22 @@ function Ready({ y }: { y: SiteYield }) {
         <div className="num flex items-center justify-between border-t border-[hsl(38_40%_90%/.1)] pt-4 text-sm"><span className="opacity-75">{t('plan.need')}</span><span className="font-display text-2xl">{f.n(need, 0)} {t('unit.L')}</span></div>
         {field(`${t('plan.tank')} (${t('unit.L')} = ${tankDays} × ${f.n(need)})`, tankDays, setTankDays, { min: 0, step: 0.5, testId: 'input-tank-days' })}
         {field(t('plan.outage'), outage, setOutage, { min: 1, testId: 'input-outage' })}
+        <div className="space-y-3 border-t border-[hsl(38_40%_90%/.1)] pt-4">
+          <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={useAc} onChange={(e) => setUseAc(e.target.checked)} data-testid="check-use-ac" /><AirVent className="h-4 w-4 text-[hsl(178_45%_66%)]" />{t('plan.acTitle')}</label>
+          {useAc && (
+            <>
+              {field(t('check.acFlow'), ac.flowM3h, (n) => setAc({ ...ac, flowM3h: n }), { step: 100, testId: 'input-plan-ac-flow' })}
+              <div className="veil-soft flex w-fit rounded-full p-1 text-xs" role="tablist">
+                {(['allDay', 'day'] as const).map((sc) => (
+                  <button key={sc} role="tab" aria-selected={ac.schedule === sc} onClick={() => setAc({ ...ac, schedule: sc })} className={cn('rounded-full px-3 py-1.5', ac.schedule === sc ? 'bg-[hsl(38_50%_92%)] text-[hsl(232_45%_10%)]' : 'opacity-80')}>{t(sc === 'allDay' ? 'check.acAllDay' : 'check.acDay')}</button>
+                ))}
+              </div>
+              <p className="text-xs opacity-70">{t('check.acFlowHint', { cfm: f.n(M3H_PER_CFM, 1) })}</p>
+              {need > 0 && <p className="num text-xs opacity-90" data-testid="text-ac-covers">{t('plan.acCovers', { pct: pct(Math.min(1, acMean / need)), worst: pct(Math.min(1, acWorst / need)) })} <Badge kind="modelled" /></p>}
+              <p className="text-xs opacity-60">{t('plan.acSub')}</p>
+            </>
+          )}
+        </div>
       </Panel>
 
       <div className="space-y-6">

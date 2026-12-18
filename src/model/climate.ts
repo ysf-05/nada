@@ -169,10 +169,11 @@ export interface PlanScore { units: number; shortDays: number; tankEmptyDays: nu
  * Score a whole-number plan on a daily series: share of days output < need, and share of days a
  * tank (starting full, refilled only by the units) runs empty.
  */
-export function scorePlan(dailyPerUnit: number[], units: number, needPerDay: number, tankLitres: number): PlanScore {
+/** `extra`: water from another source on the same days (e.g. AC condensate), added to the machines'. */
+export function scorePlan(dailyPerUnit: number[], units: number, needPerDay: number, tankLitres: number, extra?: number[]): PlanScore {
   let tank = tankLitres, short = 0, empty = 0
-  for (const y of dailyPerUnit) {
-    const made = y * units
+  for (let i = 0; i < dailyPerUnit.length; i++) {
+    const made = dailyPerUnit[i] * units + (extra?.[i] ?? 0)
     if (made < needPerDay) short++
     tank = Math.min(tankLitres, tank + made - needPerDay)
     if (tank < 0) { empty++; tank = 0 }
@@ -195,10 +196,10 @@ export function liquidFromGrams(g: Range): Range {
  * Storage needed so a supply never runs short over a daily record (sequent-peak method):
  * the largest running deficit of need over output, in litres.
  */
-export function storageNeeded(dailyPerUnit: number[], units: number, needPerDay: number): number {
+export function storageNeeded(dailyPerUnit: number[], units: number, needPerDay: number, extra?: number[]): number {
   let k = 0, max = 0
-  for (const y of dailyPerUnit) {
-    k = Math.max(0, k + needPerDay - y * units)
+  for (let i = 0; i < dailyPerUnit.length; i++) {
+    k = Math.max(0, k + needPerDay - dailyPerUnit[i] * units - (extra?.[i] ?? 0))
     if (k > max) max = k
   }
   return max

@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import {
-  AWG_GEN_M1, dailyAwg, decodeClimate, monthlyStats, nightlyTray, quantile, scorePlan, unitsFor,
+  AWG_GEN_M1, COIL_OFF_C, COOLING_ON_C, REF_FLOW_M3H, dailyAwg, dailyCondensate, decodeClimate, monthlyStats, nightlyTray, quantile, scorePlan, unitsFor,
   yearOf, type ClimateFile, type DailyValue, type MonthStats,
 } from '../src/model/index'
 
@@ -64,6 +64,14 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json.gz')).sort()) {
       /** litres of liquid per tray per night */
       months: roundMonths(monthlyStats(trayDaily), r3),
       dailyMidMl: series(trayDaily, (v) => Math.round(v.mid * 1000)),
+    },
+    condensate: {
+      flowM3h: REF_FLOW_M3H, coolingOnC: COOLING_ON_C, coilOffC: COIL_OFF_C,
+      schedules: Object.fromEntries((['allDay', 'day'] as const).map((sc) => {
+        const daily = dailyCondensate(s, sc)
+        /** litres per day per 1,000 m³/h of fresh air (mid case, one decimal; null = day skipped) */
+        return [sc, { months: roundMonths(monthlyStats(daily), r1), dailyMid: series(daily, (v) => r1(v.mid)) }]
+      })),
     },
   }
   writeFileSync(`public/data/yield/${s.site}.json`, JSON.stringify(out))

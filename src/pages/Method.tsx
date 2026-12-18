@@ -4,7 +4,7 @@ import { useI18n } from '@/i18n/I18n'
 import { METHOD } from '@/lib/methodContent'
 import { OPEN_METEO_URL } from '@/lib/weather'
 import {
-  COLLECTION_EFFICIENCY, CROSS_CHECK, ISOTHERM, PLAUSIBILITY_KG_PER_M2_NIGHT, RELEASE_FRACTION, RELEASE_SUN_HOURS, SOURCES, TAU_HOURS, TRAY_DEFAULTS, VERDICT_G_PER_G, WHO_GDWQ, AWG_COIL_C, AWG_GEN_M1, AWG_SOURCE,
+  COLLECTION_EFFICIENCY, CROSS_CHECK, ISOTHERM, PLAUSIBILITY_KG_PER_M2_NIGHT, RELEASE_FRACTION, RELEASE_SUN_HOURS, SOURCES, TAU_HOURS, TRAY_DEFAULTS, VERDICT_G_PER_G, WHO_GDWQ, AWG_COIL_C, AWG_GEN_M1, AWG_SOURCE, CONDENSATE_SOURCE, SPLIT_UNIT_SOURCE, AWG_MAX_SOURCE, COIL_OFF_C, COOLING_ON_C, AIR_DENSITY_KG_M3,
 } from '@/model'
 import { VERDICT_SHARE } from '@/lib/yieldData'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
@@ -162,8 +162,11 @@ export default function Method() {
     { name: `${AWG_GEN_M1.name} rated (L/day @ ${AWG_GEN_M1.ratedTempC} °C, ${AWG_GEN_M1.ratedRh}% RH)`, low: '', mid: `${AWG_GEN_M1.ratedLPerDay}`, high: '', basis: AWG_SOURCE.label, prov: 'source' },
     { name: `AWG operating range`, low: '', mid: `${AWG_GEN_M1.minTempC}–${AWG_GEN_M1.maxTempC} °C, RH ≥ ${AWG_GEN_M1.minRh}%`, high: '', basis: AWG_SOURCE.label, prov: 'source' },
     { name: 'AWG coil temperature (°C)', low: `${AWG_COIL_C.low}`, mid: `${AWG_COIL_C.mid}`, high: `${AWG_COIL_C.high}`, basis: m.assumption, prov: 'modelled' },
+    { name: 'AC air off the coil (°C)', low: `${COIL_OFF_C.low}`, mid: `${COIL_OFF_C.mid}`, high: `${COIL_OFF_C.high}`, basis: `mid: ${CONDENSATE_SOURCE.label}; low/high: ${m.assumption}`, prov: 'modelled' },
+    { name: 'AC cooling when outdoors ≥ (°C)', low: '', mid: `${COOLING_ON_C}`, high: '', basis: m.assumption, prov: 'modelled' },
+    { name: 'Air density (kg/m³)', low: '', mid: `${AIR_DENSITY_KG_M3}`, high: '', basis: CONDENSATE_SOURCE.label, prov: 'source' },
   ]
-  const sources = [...Object.values(SOURCES), WHO_GDWQ, AWG_SOURCE, { label: 'Open-Meteo weather forecast API', url: OPEN_METEO_URL }, { label: 'ERA5 hourly reanalysis (Copernicus C3S), via the Open-Meteo historical weather API', url: 'https://open-meteo.com/en/docs/historical-weather-api' }]
+  const sources = [...Object.values(SOURCES), WHO_GDWQ, AWG_SOURCE, AWG_MAX_SOURCE, CONDENSATE_SOURCE, SPLIT_UNIT_SOURCE, { label: 'Open-Meteo weather forecast API', url: OPEN_METEO_URL }, { label: 'ERA5 hourly reanalysis (Copernicus C3S), via the Open-Meteo historical weather API', url: 'https://open-meteo.com/en/docs/historical-weather-api' }]
   return (
     <div className="mx-auto max-w-4xl">
       <PageHead eyebrow={t('method.eyebrow')} title={t('method.title')} />

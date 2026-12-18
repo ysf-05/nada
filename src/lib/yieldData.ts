@@ -12,6 +12,11 @@ export interface SiteYield {
   to: string
   awg: { unit: string; ratedLPerDay: number; months: MonthRow[]; dailyMid: (number | null)[] }
   tray: { dryGelGrams: number; areaM2: number; months: MonthRow[]; dailyMidMl: (number | null)[] }
+  /** litres per day per `flowM3h` of fresh air through a building's AC coil */
+  condensate: {
+    flowM3h: number; coolingOnC: number; coilOffC: Range
+    schedules: Record<'allDay' | 'day', { months: MonthRow[]; dailyMid: (number | null)[] }>
+  }
 }
 
 export interface PlanRow { name: 'brochure' | 'average' | 'p90' | 'storage'; units: number | null; shortDays: number | null; tankEmptyDays: number | null }
