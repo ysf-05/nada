@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'wouter'
-import { ArrowRight, FileCheck2, Gauge, MoonStar, Package } from 'lucide-react'
+import { ArrowRight, FileCheck2, Gauge, MoonStar, Package, ShieldCheck } from 'lucide-react'
 import { useI18n } from '@/i18n/I18n'
 import { useSite } from '@/lib/SiteContext'
 import { SITES, climateFor } from '@/lib/sites'
@@ -8,7 +8,7 @@ import { VERDICT_SHARE, bestMonth, useSiteYield, worstMonth, yearMean, type Site
 import { Badge, ErrorBox, PageHead, Panel, Skel, Stat, btn, useFmt } from '@/components/thamad/bits'
 import { cn } from '@/lib/utils'
 import { M3H_PER_CFM, useAcSetup } from '@/lib/acSetup'
-import { CONDENSATE_SOURCE, SPLIT_UNIT_SOURCE } from '@/model'
+import { CONDENSATE_SOURCE, GROUNDWATER_SOURCE, SPLIT_UNIT_SOURCE } from '@/model'
 import type { Range } from '@/model'
 
 const chartChunk = import('@/components/thamad/MonthlyChart')
@@ -106,6 +106,15 @@ function Ready({ y }: { y: SiteYield }) {
           <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-[hsl(178_45%_62%)]" />{t('check.p90')}</span>
         </div>
         <p className="mt-4 text-xs opacity-60">{t('check.basis', { from: y.from, to: y.to })}</p>
+      </Panel>
+
+      <Panel delay={0.11} data-testid="panel-why">
+        <div className="eyebrow mb-4">{t('why.title')}</div>
+        <div className="grid gap-6 md:grid-cols-3">
+          <div><div className="mb-1 font-display text-xl">{t('why.protect')}</div><p className="text-sm opacity-85">{t('why.protectText')}</p><p className="mt-2 flex items-center gap-2 text-xs opacity-70"><a href={GROUNDWATER_SOURCE.url} target="_blank" rel="noreferrer" className="underline decoration-dotted">{t('why.source')}</a><Badge kind="source" /></p></div>
+          <div><div className="mb-1 font-display text-xl">{t('why.threat')}</div><p className="text-sm opacity-85">{t('why.threatText')}</p><p className="mt-2"><Badge kind="modelled" /></p></div>
+          <div><div className="mb-1 font-display text-xl">{t('why.evidence')}</div><p className="text-sm opacity-85">{t('why.evidenceText')}</p><p className="mt-2 flex items-center gap-2"><Badge kind="modelled" /><Link href="/proof" className="text-xs underline decoration-dotted" data-testid="link-why-proof"><ShieldCheck className="me-1 inline h-3.5 w-3.5" />{t('why.toProof')}</Link></p></div>
+        </div>
       </Panel>
 
       <Panel delay={0.14} className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">

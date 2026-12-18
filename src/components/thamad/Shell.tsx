@@ -135,7 +135,7 @@ export function Shell({ children }: { children: ReactNode }) {
               className="veil-soft flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium"
             >
               <Languages className="h-3.5 w-3.5" />
-              <span className={lang === 'en' ? "font-['IBM_Plex_Sans_Arabic']" : ''}>{t('lang.switch')}</span>
+              <span className={cn('hidden min-[400px]:inline', lang === 'en' && "font-['IBM_Plex_Sans_Arabic']")}>{t('lang.switch')}</span>
             </button>
           </div>
         </div>

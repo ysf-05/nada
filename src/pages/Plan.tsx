@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { AirVent, Container, Cpu, Grid3x3 } from 'lucide-react'
+import { AirVent, Container, Cpu, Droplets, Grid3x3 } from 'lucide-react'
 import { useI18n } from '@/i18n/I18n'
 import { useSite } from '@/lib/SiteContext'
 import { climateFor } from '@/lib/sites'
 import { useSiteYield, worstMonth, yearMean, type SiteYield } from '@/lib/yieldData'
-import { DRINKING_L_PER_PERSON_DAY, WHO_GDWQ, scorePlan, storageNeeded, unitsFor } from '@/model'
+import { DESAL_SWRO, DRINKING_L_PER_PERSON_DAY, WHO_GDWQ, scorePlan, storageNeeded, unitsFor, waterBudget } from '@/model'
 import { Badge, ErrorBox, PageHead, Panel, Skel, btn, useFmt } from '@/components/thamad/bits'
 import { monthName } from '@/pages/SiteCheck'
 import { cn } from '@/lib/utils'
@@ -65,6 +65,10 @@ function Ready({ y }: { y: SiteYield }) {
     return [mk('brochure', y.awg.ratedLPerDay, acMean), mk('average', yearMean(y.awg.months), acMean), mk('p90', worst.p90.mid, acWorst)]
   }, [need, tank, daily, acDaily, y, worst, acMean, acWorst])
 
+  const [picked, setPicked] = useState<'brochure' | 'average' | 'p90' | null>(null)
+  const chosen = plans.find((p) => p.key === picked && p.score) ?? plans.find((p) => p.key === 'p90' && p.score) ?? plans.find((p) => p.key === 'average' && p.score) ?? null
+  const budget = useMemo(() => chosen ? waterBudget(daily, chosen.units, need, tank, acDaily) : null, [chosen, daily, need, tank, acDaily])
+
   const combos = useMemo(() => [1, 2, 3, 5, 10, 20].map((u) => ({ units: u, litres: storageNeeded(daily, u, need, acDaily) })), [daily, acDaily, need])
   const trays = { low: unitsFor(need, tWorst.p90.high), mid: unitsFor(need, tWorst.p90.mid), high: unitsFor(need, tWorst.p90.low) }
   const pct = (x: number) => `${f.n(x * 100, x > 0 && x < 0.01 ? 1 : 0)}%`
@@ -76,7 +80,7 @@ function Ready({ y }: { y: SiteYield }) {
   )
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_1fr]">
       <Panel className="space-y-4 self-start">
         {field(t('plan.people'), people, setPeople, { min: 1, testId: 'input-people' })}
         {field(t('plan.perPerson'), lpp, setLpp, { step: 0.5, testId: 'input-lpp', suffix: <span className="mt-1 flex items-center gap-2 opacity-70"><a href={WHO_GDWQ.url} target="_blank" rel="noreferrer" className="underline decoration-dotted">{t('kit.whoNote')}</a><Badge kind="source" /></span> })}
@@ -101,14 +105,14 @@ function Ready({ y }: { y: SiteYield }) {
         </div>
       </Panel>
 
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <Panel delay={0.05}>
           <div className="mb-4 flex items-center gap-2 text-sm font-medium"><Cpu className="h-4 w-4 text-[hsl(36_90%_72%)]" />{t('plan.machinesTitle')} · {y.awg.unit}<Badge kind="modelled" /></div>
           <div className="grid gap-3 md:grid-cols-3">
             {plans.map((p) => {
               const safe = p.score && p.score.tankEmptyDays === 0
               return (
-                <motion.div key={p.key} layout className={cn('rounded-2xl border p-4', p.key === 'p90' ? 'border-[hsl(178_45%_62%/.55)] bg-[hsl(178_45%_62%/.07)]' : 'border-[hsl(38_40%_90%/.14)]')} data-testid={`plan-${p.key}`}>
+                <motion.button type="button" key={p.key} layout onClick={() => p.score && setPicked(p.key)} aria-pressed={chosen?.key === p.key} className={cn('rounded-2xl border p-4 text-start', p.key === 'p90' ? 'border-[hsl(178_45%_62%/.55)] bg-[hsl(178_45%_62%/.07)]' : 'border-[hsl(38_40%_90%/.14)]', chosen?.key === p.key && 'ring-2 ring-[hsl(38_50%_92%/.7)]')} data-testid={`plan-${p.key}`}>
                   <div className="text-xs opacity-85">{t(`plan.${p.key}` as 'plan.p90')}</div>
                   {p.score ? (
                     <>
@@ -119,12 +123,14 @@ function Ready({ y }: { y: SiteYield }) {
                       </div>
                     </>
                   ) : <p className="mt-3 text-sm opacity-80">{t('plan.none')}</p>}
-                </motion.div>
+                </motion.button>
               )
             })}
           </div>
-          <p className="mt-4 text-xs opacity-65">{t('plan.over', { from: y.from, to: y.to })}</p>
+          <p className="mt-4 text-xs opacity-65">{t('plan.over', { from: y.from, to: y.to })} {t('plan.pick')}</p>
         </Panel>
+
+        {chosen && budget && <Impact y={y} planName={t(`plan.${chosen.key}` as 'plan.p90')} units={chosen.units} b={budget} />}
 
         <Panel delay={0.08}>
           <div className="mb-1 flex items-center gap-2 text-sm font-medium"><Container className="h-4 w-4 text-[hsl(36_90%_72%)]" />{t('plan.comboTitle')}<Badge kind="modelled" /></div>
@@ -158,5 +164,57 @@ function Ready({ y }: { y: SiteYield }) {
         </div>
       </div>
     </div>
+  )
+}
+
+function Impact({ y, planName, units, b }: { y: SiteYield; planName: string; units: number; b: ReturnType<typeof waterBudget> }) {
+  const { t } = useI18n()
+  const f = useFmt()
+  const perYear = (litres: number) => (litres / b.days) * 365 / 1000
+  const ac = perYear(b.fromExtra), mach = perYear(b.fromMachines), unmet = perYear(b.unmet)
+  const total = ac + mach + unmet
+  const kwhPerL = y.awg.energy.kwhPerL ?? 0
+  const kwh = mach * 1000 * kwhPerL
+  const delivered = ac + mach
+  const perM3 = delivered > 0 ? kwh / delivered : 0
+  const bar = [
+    { k: 'ac', v: ac, c: 'bg-[hsl(178_45%_62%)]', label: t('plan.impactAc') },
+    { k: 'mach', v: mach, c: 'bg-[hsl(36_90%_72%)]', label: t('plan.impactMachines', { n: f.n(units) }) },
+    { k: 'unmet', v: unmet, c: 'bg-[hsl(6_70%_70%)]', label: t('plan.impactUnmet') },
+  ]
+  return (
+    <Panel delay={0.06} data-testid="panel-impact">
+      <div className="mb-1 flex items-center gap-2 text-sm font-medium"><Droplets className="h-4 w-4 text-[hsl(178_45%_66%)]" />{t('plan.impactTitle')}<Badge kind="modelled" /></div>
+      <p className="mb-5 text-xs opacity-70">{t('plan.impactFor', { plan: planName })}</p>
+      <div className="flex h-4 w-full overflow-hidden rounded-full bg-[hsl(38_40%_90%/.08)]" aria-hidden>
+        {bar.map((x) => total > 0 && x.v > 0 && <div key={x.k} className={x.c} style={{ width: `${(x.v / total) * 100}%` }} />)}
+      </div>
+      <div className="num mt-4 grid gap-4 sm:grid-cols-3">
+        {bar.map((x) => (
+          <div key={x.k} data-testid={`impact-${x.k}`}>
+            <div className="flex items-center gap-2 text-xs opacity-85"><span className={cn('h-2.5 w-2.5 rounded-sm', x.c)} />{x.label}</div>
+            <div className="mt-1 font-display text-3xl">{f.n(x.v, x.v < 10 ? 1 : 0)}<span className="ms-1 font-sans text-sm opacity-70">{t('unit.m3yr')}</span></div>
+          </div>
+        ))}
+      </div>
+      <div className="num mt-6 grid gap-4 border-t border-[hsl(38_40%_90%/.1)] pt-5 sm:grid-cols-3">
+        <div data-testid="impact-off">
+          <div className="text-xs opacity-85">{t('plan.impactOff')}</div>
+          <div className="mt-1 font-display text-3xl">{f.n(delivered, delivered < 10 ? 1 : 0)}<span className="ms-1 font-sans text-sm opacity-70">{t('unit.m3yr')}</span></div>
+          <div className="text-xs opacity-70">{t('plan.impactFree', { pct: f.n(delivered > 0 ? (ac / delivered) * 100 : 0) })}</div>
+        </div>
+        <div data-testid="impact-energy">
+          <div className="text-xs opacity-85">{t('plan.impactEnergy')}</div>
+          <div className="mt-1 font-display text-3xl">{f.n(kwh)}<span className="ms-1 font-sans text-sm opacity-70">{t('unit.kwhyr')}</span></div>
+          <div className="text-xs opacity-70">{t('plan.impactKwhPerL', { n: f.n(kwhPerL, 2) })}</div>
+        </div>
+        <div data-testid="impact-perm3">
+          <div className="text-xs opacity-85">{t('plan.impactPerM3')}</div>
+          <div className="mt-1 font-display text-3xl">{f.n(perM3)}<span className="ms-1 font-sans text-sm opacity-70">{t('unit.kwhm3')}</span></div>
+          <div className="flex flex-wrap items-center gap-2 text-xs opacity-70">{t('plan.impactDesal', { n: f.n(DESAL_SWRO.kwhPerM3, 1) })} <a href={DESAL_SWRO.url} target="_blank" rel="noreferrer" className="underline decoration-dotted">{t('plan.impactDesalSrc')}</a><Badge kind="source" /></div>
+        </div>
+      </div>
+      <p className="mt-5 text-xs opacity-60">{t('plan.impactNote', { kw: f.n(y.awg.energy.runKw, 1) })}</p>
+    </Panel>
   )
 }

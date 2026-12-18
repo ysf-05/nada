@@ -2,6 +2,7 @@ import { Printer } from 'lucide-react'
 import { useI18n } from '@/i18n/I18n'
 import { useSite } from '@/lib/SiteContext'
 import { climateFor } from '@/lib/sites'
+import { useAcSetup } from '@/lib/acSetup'
 import { useSiteYield, worstMonth, yearMean, type MonthRow, type SiteYield } from '@/lib/yieldData'
 import { AWG_SOURCE } from '@/model'
 import { Badge, ErrorBox, PageHead, Panel, Skel, btn, useFmt } from '@/components/thamad/bits'
@@ -29,6 +30,8 @@ function Ready({ y }: { y: SiteYield }) {
   const share = yearMean(y.awg.months) / rated
   const worst = worstMonth(y.awg.months)
   const days = y.awg.months.reduce((a, m) => a + m.days, 0)
+  const [ac] = useAcSetup()
+  const kwh = y.awg.energy.kwhPerL
   const table = (rows: MonthRow[], scale: number, dp: number, unit: string) => (
     <table className="num w-full text-sm">
       <thead><tr className="text-start text-xs opacity-70">
@@ -58,6 +61,11 @@ function Ready({ y }: { y: SiteYield }) {
       <div className="grid gap-6 md:grid-cols-2">
         <Panel><div className="mb-3 flex items-center gap-2 text-sm font-medium">{t('check.machine')} · {y.awg.unit} <Badge kind="modelled" /></div>{table(y.awg.months, 1, 0, `${t('check.perUnitDay')} · ${t('check.shareRatedSub', { unit: y.awg.unit, rated: f.n(rated) })}`)}<a href={AWG_SOURCE.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 text-xs underline decoration-dotted opacity-75">{AWG_SOURCE.label} <Badge kind="source" /></a></Panel>
         <Panel><div className="mb-3 flex items-center gap-2 text-sm font-medium">{t('check.tray')} <Badge kind="modelled" /></div>{table(y.tray.months, 1000, 0, `${t('check.perTrayNight')} · ${t('check.trayNote')}`)}</Panel>
+        <Panel><div className="mb-3 flex items-center gap-2 text-sm font-medium">{t('check.ac')} <Badge kind="modelled" /></div>{table(y.condensate.schedules[ac.schedule].months, ac.flowM3h / y.condensate.flowM3h, 0, t('cert.acUnit', { flow: f.n(ac.flowM3h), hours: t(ac.schedule === 'allDay' ? 'check.acAllDay' : 'check.acDay') }))}</Panel>
+        <Panel><div className="mb-3 flex items-center gap-2 text-sm font-medium">{t('cert.energy')} · {y.awg.unit} <Badge kind="modelled" /></div>
+          <div className="num font-display text-4xl" data-testid="text-cert-kwh">{kwh === null ? '—' : f.n(kwh, 2)} <span className="text-base">{t('cert.kwhPerL')}</span></div>
+          <p className="mt-3 text-xs opacity-70">{t('cert.energySub')}</p>
+        </Panel>
       </div>
       <Panel>
         <div className="eyebrow mb-2">{t('cert.limits')}</div>

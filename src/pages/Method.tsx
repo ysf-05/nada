@@ -4,7 +4,7 @@ import { useI18n } from '@/i18n/I18n'
 import { METHOD } from '@/lib/methodContent'
 import { OPEN_METEO_URL } from '@/lib/weather'
 import {
-  COLLECTION_EFFICIENCY, CROSS_CHECK, ISOTHERM, PLAUSIBILITY_KG_PER_M2_NIGHT, RELEASE_FRACTION, RELEASE_SUN_HOURS, SOURCES, TAU_HOURS, TRAY_DEFAULTS, VERDICT_G_PER_G, WHO_GDWQ, AWG_COIL_C, AWG_GEN_M1, AWG_SOURCE, CONDENSATE_SOURCE, SPLIT_UNIT_SOURCE, AWG_MAX_SOURCE, COIL_OFF_C, COOLING_ON_C, AIR_DENSITY_KG_M3,
+  COLLECTION_EFFICIENCY, CROSS_CHECK, ISOTHERM, PLAUSIBILITY_KG_PER_M2_NIGHT, RELEASE_FRACTION, RELEASE_SUN_HOURS, SOURCES, TAU_HOURS, TRAY_DEFAULTS, VERDICT_G_PER_G, WHO_GDWQ, AWG_COIL_C, AWG_GEN_M1, AWG_SOURCE, CONDENSATE_SOURCE, SPLIT_UNIT_SOURCE, AWG_MAX_SOURCE, COIL_OFF_C, COOLING_ON_C, AIR_DENSITY_KG_M3, DEW_SOURCE, DESAL_SWRO, GROUNDWATER_SOURCE, AWG_RUN_KW,
 } from '@/model'
 import { VERDICT_SHARE } from '@/lib/yieldData'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
@@ -164,9 +164,11 @@ export default function Method() {
     { name: 'AWG coil temperature (°C)', low: `${AWG_COIL_C.low}`, mid: `${AWG_COIL_C.mid}`, high: `${AWG_COIL_C.high}`, basis: m.assumption, prov: 'modelled' },
     { name: 'AC air off the coil (°C)', low: `${COIL_OFF_C.low}`, mid: `${COIL_OFF_C.mid}`, high: `${COIL_OFF_C.high}`, basis: `mid: ${CONDENSATE_SOURCE.label}; low/high: ${m.assumption}`, prov: 'modelled' },
     { name: 'AC cooling when outdoors ≥ (°C)', low: '', mid: `${COOLING_ON_C}`, high: '', basis: m.assumption, prov: 'modelled' },
+    { name: 'Machine power while running (kW)', low: '', mid: `${AWG_RUN_KW.toFixed(1)}`, high: '', basis: `${AWG_GEN_M1.whPerLRated} Wh/L × ${AWG_GEN_M1.ratedLPerDay} L/day ÷ 24 h; ${m.assumption}`, prov: 'modelled' },
+    { name: 'Seawater desalination (kWh/m³)', low: '', mid: `< ${DESAL_SWRO.kwhPerM3}`, high: '', basis: DESAL_SWRO.label, prov: 'source' },
     { name: 'Air density (kg/m³)', low: '', mid: `${AIR_DENSITY_KG_M3}`, high: '', basis: CONDENSATE_SOURCE.label, prov: 'source' },
   ]
-  const sources = [...Object.values(SOURCES), WHO_GDWQ, AWG_SOURCE, AWG_MAX_SOURCE, CONDENSATE_SOURCE, SPLIT_UNIT_SOURCE, { label: 'Open-Meteo weather forecast API', url: OPEN_METEO_URL }, { label: 'ERA5 hourly reanalysis (Copernicus C3S), via the Open-Meteo historical weather API', url: 'https://open-meteo.com/en/docs/historical-weather-api' }]
+  const sources = [...Object.values(SOURCES), WHO_GDWQ, AWG_SOURCE, AWG_MAX_SOURCE, CONDENSATE_SOURCE, SPLIT_UNIT_SOURCE, DESAL_SWRO, GROUNDWATER_SOURCE, DEW_SOURCE, { label: 'Open-Meteo weather forecast API', url: OPEN_METEO_URL }, { label: 'ERA5 hourly reanalysis (Copernicus C3S), via the Open-Meteo historical weather API', url: 'https://open-meteo.com/en/docs/historical-weather-api' }]
   return (
     <div className="mx-auto max-w-4xl">
       <PageHead eyebrow={t('method.eyebrow')} title={t('method.title')} />
@@ -178,6 +180,7 @@ export default function Method() {
               {m.yieldItems.map((it) => (
                 <div key={it.title}><h3 className="font-semibold">{it.title}</h3><p className="mt-1.5 text-sm opacity-80">{it.text.replace('{works}', `${VERDICT_SHARE.works * 100}`).replace('{part}', `${VERDICT_SHARE.part * 100}`)}</p></div>
               ))}
+              <div data-testid="method-dew"><h3 className="font-semibold">{t('method.dewTitle')}</h3><p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm opacity-80">{t('method.dewText')} <a href={DEW_SOURCE.url} target="_blank" rel="noreferrer" className="underline decoration-dotted">{DEW_SOURCE.label}</a><Badge kind="source" /></p></div>
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="model" className="border-[hsl(38_40%_90%/.1)]">
