@@ -10,6 +10,12 @@
 
 **Retest prompt.** Open the planner again. In your own words, what is being protected, where does the water come from, and what will still need to come from the well?
 
+**Follow-up from the same reviewer.** The reviewer asked about Abu Dhabi farm tariffs, surplus sales and estimating water needs from land area and planting type. They wanted to compare annual costs before and after AC reuse. These are additional suggestions from one participant.
+
+**Decision.** The planner now compares operating costs for the same delivered volume, distinguishes pumped and purchased water, and shows overflow with zero assumed resale income. The setup helper estimates an existing line from irrigated area and applied depth or from drip emitters and runtime. Crop categories alone would imply a level of agronomic advice that this model cannot support. [Methods and sources](proof/REUSE.md#estimating-delivery-and-comparing-costs).
+
+**Follow-up test still pending.** Can the reviewer estimate a line from its drippers, choose the correct cost basis and explain what happens to excess water?
+
 ## Protocol for further sessions
 
 This is a protocol for collecting feedback on the software. It cannot establish physical water savings.

@@ -61,3 +61,50 @@ it('matches a new simulation for both sides of the Liwa stress comparison', () =
   expect(result.normal.volume).toBeCloseTo(11.403, 3)
   expect(result.lower.volume).toBeCloseTo((balance(reduced, plan).used - direct.used) / 1000, 7)
 })
+
+it('keeps retail tariffs separate from pump cost and excludes surplus revenue', () => {
+  const p = { ...baseline, price: 8 }
+  for (const [costSource, rate] of [
+    ['farm', 3.13],
+    ['commercial', 7.84],
+    ['recycled', 1.7],
+    ['bill', 3.51],
+  ] as const) {
+    const input = { ...p, costSource, billRate: 3.51 }
+    const whole = budget(profiles, input)
+    expect(whole.purchased).toBe(true)
+    expect(whole.normal.gross).toBeCloseTo(11 * rate, 8)
+    expect(whole.normal.net).toBeCloseTo(11 * rate, 8)
+    expect(budget(profiles, { ...input, tankOnly: true }).normal.net).toBeCloseTo(10 * rate, 8)
+    expect(budget(profiles, { ...input, tankOnly: true }).lower.net).toBeCloseTo(8.25 * rate, 8)
+  }
+  expect(budget(profiles, p).normal.net).toBe(88)
+  expect(budget(profiles, { ...p, costSource: 'pump', pumpKwh: 2 }).price).toBeCloseTo(0.09, 9)
+  expect(budget(profiles, { ...p, costSource: 'pump', pumpKwh: 2, powerFils: 20 }).price).toBeCloseTo(0.4, 9)
+  expect(valid({ ...p, costSource: 'unsupported' } as unknown as typeof p)).toBe(false)
+})
+it('a full tank and unused condensate cannot generate cash beyond avoided purchases', () => {
+  const p = { ...baseline, costSource: 'farm' as const, measured: true, drain: 1000 }
+  const r = analyse(null, p)
+  expect(r.total.spill).toBeGreaterThan(0)
+  expect(budget(r, p).normal.gross).toBeCloseTo(36.5 * 3.13, 7)
+  // Direct reuse is capped at the 2 watering hours. At 1,000 L/day it
+  // still misses 16.67 L/day, even though the tank overflows.
+  expect(budget(r, { ...p, tankOnly: true }).normal.gross).toBeCloseTo(
+    (((100 - 1000 / 12) * 365) / 1000) * 3.13,
+    8,
+  )
+  const enough = { ...p, drain: 1200, tankOnly: true }
+  const full = analyse(null, enough)
+  expect(full.total.spill).toBeGreaterThan(r.total.spill)
+  expect(budget(full, enough).normal.gross).toBeCloseTo(0, 8)
+})
+it('charges only residual supply and upkeep in the annual comparison, with capital separate', () => {
+  const p = { ...plan, costSource: 'farm' as const }
+  for (const tankOnly of [false, true]) {
+    const v = budget(profiles, { ...p, tankOnly })
+    expect(v.normal.before).toBeCloseTo((tankOnly ? 35.5 : 36.5) * 3.13, 7)
+    expect(v.normal.after).toBeCloseTo(25.5 * 3.13 + (tankOnly ? 20 : 0), 7)
+    for (const row of [v.normal, v.lower]) expect(row.before - row.after).toBeCloseTo(row.net, 7)
+  }
+})

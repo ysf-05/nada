@@ -63,7 +63,7 @@ Zero tank plans preview two days of storage subject to the input limit, without 
 
 [Cost calculation](../../src/model/budget.ts) · [Reproducible checks](../../tests/budget.test.ts)
 
-**Whole system** compares the complete installation with continuing to use only the well. **Tank upgrade** compares the chosen plan with directly routing condensate to the same irrigation line. Only the extra water, capital and annual upkeep enter the second calculation. The two quotes are stored separately. Check that the no-tank hour works for the plants and staff. The initial setting uses the best direct overlap. Choose a fixed start to compare a specific alternative.
+**Whole system** compares the complete installation with continuing to use only the original supply (the well by default). **Tank upgrade** compares the chosen plan with directly routing condensate to the same irrigation line. Only the extra water, capital and annual upkeep enter the second calculation. The two quotes are stored separately. Check that the no-tank hour works for the plants and staff. The initial setting uses the best direct overlap. Choose a fixed start to compare a specific alternative.
 
 Use the variable cost of pumping one cubic metre. An electricity component in AED/m³ equals the pump's metered kWh/m³ times the marginal AED/kWh. Include incremental conveyance, treatment and maintenance in the quote and ongoing costs. Costs that stay the same when the well runs less provide no saving.
 
@@ -77,3 +77,13 @@ For annual avoided pumping V in cubic metres, avoided cost P in AED/m³, annual 
 The lower collection scenario repeats both simulations at 75% of the original hourly inflow. The no-tank comparison hour stays fixed. The budget limit can change nonlinearly because overflow and demand cap usable water. Five years is an editable planning assumption. These calculations ignore financing, discounting, deterioration and future changes in price. The input zeros are placeholders. Check both quotes and local maintenance costs before relying on the comparison.
 
 **Worked numerical check, using hypothetical costs only.** Reset to Liwa Village and choose Tank upgrade. At the best direct start (08:00), 8 AED/m³, 400 AED extra capital cost, zero extra upkeep and five years, the annual incremental volume is about 11.403 m³. The base budget limit is 456.12 AED. The lower-collection limit is 369.95 AED. The quote fits the first case only. These numbers illustrate a decision threshold and make no claim about UAE tariffs or equipment prices.
+
+## Estimating delivery and comparing costs
+
+The [setup helper](../../src/model/line.ts) estimates existing daily delivery for one landscape line. Irrigated area in m² times applied mm/day gives L/day. For identical drip emitters, multiply the count by flow in L/hour and daily runtime in hours. Applying the result copies a daily volume into the planner once. Recalculate after changing the schedule. Check pressure, actual flow and metered delivery. This does not determine planting suitability, water quality or crop requirements. [FAO guidance](https://www.fao.org/4/s2022e/s2022e04.htm) explains why climate, crop and growth stage matter.
+
+[TAQA Distribution’s 2025 schedule](https://www.addc.ae/en-US/business/Pages/RatesAndTariffs2025.aspx) lists water at 3.13 AED/m³ for private non-commercial farms, 7.84 for commercial farms and 1.70 for purchased recycled water. Agricultural electricity is 4.5 fils/kWh. Use current account rates if different. For pump energy, multiply metered kWh/m³ by fils/kWh and divide by 100. A retail tariff applies only if reuse replaces that purchased supply. Never add it to avoided well costs.
+
+Annual operating costs use a 365-day year. Subtract direct reuse from baseline demand for a tank upgrade, or use full demand for a whole installation. Multiply remaining m³ in each case by the same rate and add entered incremental upkeep to the proposed option. Installation is separate. Results use unrounded values before display, so rounded components can differ by one fils.
+
+The [Abu Dhabi Department of Energy](https://doe.gov.ae/en/faqs) regulates water purchase and sale. No public government buyback tariff for surplus farm AC condensate was verified. Modelled overflow earns zero. No network connection or sale is assumed. Confirm any proposed arrangement with the regulator and utility.

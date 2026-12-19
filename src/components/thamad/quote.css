@@ -164,3 +164,131 @@
     max-width: 36vw;
   }
 }
+.quote-check .rate-selector {
+  align-items: center;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 20px;
+}
+.rate-selector select {
+  max-width: 100%;
+}
+.quote-check .hint a {
+  font-weight: 650;
+  color: var(--reuse);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.unit-price {
+  color: var(--muted);
+  font-size: 13px;
+}
+.unit-price bdi {
+  display: flex;
+  align-items: center;
+  background: var(--wash);
+  border-radius: 11px;
+  padding-inline: 12px;
+  font-size: 15px;
+  min-height: 43px;
+  margin-top: 6px;
+  color: var(--reuse);
+  font-weight: 650;
+}
+.overflow-note {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.overflow-note summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px !important;
+  gap: 8px;
+}
+.overflow-note summary bdi {
+  color: var(--reuse);
+  margin-inline-start: auto;
+}
+.overflow-note summary:after {
+  content: '+';
+  font-size: 18px;
+  color: var(--reuse);
+}
+.overflow-note[open] summary:after {
+  content: '−';
+}
+@media (max-width: 760px) {
+  .quote-check .rate-selector {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .quote-check .rate-selector select {
+    font-size: 14px;
+  }
+  .quote-check .cash {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cost-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.cost-pair > div + div {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 14px;
+}
+.cost-pair bdi {
+  display: block;
+  color: var(--well);
+  font-size: 20px;
+  font-weight: 650;
+}
+.cost-pair > div + div bdi {
+  color: var(--reuse);
+}
+.line-estimate {
+  margin-block: -9px;
+}
+.line-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--reuse);
+  font-weight: 600;
+  font-size: 13px;
+  padding-block: 8px;
+}
+.line-toggle:hover {
+  text-decoration: underline;
+}
+.line-toggle[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.line-tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  border: 1px solid var(--rim);
+  border-radius: 14px;
+  background: var(--wash);
+  padding: 12px;
+  margin-top: 4px;
+}
+.line-tool .action {
+  width: 100%;
+  padding: 9px;
+}
+@media (max-width: 540px) {
+  .cost-pair bdi {
+    font-size: 16px;
+  }
+  .cost-pair {
+    font-size: 12px;
+  }
+  .line-tool .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

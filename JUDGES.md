@@ -24,6 +24,10 @@ These dates use historical weather with simulated equipment. The examples are th
 
 Select **Plan → Would the tank pay for itself?** on the Liwa example. For an illustrative calculation, enter 8 AED/m³ avoided cost, 400 AED extra installation and 0 AED extra upkeep. Keep five years and the best no-tank timing. A 400 AED quote is under the 456.12 AED limit. With 25% less collection, the limit drops to 369.95 AED. Change the quote to 300 AED and both scenarios pass. These are hypothetical inputs. The next useful step is to measure the drain and get local quotes. [Calculation and limitations](docs/proof/REUSE.md#is-storage-worth-the-extra-cost).
 
+## What if the farm buys its water?
+
+Reset the Liwa example. In setup, **Don’t know your daily litres? → Drip emitters** gives the same 100 L/day from 25 emitters at 2 L/hour for two hours. Under **Cost → Whole system → Cost basis**, select **Private farm water**. At the [2025 private non-commercial reference rate](https://www.addc.ae/en-US/business/Pages/RatesAndTariffs2025.aspx), the same simulated AC supply would avoid about **41.17 AED/year** in water charges before upkeep and installation. This assumes every reused litre replaces a billed litre. It is a separate scenario from reducing well withdrawals. Expand the surplus question to see how much more a larger tank could deliver on site. No resale income is assumed.
+
 ## What the software adds
 
 [Existing calculators](https://www.buildinggreen.com/blog/revised-air-conditioner-condensate-calculator-available-buildinggreencom) estimate condensate. Thamad tests when it can displace pumping. The free scheduling alternative, tank sizing, weather variability and manual follow-up use one irrigation line as the unit of comparison.

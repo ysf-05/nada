@@ -2,15 +2,27 @@ import { CircleCheck, CircleAlert, Calculator } from 'lucide-react'
 import { clock, usePlan } from '@/lib/planner'
 import { limits, type Analysis } from '@/model/hourly'
 import { budget } from '@/model/budget'
+import {
+  costSources,
+  costLabel,
+  tariffLink,
+  licensingLink,
+  utilityRates,
+  type CostSource,
+} from '@/model/tariffs'
 import NumberField from './NumberField'
 import './quote.css'
 
 export default function QuoteCheck({ r }: { r: Analysis }) {
-  const { p, change, n, tr } = usePlan()
-  const { upgrade, hour, quote, normal, lower } = budget(r, p)
+  const { p, change, n, tr, lang, yr } = usePlan()
+  const { upgrade, hour, quote, normal, lower, price, purchased } = budget(r, p)
+  const larger = r.tanks.find((t) => t.tank > p.tank)
   const money = tr('AED', 'درهم')
   const rate = tr('AED/m³', 'درهم/م³')
-  const cash = (id: 'price' | 'cost' | 'upkeep' | 'tankCost' | 'tankUpkeep', label: string) => (
+  const cash = (
+    id: 'price' | 'pumpKwh' | 'billRate' | 'powerFils' | 'cost' | 'upkeep' | 'tankCost' | 'tankUpkeep',
+    label: string,
+  ) => (
     <NumberField
       key={id}
       id={id}
@@ -44,14 +56,16 @@ export default function QuoteCheck({ r }: { r: Analysis }) {
             'لا توفر خطة الخزان مياهاً إضافية مقارنة بالاستخدام المباشر.',
           )
         : tr(
-            'There is no pumping reduction to pay for installation.',
-            'لا يوجد وفر في الضخ لتغطية تكلفة التركيب.',
+            'There is no reduction in water use from the original source.',
+            'لا يوجد انخفاض في استهلاك المياه من المصدر الأصلي.',
           )
-      : !p.price
-        ? tr(
-            'Enter the cost you avoid by pumping one less cubic metre.',
-            'أدخل ما توفره عند تقليل الضخ بمقدار متر مكعب واحد.',
-          )
+      : !price
+        ? p.costSource === 'pump'
+          ? tr(
+              'Enter the pump energy per cubic metre and the electricity rate on your bill.',
+              'أدخل استهلاك المضخة لكل متر مكعب وسعر الكهرباء في فاتورتك.',
+            )
+          : tr('Enter the cost you avoid per cubic metre.', 'أدخل التكلفة التي توفرها لكل متر مكعب.')
         : normal.net <= 0
           ? tr('Annual savings do not cover upkeep.', 'التوفير السنوي لا يغطي الصيانة.')
           : !quote
@@ -89,21 +103,64 @@ export default function QuoteCheck({ r }: { r: Analysis }) {
           </div>
         )}
       </div>
+      <div className="rate-selector fields">
+        <label>
+          {tr('Cost basis', 'أساس حساب التكلفة')}
+          <select
+            data-testid="cost-source"
+            value={p.costSource}
+            onChange={(e) => change({ costSource: e.target.value as CostSource })}
+          >
+            {costSources.map((s) => (
+              <option key={s} value={s}>
+                {costLabel(s, tr)}
+                {s === 'farm' || s === 'commercial' || s === 'recycled'
+                  ? ' · ' + n(utilityRates[s], 2) + ' ' + rate
+                  : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="hint">
+          {purchased
+            ? tr(
+                'Bill comparison only. Use this if AC water replaces purchased water. No well savings are added.',
+                'لمقارنة الفاتورة فقط عند استبدال مياه مشتراة بمياه المكيّف. لا يُضاف أي وفر من البئر.',
+              )
+            : tr(
+                'For a private well, use the cost of pumping. Farm water tariffs apply to water bought from the utility.',
+                'للبئر الخاصة، استخدم تكلفة الضخ. تسري تعرفة مياه المزارع على المياه المشتراة من شركة التوزيع.',
+              )}{' '}
+          <a href={tariffLink(lang)} target="_blank" rel="noopener noreferrer">
+            {tr('TAQA rates · 2025', 'تعرفة طاقة · 2025')} ↗
+          </a>
+        </p>
+      </div>
       <div className="quote-baseline">
         <div>
           <strong data-testid="budget-volume">
             <bdi dir="ltr">{n(normal.volume, 3)}</bdi> {tr('m³/year', 'م³/سنة')}
           </strong>
           <p className="hint">
-            {upgrade
-              ? tr(
-                  'Extra pumping avoided vs direct reuse. Enter only the extra cost of adding storage.',
-                  'الوفر الإضافي في الضخ مقارنة بالاستخدام المباشر. أدخل فقط التكلفة الإضافية للتخزين.',
-                )
-              : tr(
-                  'Pumping avoided vs well water alone. Include the full installed cost and annual upkeep.',
-                  'الوفر في الضخ مقارنة بالاعتماد على البئر وحدها. أدخل تكلفة التركيب الكاملة والصيانة السنوية.',
-                )}
+            {purchased
+              ? upgrade
+                ? tr(
+                    'Extra purchased water avoided vs direct reuse. Use the extra storage quote only.',
+                    'الوفر الإضافي في المياه المشتراة مقارنة بالاستخدام المباشر. أدخل تكلفة التخزين الإضافية فقط.',
+                  )
+                : tr(
+                    'Purchased water replaced by AC reuse. Include the full installation cost.',
+                    'المياه المشتراة التي تحلّ محلها مياه المكيّف. أدخل تكلفة التركيب كاملة.',
+                  )
+              : upgrade
+                ? tr(
+                    'Extra pumping avoided vs direct reuse. Enter only the extra cost of adding storage.',
+                    'الوفر الإضافي في الضخ مقارنة بالاستخدام المباشر. أدخل فقط التكلفة الإضافية للتخزين.',
+                  )
+                : tr(
+                    'Pumping avoided vs well water alone. Include the full installed cost and annual upkeep.',
+                    'الوفر في الضخ مقارنة بالاعتماد على البئر وحدها. أدخل تكلفة التركيب الكاملة والصيانة السنوية.',
+                  )}
           </p>
         </div>
         <div className="fields">
@@ -141,8 +198,25 @@ export default function QuoteCheck({ r }: { r: Analysis }) {
           </label>
         </div>
       </div>
+      {p.costSource === 'pump' && (
+        <div className="fields">
+          {cash('pumpKwh', tr('Pump energy (kWh/m³)', 'استهلاك المضخة (ك.و.س/م³)'))}
+          {cash('powerFils', tr('Electricity (fils/kWh)', 'الكهرباء (فلس/ك.و.س)'))}
+        </div>
+      )}
       <div className="fields cash">
-        {cash('price', tr('Avoided cost (AED/m³)', 'التكلفة المتجنبة (درهم/م³)'))}
+        {p.costSource === 'well' ? (
+          cash('price', tr('Avoided cost (AED/m³)', 'التكلفة المتجنبة (درهم/م³)'))
+        ) : p.costSource === 'bill' ? (
+          cash('billRate', tr('My water rate (AED/m³)', 'سعر المياه في فاتورتي (درهم/م³)'))
+        ) : (
+          <div className="unit-price">
+            {tr('Avoided cost', 'التكلفة المتجنبة')}
+            <bdi data-testid="unit-price">
+              {n(price, p.costSource === 'pump' ? 4 : 2)} {rate}
+            </bdi>
+          </div>
+        )}
         {upgrade
           ? cash('tankCost', tr('Extra quote (AED)', 'التكلفة الإضافية (درهم)'))
           : cash('cost', tr('Installation (AED)', 'التركيب (درهم)'))}
@@ -155,8 +229,32 @@ export default function QuoteCheck({ r }: { r: Analysis }) {
           <Status size={18} />
           {verdict}
         </p>
-        {p.price > 0 && (
+        {price > 0 && (
           <>
+            <div className="cost-pair">
+              <div>
+                {upgrade
+                  ? tr('Direct reuse / year', 'استخدام مباشر سنوياً')
+                  : tr('Without AC reuse / year', 'دون مياه التكييف سنوياً')}
+                <bdi data-testid="before-cost">
+                  {n(normal.before, 2)} {money}
+                </bdi>
+              </div>
+              <div>
+                {upgrade
+                  ? tr('With storage / year', 'مع التخزين سنوياً')
+                  : tr('With AC reuse / year', 'مع مياه التكييف سنوياً')}
+                <bdi data-testid="after-cost">
+                  {n(normal.after, 2)} {money}
+                </bdi>
+              </div>
+            </div>
+            <p className="hint">
+              {tr(
+                'The proposed option includes the upkeep entered above. Installation is separate.',
+                'يشمل الخيار المقترح الصيانة المدخلة أعلاه. تكلفة التركيب منفصلة.',
+              )}
+            </p>
             <div className="quote-bars">
               {bar(tr('Budget limit', 'حد الميزانية'), normal.limit, 'normal')}
               {bar(tr('If collection drops 25%', 'إذا انخفض الجمع 25٪'), lower.limit, 'lower')}
@@ -170,8 +268,16 @@ export default function QuoteCheck({ r }: { r: Analysis }) {
             </p>
           </>
         )}
-        {(normal.payback !== null || threshold !== null) && (
+        {(price > 0 || threshold !== null) && (
           <div className="quote-stats">
+            {price > 0 && (
+              <span>
+                {tr('Gross per year', 'الوفر السنوي الإجمالي')}{' '}
+                <bdi data-testid="gross">
+                  {n(normal.gross, 2)} {money}
+                </bdi>
+              </span>
+            )}
             {normal.payback !== null && (
               <span>
                 {tr('Simple payback', 'مدة الاسترداد')}{' '}
@@ -188,7 +294,7 @@ export default function QuoteCheck({ r }: { r: Analysis }) {
                 </bdi>
               </span>
             )}
-            {p.price > 0 && (
+            {price > 0 && (
               <span>
                 {tr('Net per year', 'صافي السنة')}{' '}
                 <bdi>
@@ -206,11 +312,57 @@ export default function QuoteCheck({ r }: { r: Analysis }) {
             {tr('is practical.', 'لظروف الموقع.')}{' '}
           </>
         )}
+        {p.costSource === 'pump' &&
+          tr(
+            'Agricultural electricity starts at the 2025 reference of 4.5 fils/kWh. Enter your actual rate. ',
+            'القيمة الأولية لكهرباء المزارع هي تعرفة 2025 البالغة 4.5 فلس لكل كيلوواط ساعة. أدخل تعرفة فاتورتك. ',
+          )}
+        {purchased &&
+          tr(
+            'Check your current bill. Commercial farms use the commercial category. ',
+            'تحقق من فاتورتك الحالية. تخضع المزارع التجارية للتعرفة التجارية. ',
+          )}
         {tr(
-          'Use the pump’s kWh/m³ × AED/kWh for electricity. Include treatment and maintenance in your costs. Prices stay fixed, with no financing or discounting.',
-          'لتكلفة الكهرباء، اضرب استهلاك المضخة لكل متر مكعب في سعر الكيلوواط ساعة. أدرج تكلفة المعالجة والصيانة. يفترض الحساب ثبات الأسعار دون تمويل أو خصم.',
+          'Include treatment and maintenance. Costs are held constant without financing or discounting.',
+          'أدرج تكلفة المعالجة والصيانة. يفترض الحساب ثبات التكاليف دون تمويل أو خصم.',
         )}
       </p>
+      <details className="overflow-note">
+        <summary data-testid="surplus">
+          {tr('Can I sell surplus water back?', 'هل يمكن بيع فائض المياه للحكومة؟')}{' '}
+          <bdi>
+            {n(r.total.spill * r.annual)} {yr}
+          </bdi>
+        </summary>
+        <p className="hint">
+          {tr(
+            'This is modelled overflow from the current plan. No government buyback rate for AC condensate was verified. Resale revenue is set to AED 0. The recycled water tariff is a purchase price.',
+            'هذا فائض تقديري للخطة الحالية. لم نتحقق من وجود تعرفة حكومية لشراء مياه تكثيف المكيّف. إيراد البيع المفترض صفر درهم. تعرفة المياه المعاد تدويرها هي سعر شراء المستهلك.',
+          )}
+        </p>
+        <p className="hint">
+          {tr(
+            'Keep the system separate from public networks. Ask the Department of Energy and the utility about approvals before considering any sale or connection.',
+            'أبقِ النظام منفصلاً عن الشبكات العامة. راجع دائرة الطاقة وشركة التوزيع بشأن الموافقات قبل النظر في أي بيع أو ربط.',
+          )}{' '}
+          <a href={licensingLink} target="_blank" rel="noopener noreferrer">
+            {tr('DoE licensing', 'تراخيص دائرة الطاقة')} ↗
+          </a>
+        </p>
+        {larger && r.total.spill > 0 && (
+          <p className="hint">
+            {tr('On site, the next tank size tested', 'في الموقع، السعة الأكبر التالية التي اختُبرت')}{' '}
+            <bdi>
+              ({n(larger.tank, Number.isInteger(larger.tank) ? 0 : 2)} {tr('L', 'لتر')})
+            </bdi>{' '}
+            {tr('could reuse an additional', 'قد تتيح إعادة استخدام كمية إضافية قدرها')}{' '}
+            <bdi>
+              {n(Math.max(0, larger.used - r.used))} {yr}
+            </bdi>
+            .
+          </p>
+        )}
+      </details>
     </div>
   )
 }

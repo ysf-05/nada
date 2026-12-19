@@ -1,3 +1,4 @@
+import { costSources, farmFils, type CostSource } from './tariffs'
 import { COOLING_ON_C } from './condensate'
 
 export const startYear = 2010
@@ -11,6 +12,10 @@ export const calendar = Array.from({ length: days }, (_, i) => {
 
 // Pricing and the no-tank comparator never change the simulated inflow.
 export const budgetDefaults = {
+  costSource: 'well' as CostSource,
+  billRate: 0,
+  pumpKwh: 0,
+  powerFils: farmFils,
   price: 0,
   cost: 0,
   upkeep: 0,
@@ -46,6 +51,9 @@ export const limits = {
   flow: [0, 1000000],
   recovery: [0, 100],
   drain: [0, 1000000],
+  billRate: [0, 1000000],
+  pumpKwh: [0, 1000000],
+  powerFils: [0, 1000000],
   price: [0, 1000000],
   cost: [0, 100000000],
   upkeep: [0, 1000000],
@@ -59,6 +67,7 @@ export function valid(p: Plan) {
     p &&
     typeof p.measured === 'boolean' &&
     typeof p.tankOnly === 'boolean' &&
+    costSources.includes(p.costSource) &&
     (p.enteredStart === undefined ||
       (Number.isInteger(p.enteredStart) && p.enteredStart >= 0 && p.enteredStart <= 23)) &&
     (p.enteredTank === undefined ||

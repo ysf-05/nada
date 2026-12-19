@@ -19,8 +19,10 @@ import {
   ClipboardCheck,
 } from 'lucide-react'
 import { WaterCycle } from '@/components/thamad/WaterCycle'
+import LineEstimate from '@/components/thamad/LineEstimate'
 import PlanGuide from '@/components/thamad/PlanGuide'
 import QuoteCheck from '@/components/thamad/QuoteCheck'
+import { costLabel } from '@/model/tariffs'
 import { budget } from '@/model/budget'
 import NumberField from '@/components/thamad/NumberField'
 import { SitePicker } from '@/components/thamad/Shell'
@@ -106,6 +108,7 @@ function Inputs() {
         {select('start', tr('Watering starts', 'بدء الري'))}
         {select('duration', tr('Duration', 'مدة الري'))}
       </div>
+      <LineEstimate />
       <div className="rule" />
       <h3>
         <Droplets size={17} />
@@ -797,7 +800,7 @@ export default function Reuse() {
 // A stable one-page handout independent of open panels and selected comparison.
 function PrintPlan({ result: r }: { result: Analysis }) {
   const { n, tr, site, lang, yr, p, L, percent } = usePlan()
-  const { normal, lower, quote, upkeep, upgrade, hour } = budget(r, p)
+  const { normal, lower, quote, upkeep, upgrade, hour, price, purchased } = budget(r, p)
   const windowText = (hour: number, length: number) =>
     length === 24
       ? tr('All day', 'طوال اليوم')
@@ -828,7 +831,7 @@ function PrintPlan({ result: r }: { result: Analysis }) {
           <tr>
             {[
               tr('AC reused', 'مياه التكييف'),
-              tr('Well', 'البئر'),
+              purchased ? tr('Purchased', 'المشتراة') : tr('Well', 'البئر'),
               tr('Overflow', 'الفائض'),
               tr('Replaced', 'التوفير'),
             ].map((x) => (
@@ -861,7 +864,7 @@ function PrintPlan({ result: r }: { result: Analysis }) {
               tr('Month', 'الشهر'),
               tr('Collected', 'المجمّع'),
               tr('Reused', 'مياه التكييف'),
-              tr('Well', 'البئر'),
+              purchased ? tr('Purchased', 'المشتراة') : tr('Well', 'البئر'),
               tr('Overflow', 'الفائض'),
             ].map((x) => (
               <th key={x}>{x}</th>
@@ -883,7 +886,7 @@ function PrintPlan({ result: r }: { result: Analysis }) {
         {tr('Without storage', 'دون خزان')} · {n(r.tanks[0].used)} {yr} ·{' '}
         {tr('If collection drops 25%', 'إذا انخفض الجمع 25٪')} · {n(r.lower)} {yr}
       </p>
-      {p.price > 0 && (
+      {price > 0 && (
         <>
           <p>
             {upgrade ? (
@@ -892,14 +895,19 @@ function PrintPlan({ result: r }: { result: Analysis }) {
                 <bdi dir="ltr">{clock(hour)}</bdi>
               </>
             ) : (
-              tr('Whole system vs well', 'النظام الكامل مقابل البئر')
+              tr('Whole system', 'النظام الكامل')
             )}{' '}
-            · {n(p.price, 2)} AED/m³ · {tr('Quote', 'العرض')} {n(quote, 2)} AED · {tr('Upkeep', 'الصيانة')}{' '}
-            {n(upkeep, 2)} AED/{tr('year', 'سنة')}
+            · {costLabel(p.costSource, tr)} {purchased && p.costSource !== 'bill' && ' (TAQA 2025)'} ·{' '}
+            {n(price, p.costSource === 'pump' ? 4 : 2)} AED/m³ · {tr('Quote', 'العرض')} {n(quote, 2)} AED ·{' '}
+            {tr('Upkeep', 'الصيانة')} {n(upkeep, 2)} AED/{tr('year', 'سنة')}
           </p>
           <p>
-            {tr('Budget limit', 'حد الميزانية')} ({p.horizon} {tr('years', 'سنوات')}) {n(normal.limit, 2)} AED ·{' '}
-            {tr('25% less collection', 'مع انخفاض الجمع 25٪')} {n(lower.limit, 2)} AED ·{' '}
+            {tr('Annual costs', 'التكلفة السنوية')}{' '}
+            <bdi dir="ltr">
+              {n(normal.before, 2)} → {n(normal.after, 2)} AED
+            </bdi>{' '}
+            · {tr('Budget limit', 'حد الميزانية')} ({p.horizon} {tr('years', 'سنوات')}) {n(normal.limit, 2)} AED
+            · {tr('25% less collection', 'مع انخفاض الجمع 25٪')} {n(lower.limit, 2)} AED ·{' '}
             {tr('Net value', 'صافي القيمة')} {n(normal.net, 2)} AED/{tr('year', 'سنة')}{' '}
             {quote > 0 &&
               (normal.payback !== null
@@ -915,8 +923,12 @@ function PrintPlan({ result: r }: { result: Analysis }) {
       )}
       <p>
         {tr(
-          'Modelled scenario. Verify by metering delivered AC water and well draw on comparable days. Confirm water quality and local requirements before reuse.',
-          'تقدير نمذجي. تحقق بقياس مياه المكيّف ومياه البئر في أيام متماثلة. تأكد من الجودة والشروط المحلية قبل الاستخدام.',
+          purchased
+            ? 'Purchased water scenario only. No well savings or resale revenue included. Verify bill rates, water quality and local requirements.'
+            : 'Modelled scenario. Meter AC water and well draw on comparable days. No resale revenue included. Check quality and local requirements.',
+          purchased
+            ? 'سيناريو المياه المشتراة فقط دون احتساب وفر البئر أو إيرادات بيع الفائض. تحقق من التعرفة والجودة والشروط المحلية.'
+            : 'تقدير نمذجي دون إيرادات بيع. قِس مياه المكيّف والبئر في أيام متماثلة وتحقّق من الجودة والشروط المحلية.',
         )}
       </p>
     </article>
