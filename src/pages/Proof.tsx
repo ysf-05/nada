@@ -1,5 +1,5 @@
 import { Link } from 'wouter'
-import { ArrowRight, BookOpen, CheckCircle2, FlaskConical } from 'lucide-react'
+import { ArrowRight, Plus, Minus, BookOpen, CheckCircle2, FlaskConical } from 'lucide-react'
 import { usePlan, useModel } from '@/lib/planner'
 import station from '@/model/delma-check.json'
 import { GROUNDWATER_SOURCE, CONDENSATE_SOURCE } from '@/model/condensate'
@@ -13,11 +13,11 @@ export default function Proof() {
     <>
       <header className="intro">
         <div className="eyebrow">{tr('Evidence · Al Dhafra', 'الأدلة · الظفرة')}</div>
-        <h1>{tr('How much pumping could we avoid?', 'كم يمكننا خفض ضخ المياه؟')}</h1>
+        <h1>{tr('How much pumping could we avoid?', 'ما مقدار ما يمكن توفيره من مياه البئر؟')}</h1>
         <p>
           {tr(
             'Overpumping puts the Liwa Crescent’s fresh groundwater at risk. We test whether AC water could reduce pumping while delivering the same irrigation.',
-            'توجد مياه جوفية عذبة تحت هلال ليوا وقد يرفع الضخ المفرط ملوحتها. نختبر مقدار خفض ضخ البئر مع الحفاظ على كمية الري نفسها.',
+            'توجد مياه جوفية عذبة تحت هلال ليوا، وقد يزيد الضخ المفرط من ملوحتها. نختبر مقدار خفض ضخ البئر مع الحفاظ على كمية الري نفسها.',
           )}
         </p>
       </header>
@@ -39,16 +39,22 @@ export default function Proof() {
               <p>
                 {tr(
                   'The air temperature leaving the cooling coil changes how much water condenses. Here is the effect on your plan.',
-                  'تؤثر حرارة الهواء الخارج من ملف التبريد في كمية المياه. هذا أثرها على خطتك.',
+                  'تتغيّر كمية المياه المتكثّفة بتغيّر درجة حرارة الهواء الخارج من ملف التبريد. إليك أثر ذلك على خطتك.',
                 )}
               </p>
               {r?.range ? (
                 <table>
                   <thead>
                     <tr>
-                      <th>{tr('Warmer', 'أدفأ')} · 13°C</th>
-                      <th>{tr('Plan', 'الخطة')} · 11°C</th>
-                      <th>{tr('Cooler', 'أبرد')} · 9°C</th>
+                      <th>
+                        {tr('Warmer', 'أدفأ')} <bdi dir="ltr">13 °C</bdi>
+                      </th>
+                      <th>
+                        {tr('Plan', 'الخطة')} <bdi dir="ltr">11 °C</bdi>
+                      </th>
+                      <th>
+                        {tr('Cooler', 'أبرد')} <bdi dir="ltr">9 °C</bdi>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -65,17 +71,23 @@ export default function Proof() {
                 '…'
               )}
               <p className="hint">
-                {yr} · {tr('Three assumptions, no probability assigned.', 'ثلاث فرضيات بلا احتمالات محددة.')}
+                {yr} · {tr('Three assumptions, no probability assigned.', 'ثلاثة سيناريوهات دون ترجيح أحدها.')}
               </p>
             </>
           )}
           <details>
-            <summary>{tr('How each hour works', 'كيف نحسب كل ساعة')}</summary>
+            <summary>
+              {tr('How each hour works', 'كيف نحسب الكميات كل ساعة؟')}
+              <span className="disclosure-symbol" aria-hidden>
+                <Plus size={17} />
+                <Minus size={17} />
+              </span>
+            </summary>
             <ul>
               {[
                 tr(
                   'Weather mode uses 140,256 local hours from 2010–2025. Cooling starts at 22°C outdoors within AC hours.',
-                  'يستخدم وضع الطقس 140,256 ساعة محلية بين 2010 و2025. يبدأ التبريد عند 22 درجة خارجاً خلال التشغيل.',
+                  'يعتمد التقدير على 140,256 ساعة من بيانات الطقس من عام 2010 إلى عام 2025 بالتوقيت المحلي. نفترض بدء التبريد عند بلوغ الحرارة الخارجية 22 درجة مئوية خلال ساعات التشغيل.',
                 ),
                 tr(
                   'Outdoor dry-air mass × moisture removed × collection rate. Actual airflow, elevation-adjusted pressure and saturated leaving air. Indoor moisture and cycling are omitted.',
@@ -87,7 +99,7 @@ export default function Proof() {
                 ),
                 tr(
                   'A daily average × 365 gives an annual equivalent. Demand stays constant. No evaporation, pipe losses after collection or tank ageing.',
-                  'المتوسط اليومي × 365 يعطي التقدير السنوي. الطلب ثابت ونهمل التبخر وفواقد النقل بعد الجمع وتقادم المياه.',
+                  'المتوسط اليومي × 365 يعطي التقدير السنوي. نفترض ثبات الطلب ولا نحسب التبخر أو فواقد النقل بعد الجمع أو أثر مدة التخزين.',
                 ),
               ].map((x) => (
                 <li key={x}>{x}</li>
@@ -126,7 +138,7 @@ export default function Proof() {
                     )
                   : tr(
                       'Using your schedule and 2010–2021 weather, the smallest tested size to deliver at least 95% of the largest tank’s reuse was ',
-                      'بحسب جدولك وطقس 2010–2021، كانت أصغر سعة مختبرة تحقق 95٪ على الأقل من إعادة الاستخدام بأكبر خزان هي ',
+                      'وفقاً لجدولك وطقس الأعوام من 2010 إلى 2021، كانت أصغر سعة مختبرة تتيح إعادة استخدام 95٪ على الأقل مما يتيحه أكبر خزان هي ',
                     ) +
                     tank(c.tank) +
                     '.'}
@@ -138,7 +150,9 @@ export default function Proof() {
                 <span>
                   {tr(
                     'of the ' + tank(c.reference) + ' tank’s reuse in 2022–2025',
-                    'من إعادة استخدام خزان ' + tank(c.reference) + ' بين 2022 و2025',
+                    'من كمية المياه التي أتاح خزان بسعة ' +
+                      tank(c.reference) +
+                      ' إعادة استخدامها من 2022 إلى 2025',
                   )}
                 </span>
               </div>
@@ -166,7 +180,7 @@ export default function Proof() {
                     )
                   : tr(
                       'Both tanks started empty in 2022. This tests sizing against later weather, without field measurements.',
-                      'بدأ الخزانان فارغين في 2022. هذا اختبار للسعة بطقس لاحق دون قياسات ميدانية.',
+                      'بدأ الخزانان فارغين عام 2022. يعتمد الاختبار على طقس السنوات اللاحقة دون قياسات ميدانية.',
                     )}
               </p>
             </>
@@ -176,11 +190,11 @@ export default function Proof() {
           </a>
         </section>
         <section className="surface">
-          <h2>{tr('Delma airport weather check', 'مقارنة الطقس بمطار دلما')}</h2>
+          <h2>{tr('Delma airport weather check', 'مقارنة ببيانات مطار دلما')}</h2>
           <p>
             {tr(
               'We ran the same AC model on 3,808 matching hours of station and grid weather from January to July 2019.',
-              'شغلنا النموذج نفسه على 3,808 ساعات متطابقة بين المحطة والشبكة من يناير إلى يوليو 2019.',
+              'طبّقنا النموذج نفسه على بيانات محطة المطار وشبكة الطقس خلال 3,808 ساعات مشتركة من يناير إلى يوليو 2019.',
             )}
           </p>
           <table>
@@ -188,7 +202,7 @@ export default function Proof() {
               <tr>
                 <th>{tr('Station', 'المحطة')}</th>
                 <th>{tr('Grid', 'الشبكة')}</th>
-                <th>{tr('Mean absolute gap', 'متوسط الفرق المطلق')}</th>
+                <th>{tr('Mean gap', 'متوسط الفارق')}</th>
               </tr>
             </thead>
             <tbody>
@@ -201,8 +215,8 @@ export default function Proof() {
           </table>
           <p className="hint">
             {tr(
-              'L/hour at 1,000 m³/h. The grid gives a higher average here. Neither series measures actual condensate.',
-              'لتر/ساعة عند 1,000 م³/ساعة. تعطي الشبكة متوسطاً أعلى هنا. لا تقيس السلسلتان مياه التكثيف الفعلية.',
+              'L/hour at 1,000 m³/h. Mean gap is the average absolute hourly difference. Both estimates use weather, with no drain measurements.',
+              'باللتر في الساعة عند تدفّق 1,000 م³/ساعة. نحسب متوسط القيمة المطلقة للفارق كل ساعة. يستند التقديران إلى الطقس دون قياسات فعلية لمياه التصريف.',
             )}
           </p>
           <Link href="/field" className="source">
@@ -225,12 +239,15 @@ export default function Proof() {
               'https://www.ead.gov.ae/-/media/Project/EAD/EAD/Biodiversity/ADSOE-2024.pdf#page=48',
               tr(
                 'EAD · Liwa groundwater & salinity, pp. 94–95',
-                'هيئة البيئة · المياه الجوفية وملوحتها في ليوا، ص 94–95',
+                'هيئة البيئة · المياه الجوفية وملوحتها في ليوا، ص 94 و95',
               ),
             ],
             [
               'https://www.ead.gov.ae/-/media/Project/EAD/EAD/English-EAD-Annual-Report-2025.pdf#page=50',
-              tr('EAD · 2025 metering target, pp. 98–99', 'هيئة البيئة · مستهدف العدّادات 2025، ص 98–99'),
+              tr(
+                'EAD · 2025 metering target, pp. 98–99',
+                'هيئة البيئة · خطة عدّادات الآبار لعام 2025، ص 98 و99',
+              ),
             ],
             [
               GROUNDWATER_SOURCE.url,

@@ -8,6 +8,7 @@ import {
   balance,
   analyse,
   coilYield,
+  directReuse,
   pressure,
   hours,
   pack,
@@ -26,6 +27,24 @@ describe('hourly reuse', () => {
     [24, 92, 50, 10.5913001],
   ])('matches PsychroLib at %i°C', (t, r, e, v) => {
     expect(coilYield(t, r, pressure(e))).toBeCloseTo(v, 6)
+  })
+  it('compares all 24 direct schedules with the hourly simulator, including midnight and clipping', () => {
+    const input = Float64Array.from({ length: 24 * 31 }, (_, i) => (i * 47) % 61)
+    for (const duration of [1, 2, 5, 24]) {
+      const p = { ...baseline, duration, start: 23, tank: 0 }
+      const direct = directReuse(input, p)
+      direct.used.forEach((used, start) => expect(used).toBeCloseTo(balance(input, { ...p, start }).used, 6))
+      expect(direct.used[direct.best]).toBeCloseTo(Math.max(...direct.used), 6)
+      if (duration === 24) expect(direct.best).toBe(p.start)
+    }
+  })
+  it('finds a no-storage match and keeps the current time when all hours tie', () => {
+    const input = new Float64Array(48)
+    input[23] = input[24] = 50
+    const direct = directReuse(input, baseline)
+    expect(direct.best).toBe(23)
+    expect(direct.used[23]).toBe(18250)
+    expect(directReuse(input.fill(0), baseline).best).toBe(baseline.start)
   })
   it('respects shutoff and dew point', () => {
     expect(coilYield(21, 100, 101325)).toBe(0)

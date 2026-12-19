@@ -15,3 +15,11 @@ Record each session separately by anonymous role, date, device, language, task c
 ## Automated checks
 
 Run `npm test`. The tests include conservation of water, zero collection, overflow, storage across dates, treatment of missing days, machine-source attribution and all nine deployed weather files with separate hourly and historical daily checks. [Reproduce the report and station comparison](proof/REUSE.md).
+
+## Visual regression checks
+
+- On a fresh page try tank sizes 0, 100, 200, 500 and 0. The results and comparison panels should retain full opacity throughout. Try 14:00 without storage, apply, then restore the earlier time and tank. Compare the annual volume against the ordinary zero-tank plan.
+- Inspect English and Arabic Evidence at 360 px and desktop width. Each Celsius value must keep the number, degree mark and C in that order. Open the method summary by keyboard and check the plus becomes a minus within its padded hit area.
+- Replay all four landscape scenes. The puddle is clipped in the coordinates of the source painting. In sunrise and sunset watch planted feet and the painted rim lighting against the dunes. With reduced motion on, a tap advances a still pose.
+
+The walking cycles are stylised. The dromedary uses the pace-like walk described in [The locomotion of the camel](https://doi.org/10.1111/j.1469-7998.1974.tb03144.x), with an illustrative timing offset. The gazelle follows a more separated [lateral sequence](https://pmc.ncbi.nlm.nih.gov/articles/PMC7805771/). The [Arabian sand gazelle](https://ead.gov.ae/en/Discover-Our-Biodiversity/Mammals/Arabian-Sand-Gazelle) is native to Arabian dune habitats. Neither animation represents motion-capture data.

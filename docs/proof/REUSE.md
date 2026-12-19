@@ -31,6 +31,12 @@ The [KAUST feasibility study](https://sustainabilitysdgs.kaust.edu.sa/assets/pdf
 - Demand is uniform within the daily irrigation window. Schedules wrap midnight. Within each hour incoming water can immediately serve demand. The balance starts empty, carries remaining stock across days and years, spills above tank capacity and covers shortfalls from the well. Ending stock gets no credit. No evaporation, ageing, sub-hourly mismatch or downstream loss is modelled.
 - Annual equivalents multiply the daily average by 365. The planner compares the current tank and capacities of 0, 0.25, 0.5, 1, 2 and 5 days of demand. The 95% rule is a screening choice. Prices and maintenance are user inputs. Simple payback is installed cost divided by annual avoided pumping costs less annual maintenance. There is no discounting.
 
+## Can rescheduling replace storage?
+
+The no-tank comparison keeps daily demand, duration and the AC inputs fixed. For each hour, take the smaller of actual simulated inflow and the required hourly irrigation rate. Sum those capped values separately for each of the 24 local clock hours. Each possible start time then selects a contiguous window of those sums, wrapping at midnight. Scale to 365 days as in the main model. This is exact for a tank of size zero. It would overstate reuse to average inflow across days before capping it. Ties retain the current start if it is one of the best. The comparison optimizes water overlap only. The user decides whether a different hour is practical.
+
+The Liwa example yields 1,701 L/year of direct reuse at 05:00 and 1,752 L/year at 08:00. Even that best direct scenario needs about 11,403 L/year more from the well than the 05:00 plan with 200 L storage. The difference uses unrounded volumes.
+
 ## What the checks establish
 
 [The report](reuse.csv) keeps the Liwa example inputs fixed across records. For the last two columns, select the smallest capacity reaching at least 95% of reuse with a 500 L tank on 2010–2021 weather. Start both tanks empty on 1 January 2022 and compare reuse through 2025. In Liwa, the chosen 200 L tank retained 95.3% of 500 L reuse. Across the nine records this ratio ranged from 95.3% to 98.0%. This is a retrospective split with one scenario, without field calibration or a preregistered trial.

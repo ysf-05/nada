@@ -191,6 +191,23 @@ export function balance(input: Float64Array, p: Plan) {
     coverage: total.used / total.days / p.demand,
   }
 }
+// Without a tank, each hour is independent. Cap the inflow *before*
+// grouping by local hour. This lets us scan all 24 schedules in one pass.
+export function directReuse(input: Float64Array, p: Plan) {
+  if (!input.length || input.length % 24 || !valid(p)) throw Error('Incomplete direct comparison')
+  const perHour = new Float64Array(24)
+  const demand = p.demand / p.duration
+  for (let i = 0; i < input.length; i++) perHour[i % 24] += Math.min(input[i], demand)
+  const used = Array.from({ length: 24 }, (_, start) => {
+    let total = 0
+    for (let h = 0; h < p.duration; h++) total += perHour[(start + h) % 24]
+    return (total * 365) / (input.length / 24)
+  })
+  // A tie keeps the operator's current hour.
+  const best = used.reduce((best, v, h) => (v > used[best] + 1e-7 ? h : best), p.start)
+  return { used, best }
+}
+
 export function analyse(raw: ArrayBuffer | null, p: Plan) {
   const at = (coil: number) => supply(p.measured ? null : weather(raw!, coil), p)
   const input = at(11)
@@ -243,6 +260,16 @@ export function analyse(raw: ArrayBuffer | null, p: Plan) {
     input.map((v) => v * 0.75),
     p,
   ).used
-  return { ...result, times, tanks, smallest, best, range, lower, check: check() }
+  return {
+    ...result,
+    times,
+    tanks,
+    smallest,
+    best,
+    range,
+    lower,
+    direct: directReuse(input, p),
+    check: check(),
+  }
 }
 export type Analysis = ReturnType<typeof analyse>

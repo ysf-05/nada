@@ -208,7 +208,7 @@ export default function MapPage() {
           <h2>{tr('Potential well water replaced', 'مياه البئر الممكن توفيرها')}</h2>
           <p className="hint">
             <bdi>
-              {n(p.demand)} {L}/{tr('day', 'يوم')} · {n(p.tank)} {L} · {n(p.flow)} m³/h
+              {n(p.demand)} {L}/{tr('day', 'يوم')} · {n(p.tank)} {L} · <bdi dir="ltr">{n(p.flow)} m³/h</bdi>
             </bdi>
           </p>
           <div className="location">
@@ -223,7 +223,7 @@ export default function MapPage() {
           <p className="hint">
             {tr(
               'Approximate town centres. Mezaira’a shares Liwa’s record. Liwa and Tal Moreeb share a grid cell with different elevation adjustments.',
-              'مراكز تقريبية. تستخدم مزيرعة سجل ليوا. تقع ليوا وتل مرعب في خلية واحدة مع تعديل الارتفاع.',
+              'تشير العلامات إلى مواقع تقريبية. تستخدم مزيرعة سجل ليوا. تقع ليوا وتل مرعب في خلية طقس واحدة مع تصحيح الارتفاع لكل موقع.',
             )}
           </p>
         </section>

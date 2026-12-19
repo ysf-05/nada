@@ -18,7 +18,7 @@ Pumping puts pressure on groundwater reserves. The [Environment Agency – Abu D
 
 1. **Plan** opens on Liwa Village. Press Reset for a 100 L/day line, 05:00–07:00 watering, 1,000 m³/h outdoor air, all-day AC availability, 80% collection and a 200 L tank. Change these assumptions for your building. For split AC, enter the volume collected after losses to test a repeated daily scenario.
 2. With no tank, only **1,701 L/year** meets demand during the watering hours. With 200 L of storage, potential annual reuse is **13,155 of 36,500 L**. The well supplies the remaining **23,345 L** across about 291 days. Figures are rounded independently.
-3. Compare tank sizes and feasible start times. Select a row to change the plan. Inspect seasonal dependence and use a quote and avoided pumping costs to estimate simple payback.
+3. Compare tank sizes and feasible start times. Select a row to change the plan. Under **Could timing replace a tank?**, preview any of 24 start hours without storage. In the example, even the best direct overlap (08:00) only replaces 1,752 L/year. The control matches water availability. Check that the time works for your planting and operations. Inspect seasonal dependence and use a quote and avoided pumping costs to estimate simple payback.
 4. **Map** applies the same ventilated building and irrigation schedule to nine local weather records. **Evidence** shows sensitivity to coil conditions, a comparison with Delma airport observations and a tank-sizing test on 2022–2025 weather for your schedule. The test uses 2010–2021 weather to select the tank.
 5. **Meter log** records well use and delivered AC water on comparable days. Entries are local to this browser and site. Export a CSV before clearing browser data.
 
@@ -26,7 +26,7 @@ These are screening estimates. No verified user sessions, farm readings, install
 
 ## Explore the landscape
 
-Select the eye beside the sky controls to view the background. Tap the landscape to replay the wildlife, or use the sky buttons to change the time of day. Watch for the camel’s sunrise walk, ripples at the pool by day, birds above the gazelle at sunset and a meteor at night. Reduced motion switches between still poses. Move the pointer or tap to bring back the controls. Close with × or Escape. The planner retains its inputs and scroll position.
+Select the eye beside the sky controls to view the background. Tap the landscape to replay the wildlife, or use the sky buttons to change the time of day. Watch for the camel’s sunrise walk, ripples at the pool by day, a gazelle walking and turning toward birds at sunset, and a meteor at night. Reduced motion switches between still poses. Move the pointer or tap to bring back the controls. Close with × or Escape. The planner retains its inputs and scroll position.
 
 The [map layer](docs/map.md) uses ESA WorldCover and Copernicus DEM. It highlights vegetation and the relief of the Liwa dunes. Plan → Print gives a one-page handout with the selected schedule, annual estimate, monthly balance and payback when costs are supplied.
 

@@ -1,86 +1,119 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { wildlifeSrc } from './assets'
+import { foot, gait, limb, type Walk } from './gait'
 
-// The dawn illustration has a 720 × 720 artboard. Keep the painted head,
-// torso and tail. Solve the four legs from the shoulders/hips to the sand.
-const legs = [
-  { x: 336, hind: false, offset: 0.5 },
-  { x: 523, hind: true, offset: 0.56 },
-  { x: 343, hind: false, offset: 0 },
-  { x: 535, hind: true, offset: 0.06 },
-]
-const stride = 238
-const stance = 0.62
-const passes = 3
-function legPath(index: number, cycle: number, bob: number) {
-  const { x, hind, offset } = legs[index]
-  const t = (cycle + offset) % 1
-  const swing = Math.max(0, (t - stance) / (1 - stance))
-  // The planted foot moves exactly opposite the body. During the swing,
-  // lift the pad and bring it forward with zero vertical speed at touchdown.
-  const reach = stride * stance
-  const footX =
-    x + (hind ? 9 : -8) + (t < stance ? stride * t - reach / 2 : (Math.cos(Math.PI * swing) * reach) / 2)
-  const footY = 619 - (index < 2 ? 9 : 0) - bob - 31 * Math.sin(Math.PI * swing) ** 2
-  const y = 350
-  const dx = footX - x,
-    dy = footY - y
-  const length = Math.hypot(dx, dy)
-  const bend = ((hind ? 1 : -1) * Math.sqrt(Math.max(0, 140 ** 2 - length ** 2 / 4))) / length
-  const kx = x + dx * 0.5 + dy * bend,
-    ky = y + dy * 0.5 - dx * bend
-  // Rounded knee, tapered shin and a broad forward-facing foot pad.
-  return `M${x - 30} ${y} Q${x - 24} ${y + 60} ${kx - 14} ${ky - 13}
-    q-5 13 1 25 L${footX - 11} ${footY - 17}
-    q-1 11 -18 21 q-17 13 10 14 l24 -1 q12 -1 8 -17
-    L${kx + 12} ${ky + 13} q6 -13 3 -26
-    Q${x + 22} ${y + 55} ${x + 29} ${y}Z`
+const legs = [0, 1, 2, 3]
+const bodies = {
+  sunrise: {
+    outline:
+      'M0 0H720V439H582L577 383 Q550 407 517 389 Q494 371 465 382 Q398 416 350 404 Q314 398 270 362 L0 410Z',
+    paint: '#4c3035',
+    rim: '#9d6860',
+    far: '#382431',
+    frame: 'camel-sunrise',
+  },
+  sunset: {
+    outline: 'M0 0H720V390H482 Q456 434 410 430 Q330 443 229 423 Q171 420 164 383 L0 366Z',
+    paint: '#3c2429',
+    rim: '#976653',
+    far: '#2b1b23',
+    frame: 'gazelle-sunset',
+  },
 }
 
-export function DawnWalk({ filter }: { filter: string }) {
+export function DesertWalk({ walk, filter }: { walk: Walk; filter: string }) {
   const root = useRef<HTMLDivElement>(null)
+  const id = useId().replace(/:/g, '')
+  const spec = bodies[walk]
+  const { direction, stride, duration } = gait[walk]
   useEffect(() => {
     const el = root.current!
-    const paths = el.querySelectorAll('path')
-    const body = el.querySelector('svg')!
-    const start = performance.now()
-    let task = 0,
-      last = -Infinity
-    function move(time: number) {
-      // A short hold before moving, then ease into and out of the walk.
-      const t = Math.min(1, Math.max(0, (time - start - 450) / 5400))
-      if (t < 1) task = requestAnimationFrame(move)
-      if (time - last < 1000 / 65 && t < 1) return
-      last = time
-      const cycle = passes * (t - (Math.sin(2 * Math.PI * t) * 0.35) / (2 * Math.PI))
-      const bob = 3.8 * Math.sin(4 * Math.PI * cycle)
-      el.style.transform = `translate3d(${(-cycle * stride) / 7.2}%,0,0)`
-      body.style.transform = `translateY(${bob / 7.2}%)`
-      paths.forEach((leg, i) => leg.setAttribute('d', legPath(i, cycle, bob)))
+    const body = el.querySelector('g')!
+    const paths = el.querySelectorAll('[data-leg]')
+    const shadows = el.querySelectorAll('ellipse')
+    const glance = el.querySelector('[data-glance]')
+    const resting = body.querySelector('image')!
+    function turn(look: boolean) {
+      if (!glance) return
+      resting.setAttribute('visibility', look ? 'hidden' : 'visible')
+      glance.setAttribute('visibility', look ? 'visible' : 'hidden')
     }
+    const start = performance.now()
+    let task = 0
+    function move(time: number) {
+      const elapsed = time - start
+      const t = Math.min(1, Math.max(0, (elapsed - 350) / duration))
+      // Ease at the ends with a constant speed through the middle.
+      const ramp = 0.16
+      const progress =
+        t < ramp ? (t * t) / (2 * ramp) : t > 1 - ramp ? 1 - ramp - (1 - t) ** 2 / (2 * ramp) : t - ramp / 2
+      const cycle = (2 * progress) / (1 - ramp)
+      const bob = (walk === 'sunrise' ? 4 : 2.5) * Math.sin(4 * Math.PI * cycle)
+      el.style.transform = `translate3d(${(direction * cycle * stride) / 7.2}%,0,0)`
+      body.setAttribute('transform', `translate(0 ${bob})`)
+      paths.forEach((leg, i) => {
+        leg.setAttribute('d', limb(walk, cycle, bob, i))
+        const { x, lift, far } = foot(walk, cycle, i)
+        shadows[i].setAttribute('cx', String(x + direction * 5))
+        shadows[i].setAttribute('opacity', String((far ? 0.33 : 0.49) * (1 - lift)))
+      })
+      if (t < 1) task = requestAnimationFrame(move)
+    }
+    // The gazelle stops and looks towards the passing flock.
+    const up = window.setTimeout(() => turn(true), duration + 400)
+    const down = window.setTimeout(() => turn(false), duration + 2180)
     task = requestAnimationFrame(move)
-    return () => cancelAnimationFrame(task)
-  }, [])
+    return () => {
+      cancelAnimationFrame(task)
+      clearTimeout(up)
+      clearTimeout(down)
+    }
+  }, [walk, duration, direction, stride])
   return (
-    <div ref={root} className="dawn-walk">
-      <div className="foot-shadow" />
+    <div className={'desert-walk ' + (walk === 'sunrise' ? 'dawn-walk' : 'dusk-walk')} ref={root}>
       <svg viewBox="0 0 720 720" style={{ filter }}>
-        {legs.map((leg, i) => (
-          <path
-            strokeWidth="5"
-            strokeLinejoin="round"
-            stroke={i < 2 ? '#372430' : '#4c3035'}
-            key={leg.x}
-            d={legPath(i, 0, 0)}
-            fill={i < 2 ? '#372430' : '#4c3035'}
+        <defs>
+          <clipPath id={id + '-body'}>
+            <path d={spec.outline} />
+          </clipPath>
+          <linearGradient id={id + '-edge'}>
+            <stop offset="0" stopColor={spec.paint} />
+            <stop offset=".5" stopColor={spec.paint} />
+            <stop offset=".94" stopColor={spec.paint} />
+            <stop offset="1" stopColor={spec.rim} />
+          </linearGradient>
+        </defs>
+        {legs.map((i) => (
+          <ellipse
+            key={i}
+            fill="#3a1922"
+            style={{ filter: 'blur(3px)' }}
+            rx={walk === 'sunrise' ? 42 : 24}
+            ry={6}
+            cx={foot(walk, 0, i).x}
+            cy={(walk === 'sunrise' ? 638 : 660) - (i < 2 ? 9 : 0)}
           />
         ))}
-        <image
-          width="720"
-          height="720"
-          href={wildlifeSrc('wildlife/camel-sunrise.png')}
-          style={{ clipPath: 'polygon(0 0,100% 0,100% 61%,81% 61%,80% 52%,65% 54%,56% 56%,38% 53%,0 53%)' }}
-        />
+        {legs.map((i) => (
+          <path
+            key={i}
+            data-leg={i}
+            d={limb(walk, 0, 0, i)}
+            fill={i < 2 ? spec.far : 'url(#' + id + '-edge)'}
+          />
+        ))}
+        <g clipPath={'url(#' + id + '-body)'}>
+          <image width="720" height="720" href={wildlifeSrc('wildlife/' + spec.frame + '.png')} />
+          {walk === 'sunset' && (
+            <image
+              data-glance=""
+              width="720"
+              height="720"
+              visibility="hidden"
+              href={wildlifeSrc('wildlife/gazelle-sunset-glance.png')}
+            />
+          )}
+        </g>
       </svg>
     </div>
   )

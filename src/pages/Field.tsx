@@ -58,9 +58,9 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
   }
   const result = observed(rows)
   const fields = [
-    ['before', tr('Baseline well (L)', 'البئر قبل (لتر)')],
-    ['after', tr('Trial well (L)', 'البئر بعد (لتر)')],
-    ['reused', tr('AC delivered (L)', 'المكيّف المستخدم (لتر)')],
+    ['before', tr('Baseline well (L)', 'سحب البئر قبل التجربة (لتر)')],
+    ['after', tr('Trial well (L)', 'سحب البئر أثناء التجربة (لتر)')],
+    ['reused', tr('AC delivered (L)', 'مياه التكييف الواصلة للري (لتر)')],
   ]
   function csv() {
     download(site.id + '-field', [
@@ -116,7 +116,7 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
             <li>
               {tr(
                 'Trial day · Match weather, irrigation and tank levels. Meter well and AC water separately.',
-                'طابق الطقس والاحتياج ومستويات الخزان. قِس ماء البئر وماء المكيّف الواصل إلى الخط كلًا على حدة.',
+                'اختر يوماً مماثلاً في الطقس واحتياجات الري ومستوى الخزان. قِس كمية مياه البئر ومياه المكيّف الواصلة إلى الخط كلّاً على حدة.',
               )}
             </li>
           </ol>
@@ -211,22 +211,21 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
           <p>
             {tr(
               'No meter readings yet. Save a pair to see the difference.',
-              'لا توجد قراءات للعدّاد بعد. لم يُثبت أي توفير ميداني.',
+              'لا توجد قراءات للعدّاد بعد. احفظ مقارنة لعرض الفرق.',
             )}
           </p>
         ) : (
           <>
             <div className="flex flex-wrap gap-5 justify-between items-center">
               <h2 className="log-heading">
-                {tr('Estimated net substitution', 'صافي الاستبدال المقدّر')} · {n(result.bounded, 2)}{' '}
-                {t('unit.L')}
+                {tr('Estimated net substitution', 'صافي الوفر المقدّر')} · {n(result.bounded, 2)} {t('unit.L')}
               </h2>
               <button className={btn.ghost} onClick={csv} data-testid="field-export">
                 <Download size={16} /> CSV
               </button>
             </div>
             <p className="my-4 text-sm">
-              {tr('Raw reduction', 'الانخفاض الخام')} · {n(result.net, 2)} {t('unit.L')} ·{' '}
+              {tr('Raw reduction', 'الانخفاض قبل التعديل')} · {n(result.net, 2)} {t('unit.L')} ·{' '}
               {tr(
                 'Each reduction is capped at AC water delivered. Increases count against the total. Manual entries are unverified.',
                 'لا يتجاوز الوفر كمية مياه المكيّف المستخدمة، وتُخصم الزيادات. القراءات اليدوية غير متحقّق منها.',
@@ -251,7 +250,9 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.date}>
-                      <td>{r.date}</td>
+                      <td>
+                        <bdi dir="ltr">{r.date}</bdi>
+                      </td>
                       <td>{n(r.before, 2)}</td>
                       <td>{n(r.after, 2)}</td>
                       <td>{n(r.reused, 2)}</td>
