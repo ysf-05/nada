@@ -2,7 +2,7 @@
 
 **How much well water could a farm’s AC replace?**
 
-[Open Thamad](https://ysf-05.github.io/thamad/) · [Judge guide](JUDGES.md) · [Three user reviews](#real-user-feedback) · [Model and sources](docs/proof/REUSE.md) · [Nine-site results](docs/proof/reuse.csv)
+[Open Thamad](https://ysf-05.github.io/thamad/) · [Watch the 90-second demo](https://ysf-05.github.io/thamad/thamad-demo.mp4) · [Judge guide](JUDGES.md) · [Three user reviews](#real-user-feedback) · [Model and sources](docs/proof/REUSE.md) · [Nine-site results](docs/proof/reuse.csv)
 
 Tatweer Edition 2 · Environment · Al Dhafra · English and Arabic
 
@@ -55,6 +55,14 @@ Three people reviewed Thamad. Their feedback exposed a gap between understanding
 | [3 · Finding the benefits](docs/TESTING.md#participant-3--finding-the-benefits) | The planner was useful and easy to follow, but AC settings were hard to obtain and the cost and environmental results were easy to miss. They preferred a simpler white layout. | **Open finding.** Test a shorter first view with a clear route for unknown AC settings, litres of pumping avoided and a cost estimate when a rate is known. |
 
 [Read the anonymised feedback and follow-up questions](docs/TESTING.md). The reviews describe software usability. The projected savings still require a farm trial.
+
+## Changes since Milestone 3
+
+This timeline uses the 15 December checkpoint as a date reference. The repository history begins on 17 December.
+
+- **17 December** · [Archived hourly weather](https://github.com/ysf-05/thamad/commit/2664332) for Al Dhafra. Early collection prototypes are in the [archive](docs/archive/README.md).
+- **19 December** · [Matched AC condensate to irrigation](https://github.com/ysf-05/thamad/commit/bc838b5) and [added a replay](https://github.com/ysf-05/thamad/commit/621a229) so operators can see when storage runs out.
+- **19 December** · [Reworked the first visit and payback comparison](https://github.com/ysf-05/thamad/commit/cf7625f) after feedback. [Seven walkthrough checks](tests/demo.test.ts) reproduce the decision from the archived data and test what happens with no water or no storage.
 
 ## Before field use
 
