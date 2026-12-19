@@ -60,7 +60,7 @@ Record each session separately by anonymous role, date, device, language, task c
 
 ## Automated checks
 
-Run `npm test`. The tests include conservation of water, zero collection, overflow, storage across dates, treatment of missing days, machine-source attribution and all nine deployed weather files with separate hourly and historical daily checks. [Reproduce the report and station comparison](proof/REUSE.md).
+Run `npm test` and `npm run verify:report`. The checks cover water conservation, zero collection, overflow, overnight storage, time windows, lower collection, payback, irrigation volumes and all nine weather records. Some regression tests cover retained historical experiments. [Reproduce the report and station comparison](proof/REUSE.md).
 
 ## Visual regression checks
 

@@ -2,11 +2,30 @@
 
 **How much well water could a farm’s AC replace?**
 
-[Open the planner](https://ysf-05.github.io/thamad/) · [Judge guide](JUDGES.md) · [User feedback](#real-user-feedback) · [Reproduce the model](docs/proof/REUSE.md) · [Nine-site results](docs/proof/reuse.csv)
+[Open Thamad](https://ysf-05.github.io/thamad/) · [Judge guide](JUDGES.md) · [Three user reviews](#real-user-feedback) · [Model and sources](docs/proof/REUSE.md) · [Nine-site results](docs/proof/reuse.csv)
 
 Tatweer Edition 2 · Environment · Al Dhafra · English and Arabic
 
-![A Liwa landscape line with 100 litres of daily demand](docs/screenshots/reuse.jpg)
+Thamad helps farm and property managers decide whether to change watering times, add a tank or keep their current setup. The goal is to protect groundwater while delivering the same amount of water to a landscape irrigation line.
+
+[![Thamad showing the daily split between AC water and well water in Liwa](docs/screenshots/planner.jpg)](https://ysf-05.github.io/thamad/)
+
+## Try the Liwa example
+
+Open **Plan** in a private browser window. To restore the example in a saved session, open **Plan my irrigation** or **Edit my plan**, select **Reset** and return to the top.
+
+1. **July → January.** For the same 100 L/day line, average well demand rises from 27.6 to 98.1 L/day. Keep a backup supply.
+2. **Annual estimate → Follow the water.** Compare **High reuse** and **Low reuse** in July. The 200 L tank leaves 0 L and 80.7 L to pump on two different mornings. Close with Escape.
+3. **Would the tank pay for itself? → Try a payback example.** Move the hypothetical quote from 400 to 300 AED. See how a 25% drop in collection changes the decision. The example does not overwrite saved prices.
+
+| Liwa scenario | AC water delivered per year | Well water per year |
+| --- | ---: | ---: |
+| Well only | 0 L | 36,500 L |
+| Direct reuse at 05:00 | 1,701 L | 34,799 L |
+| Best direct start at 08:00 | 1,752 L | 34,748 L |
+| 200 L tank at 05:00 | 13,155 L | 23,345 L |
+
+**Modelled outcome.** A 200 L tank could reduce annual pumping by 36% against the well-only case. Its additional benefit over the best direct schedule is about 11,403 L/year. These estimates assume two hours of daily irrigation and an AC system available all day with 1,000 m³/h of outdoor air and 80% collection. Use measured drain volumes for a recirculating split unit. [Assumptions and limits](docs/proof/REUSE.md)
 
 ## One irrigation line in Liwa
 
@@ -14,17 +33,16 @@ The [Environment Agency – Abu Dhabi](https://www.ead.gov.ae/-/media/Project/EA
 
 [Condensate calculators already exist](https://www.buildinggreen.com/blog/revised-air-conditioner-condensate-calculator-available-buildinggreencom). Thamad looks at timing. Water collected at noon cannot replace a 05:00 well draw unless it survives in storage until the next watering. The planner compares timing and tank capacity, then gives the operator a way to check the result at the well.
 
-## Follow the water
+## Explore the working app
 
-Open **Plan → Follow the water**. Watch a 200 L tank fill before dawn. Compare **High reuse** and **Low reuse** in July. The same 100 L line needs 0 L and 80.7 L from the well in these two modelled cycles. Select **Monthly mean** to see the wider picture. [How we select the days](docs/proof/REUSE.md#follow-the-water).
+| Feature | What to check |
+| --- | --- |
+| [Plan](https://ysf-05.github.io/thamad/) | Try **Compare examples** to isolate storage, AC runtime and demand. Under **Cost**, distinguish well pumping from purchased water. |
+| [Map](https://ysf-05.github.io/thamad/map/) | Compare the same irrigation line across nine weather records. Select a location to open its plan. [Terrain sources](docs/map.md) |
+| [Meter log](https://ysf-05.github.io/thamad/field/) | Compare well readings on similar days before and during reuse. Local entries are unverified. Export a CSV before clearing browser data. |
+| [Evidence](https://ysf-05.github.io/thamad/proof/) | Inspect sensitivity to coil temperature, a station comparison at Delma and a tank sizing check on later weather. |
 
-## Try the example
-
-1. On a fresh **Plan**, switch between July and January. **Compare examples** shows how one change shifts the amount drawn from the well. Choose **Plan my irrigation** to edit the line. Reset restores Liwa Village with a 100 L/day line, 05:00–07:00 watering, 1,000 m³/h outdoor air, all-day AC availability, 80% collection and a 200 L tank. Change these assumptions for your building. For split AC, enter the volume collected after losses to test a repeated daily scenario.
-2. With no tank, only **1,701 L/year** meets demand during the watering hours. With 200 L of storage, potential annual reuse is **13,155 of 36,500 L**. The well supplies the remaining **23,345 L** across about 291 days. Figures are rounded independently.
-3. Compare tank sizes and feasible start times. Select a row to change the plan. Under **Could timing replace a tank?**, preview any of 24 start hours without storage. In the example, even the best direct overlap (08:00) only replaces 1,752 L/year. The control matches water availability. Check that the time works for your planting and operations. Under **Cost**, compare a whole retrofit with continued well use, or an incremental tank quote with direct AC reuse. Check how much you could recover if collection fell by 25%. [Worked example](docs/proof/REUSE.md#is-storage-worth-the-extra-cost).
-4. **Map** applies the same ventilated building and irrigation schedule to nine local weather records. **Evidence** shows sensitivity to coil conditions, a comparison with Delma airport observations and a tank-sizing test on 2022–2025 weather for your schedule. The test uses 2010–2021 weather to select the tank.
-5. **Meter log** records well use and delivered AC water on comparable days. Entries are local to this browser and site. Export a CSV before clearing browser data.
+[Arabic view](docs/screenshots/arabic.jpg) · [Water replay](docs/screenshots/replay.jpg) · [Payback](docs/screenshots/payback.jpg) · [Map](docs/screenshots/map.jpg) · [Meter log](docs/screenshots/meter-log.jpg) · [Evidence](docs/screenshots/evidence.jpg)
 
 ## Real user feedback
 
@@ -42,16 +60,19 @@ Three people reviewed Thamad. Their feedback exposed a gap between understanding
 
 A qualified operator must assess water quality, plumbing separation, treatment, permitted use and maintenance before use for non-potable landscaping. Keep backup supply available.
 
-## Explore the landscape
-
-Select the eye beside the sky controls to view the background. Tap the landscape to replay the wildlife, or use the sky buttons to change the time of day. Watch for the camel’s sunrise walk, ripples at the pool by day, a gazelle walking and turning toward birds at sunset, and the seated camel lowering its head to the sand at night. Reduced motion switches between still poses. Move the pointer or tap to bring back the controls. Close with × or Escape. The planner retains its inputs and scroll position.
-
-The [map layer](docs/map.md) uses ESA WorldCover and Copernicus DEM. It highlights vegetation and the relief of the Liwa dunes. Plan → Print gives a one-page handout with the selected schedule, annual estimate, monthly balance and payback when costs are supplied.
-
 ## Run locally
 
-Use Node 22 or later. Run `npm ci`, `npm test`, then `npm run dev`. For GitHub Pages run `BASE_PATH=/thamad/ npm run build`. The build packs the hourly archive, refreshes map defaults, optimizes images and generates direct entry pages. No external map tiles, weather API calls, hardware or sign-in are needed at runtime. The optional location button matches device coordinates locally.
+Use a current Node.js 22 LTS release and npm. Run the following commands from the repository root.
 
-[Hourly model](src/model/hourly.ts) · [Worker](src/lib/plan.worker.ts) · [Inputs](data/era5/) · [MIT](LICENSE)
+```sh
+npm ci
+npm test
+npm run verify:report
+npm run dev
+```
 
-The earlier hydrogel and machine experiments remain in the repository for reproducibility. Their screens, data products and sensor feeds are excluded from the deployed planner. Old links return to the plan or map.
+Open the local URL printed by Vite. The app runs without a sign-in, external weather service, map tiles, hardware or a separate server. The location button is optional. Use **Print** under **Compare your options** to create the one-page plan.
+
+The [deployment workflow](.github/workflows/deploy.yml) checks the tests and recalculates the nine-site report before publishing. For a production build at the GitHub Pages path, run `BASE_PATH=/thamad/ npm run build` in a POSIX shell. A root deployment uses `npm run build`.
+
+[Hourly model](src/model/hourly.ts) · [Browser worker](src/lib/plan.worker.ts) · [Input archive](data/era5/) · [MIT licence](LICENSE) · [Earlier prototypes](docs/archive/README.md)

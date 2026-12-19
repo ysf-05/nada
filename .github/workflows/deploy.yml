@@ -23,14 +23,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # Replit writes its internal package mirror into package-lock.json; point it back at the public registry
-      - run: sed -i 's#http://package-firewall.replit.internal/npm/#https://registry.npmjs.org/#g' package-lock.json
       - run: npm ci
       - run: npm test
+      - run: npm run verify:report
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-          VITE_THAMAD_API: ${{ vars.THAMAD_API || vars.NADA_API }}
       # Single-page app: serve index.html for unknown paths
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3

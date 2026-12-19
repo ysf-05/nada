@@ -1,3 +1,5 @@
+> **Archived experiment.** These rules belong to the original machine and tray tests. For the current irrigation planner see [the hourly model](REUSE.md) and [nine-site results](reuse.csv).
+
 # Proof: rules fixed before the tests were run
 
 Written and committed on 18 Dec 2026 (UAE), before the climate data was downloaded and before any

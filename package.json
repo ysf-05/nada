@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
+    "verify:report": "node scripts/verify-report.mjs",
     "predev": "node scripts/optimize-images.mjs && tsx scripts/pack.ts",
     "prebuild": "node scripts/optimize-images.mjs && tsx scripts/pack.ts",
     "yield": "tsx scripts/build-yield.ts",

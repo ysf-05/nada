@@ -7,10 +7,14 @@ The model takes [ERA5](https://open-meteo.com/en/docs/historical-weather-api) re
 Run from the repository root after installing the locked dependencies.
 
 ```sh
+npm ci
 npm test
-npx tsx scripts/pack.ts
-npx tsx scripts/reuse-report.ts > /tmp/thamad-report.csv
-diff -u docs/proof/reuse.csv /tmp/thamad-report.csv
+npm run verify:report
+```
+
+The [report check](../../scripts/verify-report.mjs) regenerates all nine rows from the archived inputs and compares them with [reuse.csv](reuse.csv). The build runs the weather packer automatically. To reproduce the independent station comparison as well, use a POSIX shell with internet access.
+
+```sh
 curl -fL https://noaa-global-hourly-pds.s3.amazonaws.com/2019/41216399999.csv -o /tmp/delma-2019.csv
 npx tsx scripts/check-delma.ts /tmp/delma-2019.csv
 git diff -- src/model/delma-check.json
@@ -29,7 +33,7 @@ The [KAUST feasibility study](https://sustainabilitysdgs.kaust.edu.sa/assets/pdf
 - Cooling requires an enabled AC hour and at least 22 °C outdoors. Coil temperature, collection and cooling availability are assumptions. Indoor sources, fan cycling and actual latent capacity remain unknown. Outdoor airflow must exclude recirculation.
 - Fixed volume mode bypasses weather and collection efficiency. It repeats the entered post-loss quantity every day over the selected AC hours. Its annual equivalent assumes those conditions persist. Check several seasons before budgeting.
 - Demand is uniform within the daily irrigation window. Schedules wrap midnight. Within each hour incoming water can immediately serve demand. The balance starts empty, carries remaining stock across days and years, spills above tank capacity and covers shortfalls from the well. Ending stock gets no credit. No evaporation, ageing, sub-hourly mismatch or downstream loss is modelled.
-- Annual equivalents multiply the daily average by 365. The planner compares the current tank and capacities of 0, 0.25, 0.5, 1, 2 and 5 days of demand. The 95% rule is a screening choice. Prices and maintenance are user inputs. Simple payback is installed cost divided by annual avoided pumping costs less annual maintenance. There is no discounting.
+- Annual equivalents multiply the daily average by 365. The planner compares the current tank and capacities of 0, 0.25, 0.5, 1, 2 and 5 days of demand. The 95% rule is a screening choice. Prices come from a user entry or a dated reference tariff. Maintenance is entered separately. Simple payback is installed cost divided by annual avoided pumping costs less annual maintenance. There is no discounting.
 
 ## Can rescheduling replace storage?
 

@@ -1,4 +1,4 @@
-// Turns data/era5/*.json.gz into the small per-site yield files the app loads
+// Reproduces the archived daily model and its proof files. The planner uses scripts/pack.ts.
 // (public/data/yield/<site>.json) and runs the backtest fixed in docs/proof/RULES.md
 // (public/data/proof.json and docs/proof/RESULTS.md).
 //   npm run yield
@@ -147,7 +147,7 @@ writeFileSync('public/data/proof.json', JSON.stringify(proof, null, 1))
 
 const pct = (x: number | null) => (x === null ? 'n/a' : `${Math.round(x * 1000) / 10}%`)
 const name = (n: string) => ({ brochure: 'Brochure', average: 'Average', p90: 'Thamad P90', storage: 'Thamad storage (Test 3)' })[n]
-let md = `# Proof: results\n\nMade by \`npm run yield\` from \`data/era5/\`, following [RULES.md](RULES.md). All values are Modelled (ERA5 reanalysis + Thamad's models), mid case.\n\n`
+let md = `# Archived machine and tray results\n\nFor the current AC irrigation planner see [the hourly model](REUSE.md) and [nine-site results](reuse.csv).\n\nMade by \`npm run yield\` from \`data/era5/\`, following [RULES.md](RULES.md). All values are Modelled (ERA5 reanalysis + Thamad's models), mid case.\n\n`
 md += `## Test 1: sizing a site that needs ${NEED} L/day (GEN-M1 machines, ${TANK} L tank), scored on held-out days\n\n`
 md += `| Site | Test days | Output as share of rated | Plan | Machines | Days short | Days tank empty |\n|---|---|---|---|---|---|---|\n`
 for (const p of proofs) for (const pl of p.plans) {

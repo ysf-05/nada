@@ -1,4 +1,6 @@
-# Proof: results
+# Archived machine and tray results
+
+For the current AC irrigation planner see [the hourly model](REUSE.md) and [nine-site results](reuse.csv).
 
 Made by `npm run yield` from `data/era5/`, following [RULES.md](RULES.md). All values are Modelled (ERA5 reanalysis + Thamad's models), mid case.
 
