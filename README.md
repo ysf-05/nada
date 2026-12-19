@@ -2,7 +2,7 @@
 
 **How much well water could a farm’s AC replace?**
 
-[Open the planner](https://ysf-05.github.io/thamad/) · [Judge guide](JUDGES.md) · [Reproduce the model](docs/proof/REUSE.md) · [Nine-site results](docs/proof/reuse.csv)
+[Open the planner](https://ysf-05.github.io/thamad/) · [Judge guide](JUDGES.md) · [User feedback](#real-user-feedback) · [Reproduce the model](docs/proof/REUSE.md) · [Nine-site results](docs/proof/reuse.csv)
 
 Tatweer Edition 2 · Environment · Al Dhafra · English and Arabic
 
@@ -26,7 +26,21 @@ Open **Plan → Follow the water**. Watch a 200 L tank fill before dawn. Compare
 4. **Map** applies the same ventilated building and irrigation schedule to nine local weather records. **Evidence** shows sensitivity to coil conditions, a comparison with Delma airport observations and a tank-sizing test on 2022–2025 weather for your schedule. The test uses 2010–2021 weather to select the tank.
 5. **Meter log** records well use and delivered AC water on comparable days. Entries are local to this browser and site. Export a CSV before clearing browser data.
 
-Two [anonymous reviews](docs/TESTING.md) shaped the introduction, seasonal comparison, input explanations and payback example. The results are screening estimates. No farm readings, installation or partnership are claimed. A qualified operator must assess water quality, plumbing separation, treatment, permitted use and maintenance before use for non-potable landscaping. Keep backup supply available. [Remote usability protocol](docs/TESTING.md).
+## Real user feedback
+
+Three people reviewed Thamad. Their feedback exposed a gap between understanding the water balance and knowing what to do next.
+
+| Reviewer | What they found | Product response |
+| --- | --- | --- |
+| [1 · Mobile setup](docs/TESTING.md#participant-1--mobile-review) | The inputs appeared before the reason to reuse AC water was clear. They also wanted to compare costs. | Added a bilingual explanation of groundwater protection, a daily volume helper and separate comparisons for well pumping and purchased water. |
+| [2 · Making a decision](docs/TESTING.md#participant-2--interpreting-a-plan) | They recognised that the well still supplied over 60% of demand, but needed reference cases and a clearer way to judge payback. | Added a seasonal preview, field explanations, comparison cases and a slider that tests the quote against lower collection. |
+| [3 · Finding the benefits](docs/TESTING.md#participant-3--finding-the-benefits) | The planner was useful and easy to follow, but AC settings were hard to obtain and the cost and environmental results were easy to miss. They preferred a simpler white layout. | **Open finding.** Test a shorter first view with a clear route for unknown AC settings, litres of pumping avoided and a cost estimate when a rate is known. |
+
+[Read the anonymised feedback and follow-up questions](docs/TESTING.md). The reviews describe software usability. The projected savings still require a farm trial.
+
+## Before field use
+
+A qualified operator must assess water quality, plumbing separation, treatment, permitted use and maintenance before use for non-potable landscaping. Keep backup supply available.
 
 ## Explore the landscape
 

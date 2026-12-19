@@ -1,4 +1,6 @@
-# Five-minute remote usability test
+# Real user feedback and usability testing
+
+Three people provided qualitative feedback on Thamad. Each account below paraphrases one person’s comments. Follow-up suggestions from the same person count once. Private messages, screenshots and identifying details are excluded. The protocol at the end is for future sessions.
 
 ## Participant 1 · Mobile review
 
@@ -12,7 +14,7 @@
 
 **Follow-up from the same reviewer.** The reviewer asked about Abu Dhabi farm tariffs, surplus sales and estimating water needs from land area and planting type. They wanted to compare annual costs before and after AC reuse. These are additional suggestions from one participant.
 
-**Decision.** The planner now compares operating costs for the same delivered volume, distinguishes pumped and purchased water, and shows overflow with zero assumed resale income. The setup helper estimates an existing line from irrigated area and applied depth or from drip emitters and runtime. Crop categories alone would imply a level of agronomic advice that this model cannot support. [Methods and sources](proof/REUSE.md#estimating-delivery-and-comparing-costs).
+**Decision.** The planner now compares operating costs for the same delivered volume, distinguishes pumped and purchased water, and keeps hypothetical surplus income separate from investment payback. The setup helper estimates an existing line from irrigated area and applied depth or from drip emitters and runtime. Crop categories alone would imply a level of agronomic advice that this model cannot support. [Methods and sources](proof/REUSE.md#estimating-delivery-and-comparing-costs).
 
 **Follow-up test still pending.** Can the reviewer estimate a line from its drippers, choose the correct cost basis and explain what happens to excess water?
 
@@ -26,7 +28,21 @@
 
 **Retest still pending.** Can the reviewer explain why storage cannot create winter supply, reproduce the reference demand from the drippers, and identify the quote at which the five-year decision changes? Browser checks verify the calculations and interactions. A follow-up with the reviewer would be needed to establish improved comprehension.
 
-Both accounts paraphrase user feedback. The two reviews constitute qualitative feedback on the planner. No verified occupations, independent task completion, field measurements or purchasing decisions are claimed.
+## Participant 3 · Finding the benefits
+
+**What worked.** The reviewer found the planner useful and easy to follow. They valued the technical information, especially for readers interested in the science.
+
+**Where they hesitated.** AC runtime and equipment settings can be hard to find. The reviewer also had difficulty locating the two results they considered most relevant to a farm manager, potential financial savings and a quantified environmental benefit. They suggested a simpler white background with less information on screen.
+
+**What this adds.** A clear explanation of an AC input cannot supply a missing measurement. The current planner can use a measured daily drain volume or model an outdoor-air system from weather and equipment settings. Someone without either source can explore the example, but cannot establish a site-specific result from it.
+
+**Proposed follow-up.** Test a lighter, shorter summary against the current screen. Lead with annual litres of pumping avoided, remaining well demand and potential annual savings after upkeep. If the user has no cost data, ask for the rate needed to estimate savings. Offer a clearly labelled example for people who lack AC figures, with technical assumptions available on demand. This design has not been implemented or tested.
+
+**Retest prompt.** Without looking up any AC specifications, can you find the example, identify how much pumping it could avoid and explain what information you would need to estimate your own savings?
+
+## Evidence limits
+
+The accounts describe three people’s experience of the software. They do not establish farming credentials, independent completion of a common protocol, follow-up success or measured reductions in pumping. The water and financial results are scenarios.
 
 ## Protocol for further sessions
 
