@@ -65,7 +65,7 @@ function Inputs() {
       <div className="row">
         <h2>
           <span className="step">1</span>
-          {tr('Set up one irrigation line', 'حدّد خط ري واحداً')}
+          {tr('Set up your irrigation line', 'أدخل بيانات خط الري')}
         </h2>
         <button
           className="minor"
@@ -329,7 +329,7 @@ function Trends({ r, p }: { r: Analysis; p: Plan }) {
   return (
     <>
       <div className="row">
-        <h3>{tr('Daily irrigation by month', 'متوسط الري اليومي حسب الشهر')}</h3>
+        <h3>{tr('Average daily irrigation by month', 'متوسط الري اليومي حسب الشهر')}</h3>
         <div className="flex items-center gap-4">
           <span className="label">{tr('AC', 'التكييف')}</span>
           <span className="label well">{tr('Well', 'البئر')}</span>
@@ -718,7 +718,7 @@ function Options({
         <div>
           <h2>
             <ClipboardCheck size={22} />
-            {tr('Check it at the well', 'تحقّق عند البئر')}
+            {tr('Check savings at the well', 'تحقّق من الوفر عند البئر')}
           </h2>
           <p>
             {tr(
@@ -755,7 +755,7 @@ export default function Reuse() {
         <h1>{tr('How much well water could your AC replace?', 'كم من مياه البئر يمكن أن يوفر مكيّفك؟')}</h1>
         <p>
           {tr(
-            'Start with one landscape line. Enter its daily well use and watering hours, or explore the Liwa example.',
+            'Enter daily well use and watering times for one irrigation line, or try the Liwa example.',
             'اختر خط ري واحداً للمسطحات الخضراء. أدخل كمية المياه التي تضخّها يومياً ومواعيد الري، أو جرّب مثال ليوا.',
           )}
         </p>

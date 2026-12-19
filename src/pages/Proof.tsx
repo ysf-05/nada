@@ -12,12 +12,12 @@ export default function Proof() {
   return (
     <>
       <header className="intro">
-        <div className="eyebrow">{tr('Evidence · Al Dhafra', 'الأدلة · الظفرة')}</div>
-        <h1>{tr('How much pumping could we avoid?', 'ما مقدار ما يمكن توفيره من مياه البئر؟')}</h1>
+        <div className="eyebrow">{tr('Al Dhafra · Model checks', 'الظفرة · التحقّق من النموذج')}</div>
+        <h1>{tr('What affects your estimate?', 'ما الذي يؤثّر في تقديرك؟')}</h1>
         <p>
           {tr(
-            'Overpumping puts the Liwa Crescent’s fresh groundwater at risk. We test whether AC water could reduce pumping while delivering the same irrigation.',
-            'توجد مياه جوفية عذبة تحت هلال ليوا، وقد يزيد الضخ المفرط من ملوحتها. نختبر مقدار خفض ضخ البئر مع الحفاظ على كمية الري نفسها.',
+            'Overpumping threatens Liwa’s fresh groundwater. Check how much well water your plan could replace while keeping irrigation constant.',
+            'يهدّد الضخ المفرط المياه الجوفية العذبة في ليوا. تحقّق من مقدار ما قد توفّره خطتك من مياه البئر مع ثبات كمية الري.',
           )}
         </p>
       </header>
@@ -25,7 +25,13 @@ export default function Proof() {
         <section className="surface">
           <h2>
             <FlaskConical size={20} />
-            {tr('Your estimate', 'تقديرك')} · {climate.name[lang]}
+            {p.measured ? (
+              tr('Daily drain volume', 'كمية مياه المكيّف اليومية')
+            ) : (
+              <>
+                {tr('AC water', 'مياه المكيّف')} · {climate.name[lang]}
+              </>
+            )}
           </h2>
           {p.measured ? (
             <p>
@@ -77,7 +83,7 @@ export default function Proof() {
           )}
           <details>
             <summary>
-              {tr('How each hour works', 'كيف نحسب الكميات كل ساعة؟')}
+              {tr('How we calculate hourly reuse', 'كيف نحسب إعادة الاستخدام كل ساعة؟')}
               <span className="disclosure-symbol" aria-hidden>
                 <Plus size={17} />
                 <Minus size={17} />
@@ -110,7 +116,7 @@ export default function Proof() {
         <section className="surface">
           <h2>
             <CheckCircle2 size={20} />
-            {tr('Tank sizing check', 'اختبار سعة الخزان')}
+            {tr('Tank performance over time', 'أداء الخزان عبر السنوات')}
           </h2>
           {p.measured ? (
             <p>
@@ -190,7 +196,7 @@ export default function Proof() {
           </a>
         </section>
         <section className="surface">
-          <h2>{tr('Delma airport weather check', 'مقارنة ببيانات مطار دلما')}</h2>
+          <h2>{tr('Weather check at Delma Airport', 'مقارنة ببيانات مطار دلما')}</h2>
           <p>
             {tr(
               'We ran the same AC model on 3,808 matching hours of station and grid weather from January to July 2019.',

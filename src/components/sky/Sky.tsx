@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
-import { AnimatePresence, motion, useIsPresent, useMotionValue, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion, useMotionValue, useReducedMotion } from 'framer-motion'
 import { localParts } from '@/model/time'
 import { DesertWalk, DuskFlock } from './DesertMotion'
-import { onScrollProgress } from './scrollProgress'
+import { Resting } from './Resting'
 import { DuneLife } from './DuneLife'
 import { CelestialBody } from './CelestialBody'
 import { sceneSrc, scenePreview, useWildlifeFrames, warmPhase, warmOtherSkies } from './assets'
@@ -60,7 +60,7 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     () =>
       warmOtherSkies(
         PHASES.filter((p) => p !== first.current),
-        (p) => WILDLIFE[p].frames,
+        (p) => WILDLIFE[p].frames.slice(0, 1),
       ),
     [],
   )
@@ -71,7 +71,7 @@ export function SkyProvider({ children }: { children: ReactNode }) {
       override,
       setOverride,
       prepare: (p: Phase) => {
-        if (p !== phase) void warmPhase(p, WILDLIFE[p].frames, 'high')
+        if (p !== phase) void warmPhase(p, WILDLIFE[p].frames.slice(0, 1), 'high')
       },
     }),
     [phase, livePhase, override],
@@ -96,15 +96,12 @@ const VEIL: Record<Phase, string> = {
   day: 'linear-gradient(180deg, hsl(202 24% 12% / .69) 0%, hsl(31 37% 14% / .54) 44%, hsl(28 52% 12% / .38) 74%, hsl(23 42% 8% / .64) 100%)',
 }
 
-type AnimMode = 'glanceOnce' | 'stride' | 'sequence'
-
 interface WildlifeSpec {
   frames: string[]
   alt: string
 
   filter: string
   shadowColor: string
-  mode: AnimMode
   pool?: boolean
 }
 
@@ -115,7 +112,6 @@ const WILDLIFE: Record<Phase, WildlifeSpec> = {
 
     filter: 'brightness(0.84) contrast(0.95) saturate(0.88) sepia(0.14)',
     shadowColor: 'hsl(245 45% 8% / 0.56)',
-    mode: 'glanceOnce',
   },
   night: {
     frames: ['wildlife/camel-night-awake.png', 'wildlife/camel-night.png', 'wildlife/camel-night-asleep.png'],
@@ -123,7 +119,6 @@ const WILDLIFE: Record<Phase, WildlifeSpec> = {
 
     filter: 'brightness(0.76) contrast(0.95) saturate(0.82)',
     shadowColor: 'hsl(232 60% 4% / 0.65)',
-    mode: 'sequence',
   },
   sunrise: {
     frames: ['wildlife/camel-sunrise.png', 'wildlife/camel-sunrise-2.png'],
@@ -131,7 +126,6 @@ const WILDLIFE: Record<Phase, WildlifeSpec> = {
 
     filter: 'brightness(0.87) contrast(0.95) saturate(0.9) sepia(0.08)',
     shadowColor: 'hsl(25 38% 10% / 0.52)',
-    mode: 'stride',
   },
   day: {
     frames: ['wildlife/camel-day-up.png', 'wildlife/camel-day-mid.png', 'wildlife/camel-day.png'],
@@ -139,7 +133,6 @@ const WILDLIFE: Record<Phase, WildlifeSpec> = {
 
     filter: 'brightness(0.86) contrast(0.95) saturate(0.88) sepia(0.1)',
     shadowColor: 'hsl(28 40% 10% / 0.52)',
-    mode: 'sequence',
     pool: true,
   },
 }
@@ -164,68 +157,23 @@ const MOTES = Array.from({ length: 8 }, (_, i) => ({
   dx: (rand(i + 240) - 0.5) * 120,
 }))
 
-function frameForProgress(spec: WildlifeSpec, v: number): number {
-  if (spec.mode === 'glanceOnce') {
-    return v >= 0.38 && v <= 0.62 ? 1 : 0
-  }
-  if (v < 0.34) return 0
-  if (v < 0.68) return 1
-  return Math.min(2, spec.frames.length - 1)
-}
-
-// Wake only for an actual change. No per-frame React updates or layout reads.
 function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: boolean; replay: number }) {
   const w = WILDLIFE[phase]
-  const sources = useWildlifeFrames(w.frames)
-  const visible = useIsPresent()
   const reduced = useReducedMotion()
-  const walking = !reduced && (phase === 'sunrise' || (viewing && phase === 'sunset'))
-  const actor = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const el = actor.current
-    if (!visible || !el) return
-    if (walking) return
-    const frames = el.querySelectorAll('img')
-    let frame = -1
-    function draw(current: number) {
-      // In the landscape the camel pauses for a drink and raises its head again.
-      const pose = viewing && w.pool ? Math.min(1, current * 2.65, (1 - current) * 3.4) : current
-      const next = reduced ? (viewing ? replay % frames.length : 0) : frameForProgress(w, pose)
-      if (next !== frame) {
-        frames.forEach((image, i) => {
-          image.style.opacity = i === next ? '1' : '0'
-        })
-        frame = next
-      }
-    }
-    if (reduced) return draw(0)
-    if (viewing) {
-      // A finite pass plays on entry, on a change of sky, or on a deliberate tap.
-      let request = 0
-      draw(0)
-      const start = performance.now()
-      const duration = phase === 'day' ? 5400 : 4200
-      function run(time: number) {
-        const current = Math.min(1, Math.max(0, time - start) / duration)
-        draw(current)
-        if (current < 1) request = requestAnimationFrame(run)
-      }
-      request = requestAnimationFrame(run)
-      return () => cancelAnimationFrame(request)
-    }
-    return onScrollProgress(draw)
-  }, [visible, reduced, w, viewing, replay, walking, phase])
+  // Alternate stills are only used for deliberate taps with reduced motion.
+  const frames = useMemo(() => (reduced ? w.frames : w.frames.slice(0, 1)), [w, reduced])
+  const sources = useWildlifeFrames(frames)
+  const still = viewing ? replay % sources.length : 0
   return (
     <motion.div
       className="wildlife pointer-events-none absolute"
       data-animal={phase}
-      ref={actor}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: reduced ? 0 : 0.44 }}
     >
-      {walking ? (
+      {!reduced && (phase === 'sunrise' || (viewing && phase === 'sunset')) ? (
         <DesertWalk
           walk={phase}
           key={viewing ? replay : 'scroll'}
@@ -240,27 +188,24 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
             className="absolute inset-x-[12%] bottom-[2%] h-[18%] rounded-full blur-md"
             style={{ background: `radial-gradient(ellipse at center, ${w.shadowColor} 0%, transparent 72%)` }}
           />
-          {/* Preloaded frame stack */}
-          <div className="relative">
-            {w.frames.map((src, idx) => {
-              const active = idx === 0
-              return (
-                <img
-                  key={src}
-                  src={sources[idx]}
-                  decoding="async"
-                  alt={idx === 0 ? w.alt : ''}
-                  className={`${idx === 0 ? 'relative' : 'absolute inset-0'} h-auto w-full select-none object-contain`}
-                  style={{
-                    opacity: active ? 1 : 0,
-                    filter: w.filter,
-                  }}
-                />
-              )
-            })}
-          </div>
+          {reduced || phase === 'sunrise' ? (
+            <img
+              src={sources[still]}
+              alt={w.alt}
+              className="relative h-auto w-full"
+              style={{ filter: w.filter }}
+            />
+          ) : (
+            <Resting
+              key={viewing ? replay : 'scroll'}
+              phase={phase}
+              src={sources[0]}
+              filter={w.filter}
+              viewing={viewing}
+            />
+          )}
           {viewing && !reduced && w.pool && (
-            <div key={replay} className="pool-rings">
+            <div key={`water-${replay}`} className="pool-rings">
               <i />
               <i />
               <i />
@@ -287,6 +232,7 @@ export function SkyBackdrop({ viewing, replay }: { viewing: boolean; replay: num
           {/* Keep the outgoing painting opaque until the next is fully visible. */}
           <motion.div
             key={phase}
+            data-scenery={phase}
             className="absolute inset-0 bg-cover bg-bottom"
             style={{ backgroundImage: `url("${scenePreview(phase)}")` }}
             initial={{ opacity: 0 }}

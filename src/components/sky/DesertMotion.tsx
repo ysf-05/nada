@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef } from 'react'
+import { Gazelle } from './Resting'
 import { onScrollProgress } from './scrollProgress'
 import { foot, gait, limb, trail, type Walk } from './gait'
 
@@ -70,13 +71,6 @@ export function DesertWalk({
     const body = el.querySelector('g')!
     const paths = el.querySelectorAll('[data-leg]')
     const shadows = el.querySelectorAll('ellipse')
-    const glance = el.querySelector('[data-glance]')
-    const resting = body.querySelector('image')!
-    function turn(look: boolean) {
-      if (!glance) return
-      resting.setAttribute('visibility', look ? 'hidden' : 'visible')
-      glance.setAttribute('visibility', look ? 'visible' : 'hidden')
-    }
     const marks = sand.current!.querySelectorAll('g')
     let count = 0
     function pose(cycle: number) {
@@ -106,14 +100,9 @@ export function DesertWalk({
       pose((cycles * progress) / (1 - ramp))
       if (t < 1) task = requestAnimationFrame(move)
     }
-    // The gazelle stops and looks towards the passing flock.
-    const up = glance && window.setTimeout(() => turn(true), duration + 400)
-    const down = glance && window.setTimeout(() => turn(false), duration + 2180)
     task = requestAnimationFrame(move)
     return () => {
       cancelAnimationFrame(task)
-      if (up) clearTimeout(up)
-      if (down) clearTimeout(down)
     }
   }, [walk, duration, direction, stride, cycles, tracks, viewing])
   return (
@@ -173,9 +162,10 @@ export function DesertWalk({
             />
           ))}
           <g clipPath={'url(#' + id + '-body)'}>
-            <image width="720" height="720" href={sources[0]} />
-            {walk === 'sunset' && (
-              <image data-glance="" width="720" height="720" visibility="hidden" href={sources[1]} />
+            {walk === 'sunset' ? (
+              <Gazelle src={sources[0]} viewing />
+            ) : (
+              <image width="720" height="720" href={sources[0]} />
             )}
           </g>
         </svg>

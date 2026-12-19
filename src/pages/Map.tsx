@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'wouter'
-import { ArrowRight, Minus, Plus, MapPin, Leaf, ChevronDown } from 'lucide-react'
+import { ArrowRight, Minus, Plus, MapPin, ChevronDown } from 'lucide-react'
 import terrain from '@/lib/dhafra.webp'
 import { SITES, type Site } from '@/lib/sites'
 import { useModel, usePlan } from '@/lib/planner'
@@ -37,6 +37,7 @@ function Area({ site, index }: { site: Site; index: number }) {
 export default function MapPage() {
   const { p, lang, tr, record, climate, change, setSiteId, n, L } = usePlan()
   const selected = useModel(climate.id, { ...p, measured: false }, true)
+  const [credits, showCredits] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [cx, cy] = point(climate)
   const width = 870 / zoom,
@@ -46,20 +47,22 @@ export default function MapPage() {
   return (
     <>
       <header className="intro">
-        <div className="eyebrow">{tr('Al Dhafra · 9 weather records', 'الظفرة · 9 سجلات طقس')}</div>
-        <h1>{tr('Compare farm locations', 'قارن مواقع المزارع')}</h1>
+        <div className="eyebrow">{tr('Al Dhafra · Local climate', 'الظفرة · المناخ المحلي')}</div>
+        <h1>
+          {tr('How does location affect water reuse?', 'كيف يؤثّر الموقع في كمية المياه المعاد استخدامها؟')}
+        </h1>
         <p>
           {tr(
-            'Pick a marker or a row. Each location uses the same irrigation schedule and AC settings.',
-            'اختر علامة أو صفاً. تستخدم جميع المواقع جدول الري وإعدادات التكييف نفسها.',
+            'Select a pin or a row to compare well water savings with the same AC, tank and watering schedule.',
+            'اختر موقعاً على الخريطة أو من القائمة لمقارنة الوفر في مياه البئر مع تثبيت إعدادات المكيّف وسعة الخزان وجدول الري.',
           )}
         </p>
       </header>
       {p.measured && (
         <p className="surface mb-4">
           {tr(
-            'Your fixed litres would be identical everywhere. The map compares weather estimates. Opening a plan here switches to weather mode.',
-            'الكميات الثابتة متماثلة في كل مكان. تعرض الخريطة تقديرات الطقس وتُفعّلها عند فتح الخطة.',
+            'Your daily reading stays the same everywhere. This map uses local weather instead. Opening a plan here switches it to weather estimates.',
+            'قراءتك اليومية ثابتة في كل المواقع. تعتمد الخريطة على الطقس المحلي، وعند فتح الخطة من هنا ستُستخدم تقديرات الطقس.',
           )}
         </p>
       )}
@@ -148,10 +151,10 @@ export default function MapPage() {
           </div>
           <div className="row">
             <div>
-              <h3>
+              <h2 className="selected-place">
                 <MapPin size={18} />
                 {climate.name[lang]}
-              </h3>
+              </h2>
               <p className="hint">
                 {selected === null
                   ? tr('Unavailable', 'غير متاح')
@@ -172,57 +175,62 @@ export default function MapPage() {
               <ArrowRight size={16} />
             </Link>
           </div>
-          <details className="terrain-info">
-            <summary>
-              <Leaf size={14} />
-              {tr('Vegetation & terrain', 'الغطاء النباتي والتضاريس')}
-              <ChevronDown size={15} />
-            </summary>
-            <p>
-              {tr(
-                'Green marks clusters of trees, crops or mangroves mapped in 2021. Shading shows elevation and dunes. The coastal glow is decorative. This map cannot identify individual farms.',
-                'يُظهر الأخضر تجمعات الأشجار أو المحاصيل أو القرم في 2021. يوضح التظليل الارتفاع والكثبان. توهّج الساحل زخرفي. الخريطة لا تحدد المزارع الفردية.',
-              )}
-            </p>
-            <a href="https://esa-worldcover.org/en/data-access" target="_blank" rel="noreferrer">
-              ESA WorldCover 2021 · CC BY 4.0 ↗
-            </a>
-            <a
-              href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Copernicus DEM GLO-90 ↗
-            </a>
-            <small dir="ltr">
-              © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by
-              ESA WorldCover consortium
-            </small>
-            <small dir="ltr">
-              Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
-              2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
-            </small>
-          </details>
+          <footer className="map-credits">
+            <div className="credit-links" dir="ltr">
+              <a href="https://esa-worldcover.org/en/data-access" target="_blank" rel="noreferrer">
+                ESA WorldCover ↗
+              </a>
+              <a
+                href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Copernicus DEM ↗
+              </a>
+              <button
+                type="button"
+                aria-expanded={credits}
+                aria-controls="map-attribution"
+                onClick={() => showCredits(!credits)}
+              >
+                {tr('Credits', 'الحقوق')} <ChevronDown size={12} />
+              </button>
+            </div>
+            <div id="map-attribution" hidden={!credits}>
+              <small dir="ltr">
+                © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by
+                ESA WorldCover consortium ·{' '}
+                <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
+                  CC BY 4.0 ↗
+                </a>
+              </small>
+              <small dir="ltr">
+                Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
+                2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+              </small>
+            </div>
+          </footer>
         </section>
         <section className="surface places">
-          <h2>{tr('Potential well water replaced', 'مياه البئر الممكن توفيرها')}</h2>
+          <h2>{tr('Estimated well water savings', 'الوفر المقدّر في مياه البئر')}</h2>
           <p className="hint">
             <bdi>
-              {n(p.demand)} {L}/{tr('day', 'يوم')} · {n(p.tank)} {L} · <bdi dir="ltr">{n(p.flow)} m³/h</bdi>
+              {n(p.demand)} {L}/{tr('day', 'يوم')} · {tr('Tank', 'الخزان')} {n(p.tank)} {L} ·{' '}
+              {tr('Airflow', 'تدفّق الهواء')} <bdi dir="ltr">{n(p.flow)} m³/h</bdi>
             </bdi>
           </p>
           <div className="location">
             <span>#</span>
             <b>{tr('Area', 'الموقع')}</b>
             <b>{tr('L/year', 'لتر/سنة')}</b>
-            <b>{tr('Share', 'النسبة')}</b>
+            <b>{tr('Of demand', 'من الطلب')}</b>
           </div>
           {sites.map((site, i) => (
             <Area key={site.id} site={site} index={i} />
           ))}
           <p className="hint">
             {tr(
-              'Approximate town centres. Mezaira’a shares Liwa’s record. Liwa and Tal Moreeb share a grid cell with different elevation adjustments.',
+              'Pins are approximate. Mezaira’a uses Liwa’s weather. Liwa and Tal Moreeb share a weather grid cell, adjusted for elevation.',
               'تشير العلامات إلى مواقع تقريبية. تستخدم مزيرعة سجل ليوا. تقع ليوا وتل مرعب في خلية طقس واحدة مع تصحيح الارتفاع لكل موقع.',
             )}
           </p>

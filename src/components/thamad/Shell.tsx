@@ -26,7 +26,7 @@ import { cn } from '@/lib/utils'
 const NAV = [
   ['/', 'Plan', 'خطتي', Droplets],
   ['/map', 'Map', 'الخريطة', Map],
-  ['/field', 'Meter log', 'العدّاد', ClipboardList],
+  ['/field', 'Meter log', 'سجل العدّاد', ClipboardList],
   ['/proof', 'Evidence', 'الأدلة', ShieldCheck],
 ] as const
 
@@ -136,6 +136,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const loc = route.replace(/\/$/, '') || '/'
   const { t, lang, setLang } = useI18n()
   const { phase } = useSky()
+  useEffect(() => {
+    const page = NAV.find(([path]) => path === loc) ?? NAV[0]
+    document.title = lang === 'ar' ? page[2] + ' · ثمد' : page[1] + ' · Thamad'
+  }, [loc, lang])
   const [view, setView] = useState(false)
   const [play, setPlay] = useState(0)
   const shell = useRef<HTMLDivElement>(null)

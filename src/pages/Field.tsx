@@ -9,18 +9,11 @@ import { Panel, btn, useFmt } from '@/components/thamad/bits'
 
 export default function Field() {
   const { site } = useSite()
-  const { lang, t } = useI18n()
   const key = site.id === 'device' ? [site.id, site.lat, site.lon].join('-') : site.id
-  return (
-    <Log
-      key={key}
-      storageKey={'thamad.field.' + key}
-      name={site.id === 'device' ? t('site.device') : site.name[lang]}
-    />
-  )
+  return <Log key={key} storageKey={'thamad.field.' + key} />
 }
 
-function Log({ storageKey, name }: { storageKey: string; name: string }) {
+function Log({ storageKey }: { storageKey: string }) {
   const { lang, t } = useI18n()
   const tr = (en: string, ar: string) => (lang === 'ar' ? ar : en)
   const { n } = useFmt()
@@ -87,19 +80,21 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
   return (
     <div>
       <header className="intro">
-        <div className="eyebrow">{tr('Meter log · Manual readings', 'سجل العدّاد · قراءات يدوية')}</div>
+        <div className="eyebrow">{tr('Al Dhafra · Well meter', 'الظفرة · عدّاد البئر')}</div>
         <div className="row">
-          <h1>{tr('Did pumping fall?', 'هل انخفض الضخ؟')}</h1>
+          <h1>{tr('Did you pump less well water?', 'هل انخفض ضخّ مياه البئر؟')}</h1>
           <SitePicker />
         </div>
         <p>
-          {tr('Compare two days on the same irrigation line in ', 'قارن يومين على خط الري نفسه في ')}
-          {name}.
+          {tr(
+            'Compare two similar days on one irrigation line, with and without AC water.',
+            'قارن بين يومين متشابهين على خط ري واحد، أحدهما بمياه المكيّف والآخر من دونها.',
+          )}
         </p>
       </header>
       <div className="grid gap-5 lg:grid-cols-[1fr_1.25fr]">
         <Panel>
-          <h2 className="log-heading">{tr('Run a paired check', 'نفّذ مقارنة ميدانية')}</h2>
+          <h2 className="log-heading">{tr('How to compare two days', 'كيف تقارن بين يومين؟')}</h2>
           <ol className="instructions mt-4 space-y-3 text-sm">
             <li>
               {tr(
@@ -149,6 +144,7 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
               setDate('')
             }}
           >
+            <h2 className="log-heading mb-4">{tr('Enter meter readings', 'أدخل قراءات العدّاد')}</h2>
             <div className="grid gap-4 sm:grid-cols-2 text-sm">
               <label>
                 {tr('Trial date', 'تاريخ التجربة')}
@@ -193,7 +189,7 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
             )}
             <button disabled={taken} className={btn.primary} data-testid="field-save">
               <Plus size={16} />
-              {tr('Save pair', 'حفظ المقارنة')}
+              {tr('Save comparison', 'حفظ المقارنة')}
             </button>
           </form>
           <p role="status" className="mt-4 text-xs">
@@ -210,7 +206,7 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
         {rows.length === 0 ? (
           <p>
             {tr(
-              'No meter readings yet. Save a pair to see the difference.',
+              'No meter readings yet. Save a comparison to see the difference.',
               'لا توجد قراءات للعدّاد بعد. احفظ مقارنة لعرض الفرق.',
             )}
           </p>
@@ -218,7 +214,8 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
           <>
             <div className="flex flex-wrap gap-5 justify-between items-center">
               <h2 className="log-heading">
-                {tr('Estimated net substitution', 'صافي الوفر المقدّر')} · {n(result.bounded, 2)} {t('unit.L')}
+                {tr('Estimated net well water saved', 'صافي الوفر المقدّر في مياه البئر')} ·{' '}
+                {n(result.bounded, 2)} {t('unit.L')}
               </h2>
               <button className={btn.ghost} onClick={csv} data-testid="field-export">
                 <Download size={16} /> CSV
