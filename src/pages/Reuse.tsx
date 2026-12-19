@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'wouter'
 import {
   ArrowRight,
@@ -17,10 +17,12 @@ import {
   Coins,
   Container,
   ClipboardCheck,
+  BookOpen,
 } from 'lucide-react'
 import { WaterCycle } from '@/components/thamad/WaterCycle'
 import LineEstimate from '@/components/thamad/LineEstimate'
-import PlanGuide from '@/components/thamad/PlanGuide'
+import StartPlan from '@/components/thamad/StartPlan'
+import { focusPlan } from '@/components/thamad/focusPlan'
 import QuoteCheck from '@/components/thamad/QuoteCheck'
 import { costLabel } from '@/model/tariffs'
 import { budget } from '@/model/budget'
@@ -30,11 +32,34 @@ import { usePlan, useModel, clock } from '@/lib/planner'
 import { baseline, limits, type Analysis, type Plan } from '@/model/hourly'
 import { download } from '@/lib/scenario'
 
-function Inputs() {
-  const { p, change, tr, site, lang, setSiteId, climate, record, L } = usePlan()
+const PlanExamples = lazy(() => import('@/components/thamad/PlanExamples'))
+
+function Inputs({ result }: { result: Analysis | null | undefined }) {
+  const { p, change, tr, site, lang, setSiteId, climate, record, L, n } = usePlan()
+  const help: Partial<Record<keyof typeof limits, string>> = {
+    demand: tr('How much you pump for this line today.', 'استهلاك هذا الخط قبل إعادة الاستخدام.'),
+    tank: tr(
+      'Water you can store for later. Enter 0 for direct use.',
+      'ما يمكن حفظه للريّ التالي. أدخل 0 إذا لم يوجد خزان.',
+    ),
+    start: tr('We check if AC water is ready by then.', 'نحسب كمية المياه المتاحة عند بدء الريّ.'),
+    duration: tr('We spread daily use over these hours.', 'نوزّع كمية الريّ اليومية على هذه الساعات.'),
+    flow: tr(
+      'Fresh air entering the AC. Exclude recirculated air. Ask maintenance.',
+      'اطلب من الفني تدفق الهواء النقي فقط، دون الهواء المعاد تدويره.',
+    ),
+    recovery: tr(
+      'Share of condensed water that reaches the collection pipe.',
+      'نسبة الماء المتكثّف التي تصل إلى أنبوب الجمع.',
+    ),
+    acStart: tr('When cooling begins each day.', 'موعد بدء التبريد يومياً.'),
+    acHours: tr('Hours of cooling from that start time.', 'ساعات التبريد من وقت البدء.'),
+    drain: tr('What you collected in 24 hours, after losses.', 'ما جمعته خلال 24 ساعة بعد الفاقد.'),
+  }
   const field = (id: keyof typeof limits, label: string) => (
     <NumberField
       {...{ id, label }}
+      hint={help[id]}
       value={p[id]}
       min={limits[id][0]}
       max={limits[id][1]}
@@ -63,6 +88,7 @@ function Inputs() {
             </option>
           ))}
         </select>
+        <span className="field-help">{help[id]}</span>
       </label>
     )
   }
@@ -92,6 +118,17 @@ function Inputs() {
         </b>
         <SitePicker />
       </div>
+      <p className="hint">
+        {p.measured
+          ? tr(
+              'The daily amount you enter replaces the weather estimate.',
+              'تحل الكمية التي تدخلها محل التقدير المعتمد على الطقس.',
+            )
+          : tr(
+              'We use local temperature and humidity to estimate how much moisture the AC removes each hour.',
+              'نستخدم الحرارة والرطوبة المحليتين لتقدير كمية الماء التي يزيلها المكيّف كل ساعة.',
+            )}
+      </p>
       {record.id !== site.id && (
         <p className="hint">
           {tr('Nearest record', 'أقرب سجل')} · {climate.name[lang]} · {Math.round(record.km)} {tr('km', 'كم')}
@@ -103,10 +140,10 @@ function Inputs() {
         </p>
       )}
       <div className="fields">
-        {field('demand', tr('Well water (L/day)', 'ماء البئر (لتر/يوم)'))}
+        {field('demand', tr('Line use (L/day)', 'استهلاك الخط (لتر/يوم)'))}
         {field('tank', tr('Tank size (L)', 'سعة الخزان (لتر)'))}
         {select('start', tr('Watering starts', 'بدء الري'))}
-        {select('duration', tr('Duration', 'مدة الري'))}
+        {select('duration', tr('Watering duration', 'مدة الري'))}
       </div>
       <LineEstimate />
       <div className="rule" />
@@ -135,8 +172,8 @@ function Inputs() {
           </div>
           <p className="hint">
             {tr(
-              'Replace the example with a full day’s drain volume after losses. We repeat it daily across the AC hours.',
-              'استبدل المثال بكمية التصريف ليوم كامل بعد الفاقد. نكررها يومياً بالتساوي خلال ساعات التشغيل.',
+              'We spread this amount over the AC hours and repeat it daily. Try a winter reading too.',
+              'نوزّع هذه الكمية على ساعات التبريد ونكرّرها يومياً. جرّب أيضاً قراءة شتوية.',
             )}
           </p>
         </>
@@ -144,8 +181,8 @@ function Inputs() {
         <>
           <p className="hint">
             {tr(
-              'For AC that brings in outdoor air. With a split unit, measure the drain and choose “I know the litres”.',
-              'لأنظمة التكييف التي تسحب هواءً من الخارج. للمكيّف المنفصل، قِس كمية مياه التصريف واختر «أعرف الكمية».',
+              'As the AC cools humid air, water forms on the coil. Use weather for outdoor-air systems. For split AC, measure the drain and choose “I know the litres”.',
+              'يتكثّف الماء على ملف التبريد عند تبريد الهواء الرطب. استخدم الطقس للأنظمة التي تسحب هواءً خارجياً. للمكيّف المنفصل قِس مياه التصريف واختر «أعرف الكمية».',
             )}
           </p>
           <details className="ac-settings">
@@ -191,13 +228,24 @@ function Inputs() {
             </div>
             <p className="hint">
               {tr(
-                'Ask maintenance for the outdoor airflow only. Exclude recirculated air.',
-                'اطلب من فني الصيانة تدفق الهواء الخارجي فقط واستبعد الهواء المعاد تدويره.',
+                'The initial settings are an example. More humid air can produce more water. Running longer only helps when the coil is cold enough for condensation.',
+                'الإعدادات الأولية مثال. قد يزيد إنتاج الماء مع الرطوبة. إطالة التشغيل تفيد فقط عندما يبرد الملف بما يكفي للتكثّف.',
               )}
             </p>
           </details>
         </>
       )}
+      <div className="supply-readout" aria-live="polite">
+        <Droplets size={17} />
+        <span>
+          {tr('AC water collected', 'مياه المكيّف المجمّعة')}
+          <small>{tr('Daily average before overflow', 'المتوسط اليومي قبل الفائض')}</small>
+        </span>
+        <strong data-testid="capture-day">
+          {result ? n(result.total.captured / result.total.days, 1) : result === null ? '—' : '…'}{' '}
+          {tr('L/day', 'لتر/يوم')}
+        </strong>
+      </div>
       <a href="#balance" className="action jump">
         {tr('See my estimate', 'عرض التقدير')}
         <ArrowRight size={16} />
@@ -234,6 +282,14 @@ function Summary({
           {p.measured ? tr('Daily scenario', 'سيناريو يومي') : tr('Modelled', 'تقدير')}
         </span>
       </div>
+      <p className="initial-demand">
+        {tr('Without reuse, this line would draw', 'من دون إعادة الاستخدام، يحتاج هذا الخط إلى')}{' '}
+        <bdi>
+          {n(p.demand * 365, Number.isInteger(p.demand * 365) ? 0 : 2)} {yr}
+        </bdi>{' '}
+        {tr('from the well.', 'من البئر.')} {tr('After reuse, the well supplies', 'بعدها تغطّي البئر')}{' '}
+        <bdi dir="ltr">{percent(100 - ratio)}</bdi> {tr('of demand.', 'من الاحتياج.')}
+      </p>
       <div className="balance" data-wide={p.demand >= 2740}>
         <div className="donut">
           <svg viewBox="0 0 120 120" aria-hidden>
@@ -266,6 +322,29 @@ function Summary({
           </div>
         </div>
       </div>
+      <div className="water-ledger">
+        <h3>{tr('Where the AC water goes', 'أين تذهب مياه المكيّف؟')}</h3>
+        <div>
+          {[
+            [tr('Collected', 'المجمّع'), r.total.captured],
+            [tr('To the line', 'إلى خط الريّ'), r.total.used],
+            [tr('Overflow', 'الفائض'), r.total.spill],
+          ].map(([label, v]) => (
+            <div key={label}>
+              {label}
+              <bdi>
+                {n(Number(v) * r.annual)} {L}
+              </bdi>
+            </div>
+          ))}
+        </div>
+        <p className="hint">
+          {tr(
+            'Yearly averages. Only the water reaching the line counts towards savings.',
+            'متوسطات سنوية. ينخفض الضخ فقط بمقدار الماء الذي يصل إلى الخط وقت الريّ.',
+          )}
+        </p>
+      </div>
       <div className="insight">
         <div className="cycle-line">
           <h3>
@@ -280,7 +359,10 @@ function Summary({
               <b>
                 {n(Math.max(0, r.used - r.tanks[0].used))} {yr}
               </b>{' '}
-              {tr('above direct reuse.', 'إضافية مقارنة بالاستخدام المباشر.')}
+              {tr(
+                'more than direct reuse at the same hour.',
+                'إضافية مقارنة بالاستخدام المباشر في الموعد نفسه.',
+              )}
             </>
           ) : (
             tr(
@@ -337,9 +419,10 @@ function Summary({
         {tr('Compare tanks & times', 'قارن الخزانات والمواعيد')} <ArrowRight size={16} />
       </a>
       <p className="hint">
-        {site.name[lang]} · {tr('Assumes all', 'بافتراض أن كل')}{' '}
-        {n(p.demand, Number.isInteger(p.demand) ? 0 : 2)}{' '}
-        {tr('L/day come from the well today.', 'لتر يومياً تأتي حالياً من البئر.')}
+        {tr(
+          'For landscape irrigation only. Check water quality and plumbing with a qualified operator.',
+          'لريّ المسطحات الخضراء فقط. تحقّق من جودة المياه والتوصيلات مع مختص.',
+        )}
       </p>
     </>
   )
@@ -546,6 +629,7 @@ function Options({
     [tr('Timing', 'التوقيت'), Clock3],
     [tr('Months', 'الأشهر'), ChartColumn],
     [tr('Cost', 'التكلفة'), Coins],
+    [tr('Examples', 'أمثلة'), BookOpen],
   ] as const
   const rows =
     tab === 0
@@ -614,7 +698,7 @@ function Options({
             </button>
           </div>
         </div>
-        <div className="switcher">
+        <div className="switcher option-tabs">
           {choices.map(([label, Icon], i) => (
             <button data-testid={'tab-' + i} key={i} onClick={() => setTab(i)} aria-pressed={tab === i}>
               <Icon size={16} />
@@ -700,8 +784,25 @@ function Options({
           </div>
         ) : tab === 2 ? (
           <Trends r={r} p={settled} />
-        ) : (
+        ) : tab === 3 ? (
           <QuoteCheck r={r} />
+        ) : (
+          <Suspense
+            fallback={
+              <p className="hint" role="status">
+                {tr('Loading examples…', 'جارٍ تحميل الأمثلة…')}
+              </p>
+            }
+          >
+            <PlanExamples
+              current={r}
+              plan={settled}
+              onCost={() => {
+                setTab(3)
+                focusPlan('options')
+              }}
+            />
+          </Suspense>
         )}
         {tab < 2 && <DirectComparison r={r} p={settled} pending={pending} />}
       </section>
@@ -739,23 +840,15 @@ export default function Reuse() {
   const settled = pending ? last.p : p
   return (
     <div className="planner">
-      <header className="intro">
-        <div className="eyebrow">
-          {tr('Al Dhafra · Groundwater protection', 'الظفرة · حماية المياه الجوفية')}
-        </div>
-        <h1>{tr('How much well water could your AC replace?', 'كم من مياه البئر يمكن أن يوفر مكيّفك؟')}</h1>
-        <div className="guide-intro">
-          <p>
-            {tr(
-              'Water dripping from an AC usually drains away. See how much could irrigate one landscape line instead.',
-              'غالباً ما تذهب مياه المكيّف إلى المصرف. اكتشف الكمية التي يمكن استخدامها لريّ خط واحد من المسطحات الخضراء.',
-            )}
-          </p>
-          <PlanGuide result={fresh} />
-        </div>
-      </header>
+      <StartPlan
+        result={fresh}
+        compare={() => {
+          setTab(4)
+          requestAnimationFrame(() => focusPlan('options'))
+        }}
+      />
       <div className="workbench">
-        <Inputs />
+        <Inputs result={fresh} />
         <section
           id="balance"
           tabIndex={-1}

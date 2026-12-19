@@ -16,6 +16,18 @@
 
 **Follow-up test still pending.** Can the reviewer estimate a line from its drippers, choose the correct cost basis and explain what happens to excess water?
 
+## Participant 2 · Interpreting a plan
+
+**What the reviewer understood.** The reviewer correctly identified that the well supplies over 60% of the example line’s demand and questioned whether storage alone could meet winter demand. In the Liwa model, the well supplies 64.0% over the year and an average of 98.1 L out of 100 L per January day.
+
+**Where the decision stalled.** The reviewer wanted more help deciding whether to seek a quote. The example had no obvious point of comparison for water demand or condensate collection. The reviewer asked for clearer AC settings, a summary, comparison cases and a payback explanation.
+
+**What changed after the review.** The [previous screen](https://github.com/ysf-05/thamad/blob/f1f4eaa/src/pages/Reuse.tsx) presented several controls before explaining the result. [Plan](../src/components/thamad/StartPlan.tsx) now opens on a seasonal comparison, and the setup explains each input. [Examples](../src/components/thamad/PlanExamples.tsx) shows how a single change affects the water balance. The [payback example](../src/components/thamad/Payback.tsx) lets a visitor vary a hypothetical quote without editing the saved budget.
+
+**Retest still pending.** Can the reviewer explain why storage cannot create winter supply, reproduce the reference demand from the drippers, and identify the quote at which the five-year decision changes? Browser checks verify the calculations and interactions. A follow-up with the reviewer would be needed to establish improved comprehension.
+
+Both accounts paraphrase user feedback. The two reviews constitute qualitative feedback on the planner. No verified occupations, independent task completion, field measurements or purchasing decisions are claimed.
+
 ## Protocol for further sessions
 
 This is a protocol for collecting feedback on the software. It cannot establish physical water savings.

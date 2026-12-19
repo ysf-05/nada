@@ -42,6 +42,7 @@ export function budget(r: Profiles, p: Plan) {
       gross,
       net,
       limit,
+      balanceAtGoal: net * p.horizon - quote,
       payback: net > 0 && quote > 0 ? quote / net : null,
       breakEven: volume > 0 && quote > 0 ? (quote / p.horizon + upkeep) / volume : null,
       fits: price > 0 && quote > 0 && quote <= limit,

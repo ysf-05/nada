@@ -4,6 +4,7 @@ import { btn } from './bits'
 
 export default function NumberField({
   label,
+  hint,
   id,
   value,
   onChange,
@@ -11,6 +12,7 @@ export default function NumberField({
   max = 1000000,
 }: {
   label: string
+  hint?: string
   id: string
   value: number
   onChange: (x: number) => void
@@ -32,7 +34,7 @@ export default function NumberField({
         step="any"
         required
         aria-invalid={invalid}
-        aria-describedby={invalid ? id + '-error' : undefined}
+        aria-describedby={invalid ? id + '-error' : hint ? id + '-help' : undefined}
         data-testid={id}
         value={draft ?? value}
         onFocus={(e) => e.currentTarget.select()}
@@ -45,6 +47,11 @@ export default function NumberField({
           if (e.key === 'Enter') e.currentTarget.blur()
         }}
       />
+      {hint && (
+        <span id={id + '-help'} className="field-help">
+          {hint}
+        </span>
+      )}
       {invalid && (
         <span id={id + '-error'} className="number-error" role="status">
           {lang === 'ar' ? 'أدخل قيمة بين ' : 'Enter a value between '}

@@ -97,3 +97,9 @@ The examples split the buyer's avoided marginal charge equally between buyer and
 - Gross revenue = annual overflow in litres × fraction captured and sold × sale price in AED/m³ ÷ 1,000.
 - Net after entered costs = gross revenue less annual collection, testing, treatment, storage, permitting, transport and other selling costs. Enter annualised additional equipment costs as applicable. The break-even price rounds up to the next fils per m³.
 - The base payback and groundwater results exclude all prospective sales. Check [DoE licensing](https://doe.gov.ae/en/faqs) and [non-drinking tanker source restrictions, section 8.3](https://www.doe.gov.ae/-/media/Project/DOE/Department-Of-Energy/Media-Center-Publications/Guidance-document/Guide-to-Tankering-Regulations-NonDrinking-Water.pdf#page=56) before considering any transaction.
+
+### Reading the planner
+
+The first screen divides the total delivered AC and well volumes by the number of days in the selected period. A daily drain input repeats across the year, so the seasonal buttons are hidden in that mode. The Examples comparison uses the selected weather record and the reference schedule. Its 100 L/day represents 25 emitters at 2 L/h for two hours. Each alternative changes one assumption, removing the tank, running AC only from 08:00 to 18:00, or doubling demand. These examples do not set crop irrigation requirements or a standard AC yield.
+
+The payback example reuses the selected water balance and comparison schedule with hypothetical pumping costs of 8 AED/m³, zero additional upkeep and a five-year goal. The adjustable example quote starts at 400 AED. The closing balance equals annual savings after upkeep times the chosen years, less the one-time quote. Negative annual savings continue to accumulate as losses. Simple payback is undefined if annual savings are zero or negative.

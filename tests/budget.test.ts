@@ -108,3 +108,13 @@ it('charges only residual supply and upkeep in the annual comparison, with capit
     for (const row of [v.normal, v.lower]) expect(row.before - row.after).toBeCloseTo(row.net, 7)
   }
 })
+
+it('deducts installation once and includes every year of upkeep, even when savings are negative', () => {
+  const actual = budget(profiles, { ...plan, tankOnly: false, cost: 400, price: 8, horizon: 5, upkeep: 10 })
+  expect(actual.normal.balanceAtGoal).toBeCloseTo(5 * (11 * 8 - 10) - 400)
+  expect(actual.normal.payback).toBeCloseTo(400 / 78)
+  const loss = budget(profiles, { ...plan, tankOnly: false, cost: 400, price: 8, horizon: 5, upkeep: 100 })
+  expect(loss.normal.balanceAtGoal).toBe(-460)
+  expect(loss.normal.payback).toBeNull()
+  expect(loss.lower.balanceAtGoal).toBeLessThan(loss.normal.balanceAtGoal)
+})

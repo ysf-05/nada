@@ -20,13 +20,13 @@ Open **Plan → Follow the water**. Watch a 200 L tank fill before dawn. Compare
 
 ## Try the example
 
-1. **Plan** opens on Liwa Village. Press Reset for a 100 L/day line, 05:00–07:00 watering, 1,000 m³/h outdoor air, all-day AC availability, 80% collection and a 200 L tank. Change these assumptions for your building. For split AC, enter the volume collected after losses to test a repeated daily scenario.
+1. On a fresh **Plan**, switch between July and January. **Compare examples** shows how one change shifts the amount drawn from the well. Choose **Plan my irrigation** to edit the line. Reset restores Liwa Village with a 100 L/day line, 05:00–07:00 watering, 1,000 m³/h outdoor air, all-day AC availability, 80% collection and a 200 L tank. Change these assumptions for your building. For split AC, enter the volume collected after losses to test a repeated daily scenario.
 2. With no tank, only **1,701 L/year** meets demand during the watering hours. With 200 L of storage, potential annual reuse is **13,155 of 36,500 L**. The well supplies the remaining **23,345 L** across about 291 days. Figures are rounded independently.
 3. Compare tank sizes and feasible start times. Select a row to change the plan. Under **Could timing replace a tank?**, preview any of 24 start hours without storage. In the example, even the best direct overlap (08:00) only replaces 1,752 L/year. The control matches water availability. Check that the time works for your planting and operations. Under **Cost**, compare a whole retrofit with continued well use, or an incremental tank quote with direct AC reuse. Check how much you could recover if collection fell by 25%. [Worked example](docs/proof/REUSE.md#is-storage-worth-the-extra-cost).
 4. **Map** applies the same ventilated building and irrigation schedule to nine local weather records. **Evidence** shows sensitivity to coil conditions, a comparison with Delma airport observations and a tank-sizing test on 2022–2025 weather for your schedule. The test uses 2010–2021 weather to select the tank.
 5. **Meter log** records well use and delivered AC water on comparable days. Entries are local to this browser and site. Export a CSV before clearing browser data.
 
-A [mobile review](docs/TESTING.md#participant-1--mobile-review) prompted the new **How Thamad works** introduction on Plan. The results are screening estimates. No farm readings, installation or partnership are claimed. A qualified operator must assess water quality, plumbing separation, treatment, permitted use and maintenance before use for non-potable landscaping. Keep backup supply available. [Remote usability protocol](docs/TESTING.md).
+Two [anonymous reviews](docs/TESTING.md) shaped the introduction, seasonal comparison, input explanations and payback example. The results are screening estimates. No farm readings, installation or partnership are claimed. A qualified operator must assess water quality, plumbing separation, treatment, permitted use and maintenance before use for non-potable landscaping. Keep backup supply available. [Remote usability protocol](docs/TESTING.md).
 
 ## Explore the landscape
 

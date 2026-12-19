@@ -10,13 +10,15 @@ import {
   utilityRates,
   type CostSource,
 } from '@/model/tariffs'
+import { Payback, PaybackExample } from './Payback'
 import SurplusEstimate from './SurplusEstimate'
 import NumberField from './NumberField'
 import './quote.css'
 
 export default function QuoteCheck({ r }: { r: Analysis }) {
   const { p, change, n, tr, lang, yr } = usePlan()
-  const { upgrade, hour, quote, normal, lower, price, purchased } = budget(r, p)
+  const calculation = budget(r, p)
+  const { upgrade, hour, quote, normal, lower, price, purchased } = calculation
   const larger = r.tanks.find((t) => t.tank > p.tank)
   const money = tr('AED', 'درهم')
   const rate = tr('AED/m³', 'درهم/م³')
@@ -87,7 +89,7 @@ export default function QuoteCheck({ r }: { r: Analysis }) {
       <div className="quote-top">
         <h3>
           <Calculator size={18} />
-          {tr('What installation cost can you recover?', 'ما ميزانية التركيب المناسبة؟')}
+          {tr('When will the savings cover the cost?', 'متى يغطي الوفر التكلفة؟')}
         </h3>
         {p.tank > 0 && (
           <div className="switcher">
@@ -104,6 +106,22 @@ export default function QuoteCheck({ r }: { r: Analysis }) {
           </div>
         )}
       </div>
+      <p className="hint">
+        {upgrade
+          ? tr(
+              'Already using AC water directly? Compare only what a tank adds. Enter the extra quote and yearly upkeep.',
+              'إذا كنت تستخدم مياه المكيّف مباشرةً، فقارن فقط ما يضيفه الخزان. أدخل تكلفة الإضافة وصيانتها السنوية.',
+            )
+          : tr(
+              'Starting from scratch? Enter what a cubic metre costs you, the full installation quote and annual upkeep.',
+              'إذا بدأت من الصفر، فأدخل تكلفة المتر المكعب لديك وعرض التركيب الكامل والصيانة السنوية.',
+            )}{' '}
+        {tr(
+          'The payback goal is how long you are willing to wait to recover that investment.',
+          'هدف الاسترداد هو المدة التي تقبل انتظارها لاسترداد استثمارك.',
+        )}
+      </p>
+      <PaybackExample r={r} />
       <div className="rate-selector fields">
         <label>
           {tr('Cost basis', 'أساس حساب التكلفة')}
@@ -232,6 +250,7 @@ export default function QuoteCheck({ r }: { r: Analysis }) {
         </p>
         {price > 0 && (
           <>
+            {quote > 0 && <Payback calculation={calculation} />}
             <div className="cost-pair">
               <div>
                 {upgrade
@@ -276,14 +295,6 @@ export default function QuoteCheck({ r }: { r: Analysis }) {
                 {tr('Gross per year', 'الوفر السنوي الإجمالي')}{' '}
                 <bdi data-testid="gross">
                   {n(normal.gross, 2)} {money}
-                </bdi>
-              </span>
-            )}
-            {normal.payback !== null && (
-              <span>
-                {tr('Simple payback', 'مدة الاسترداد')}{' '}
-                <bdi>
-                  {amount(normal.payback)} {tr('years', 'سنوات')}
                 </bdi>
               </span>
             )}

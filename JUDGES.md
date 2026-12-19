@@ -6,7 +6,7 @@ A Liwa farm manager has a well-fed landscape irrigation line beside an AC drain.
 
 ## One minute in the app
 
-1. In Plan select Liwa Village and Reset. The example needs 100 L each day from 05:00 to 07:00. Check the AC assumptions under AC settings. A split unit needs a separate drain measurement.
+1. On a fresh Plan, switch from July to January. The same Liwa line needs 100 L each morning, but well demand rises from 27.6 to 98.1 L/day. Select **Annual estimate**. If earlier inputs are saved, use **Edit my plan → Reset** first.
 2. Open **Follow the water**. Drag to 05:00 or press **Start of irrigation**, then **Play**. The shaded interval is watering. Compare the two well draws. Select **High reuse**, then **Low reuse**. The weather changes while demand, schedule and hardware stay fixed.
 3. Select **Monthly mean**, then January. Decide whether the line can rely on the tank alone. Close with Escape.
 4. Under **Compare tanks & times**, test direct reuse at the best of 24 start times before spending money. Inspect seasonal results and enter local costs if available. On **Evidence**, check the smaller tank against a larger reference using held-out weather. On **Meter log**, see the measurements needed to verify an installation.
@@ -22,7 +22,9 @@ These dates use historical weather with simulated equipment. The examples are th
 
 ## Try to change the decision
 
-Select **Plan → Would the tank pay for itself?** on the Liwa example. For an illustrative calculation, enter 8 AED/m³ avoided cost, 400 AED extra installation and 0 AED extra upkeep. Keep five years and the best no-tank timing. A 400 AED quote is under the 456.12 AED limit. With 25% less collection, the limit drops to 369.95 AED. Change the quote to 300 AED and both scenarios pass. These are hypothetical inputs. The next useful step is to measure the drain and get local quotes. [Calculation and limitations](docs/proof/REUSE.md#is-storage-worth-the-extra-cost).
+Choose **Annual estimate → Would the tank pay for itself? → Try a payback example**. The hypothetical 400 AED tank pays back in 4.38 years at modelled collection and 5.41 years if collection falls 25%. Drag the quote to 300 AED to see both pass. The example leaves the stored costs untouched.
+
+To reproduce the comparison in the main budget, close the example. For an illustrative calculation, enter 8 AED/m³ avoided cost, 400 AED extra installation and 0 AED extra upkeep. Keep five years and the best no-tank timing. A 400 AED quote is under the 456.12 AED limit. With 25% less collection, the limit drops to 369.95 AED. Change the quote to 300 AED and both scenarios pass. These are hypothetical inputs. The next useful step is to measure the drain and get local quotes. [Calculation and limitations](docs/proof/REUSE.md#is-storage-worth-the-extra-cost).
 
 ## What if the farm buys its water?
 
@@ -50,13 +52,15 @@ Manual entries → separate local meter log → paired readings → CSV
 
 [Input archive](data/era5/) → [packer](scripts/pack.ts) → [worker](src/lib/plan.worker.ts) → [balance and replay](src/model/hourly.ts) → [planner](src/pages/Reuse.tsx). Each weather record holds 140,256 local hours. The balance tracks stock, draw, lost overflow and well supply. The worker returns summary rows and 25 points per displayed cycle. No remote model service is required.
 
-## What changed after a mobile review
+## What changed after two usability reviews
 
 [Participant 1](docs/TESTING.md#participant-1--mobile-review) tried the planner and asked for the purpose and water savings to be easier to understand before setup. Open **Plan → How Thamad works**. The guide now explains groundwater depletion, illustrates AC reuse and calculates the split between reused water and remaining well demand for the current inputs. Change the tank capacity and reopen the guide to check that the split updates. A participant retest is pending.
 
+[Participant 2](docs/TESTING.md#participant-2--interpreting-a-plan) recognised that the example still relies on the well, but wanted reference cases and help evaluating payback. The first screen now shows daily contributions, setup explains the inputs and **Examples** isolates one change per row. The cost example shows the gain or shortfall by year five. A participant retest is pending.
+
 ## What is verified
 
-The browser calculates, compares, exports and stores entries locally. Weather is historical reanalysis. The Delma comparison checks weather inputs only. AC performance, savings, costs and delivery are scenarios. The mobile review supplies qualitative usability feedback. No farm pilot, partnership, automatic meter feed or measured reduction is claimed. The [meter log](src/pages/Field.tsx) starts empty and labels exported entries as unverified. The [testing protocol](docs/TESTING.md) describes work still needed.
+The browser calculates, compares, exports and stores entries locally. Weather is historical reanalysis. The Delma comparison checks weather inputs only. AC performance, savings, costs and delivery are scenarios. Two reviews supply qualitative usability feedback. No farm pilot, partnership, automatic meter feed or measured reduction is claimed. The [meter log](src/pages/Field.tsx) starts empty and labels exported entries as unverified. The [testing protocol](docs/TESTING.md) describes work still needed.
 
 ## Run with Node 22
 
