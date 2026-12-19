@@ -1,3 +1,4 @@
+import { buyers, saleDefaults } from './surplus'
 import { costSources, farmFils, type CostSource } from './tariffs'
 import { COOLING_ON_C } from './condensate'
 
@@ -12,6 +13,7 @@ export const calendar = Array.from({ length: days }, (_, i) => {
 
 // Pricing and the no-tank comparator never change the simulated inflow.
 export const budgetDefaults = {
+  ...saleDefaults,
   costSource: 'well' as CostSource,
   billRate: 0,
   pumpKwh: 0,
@@ -51,6 +53,9 @@ export const limits = {
   flow: [0, 1000000],
   recovery: [0, 100],
   drain: [0, 1000000],
+  saleShare: [0, 100],
+  saleOffer: [0, 1000000],
+  saleCosts: [0, 100000000],
   billRate: [0, 1000000],
   pumpKwh: [0, 1000000],
   powerFils: [0, 1000000],
@@ -68,6 +73,7 @@ export function valid(p: Plan) {
     typeof p.measured === 'boolean' &&
     typeof p.tankOnly === 'boolean' &&
     costSources.includes(p.costSource) &&
+    buyers.includes(p.buyer) &&
     (p.enteredStart === undefined ||
       (Number.isInteger(p.enteredStart) && p.enteredStart >= 0 && p.enteredStart <= 23)) &&
     (p.enteredTank === undefined ||

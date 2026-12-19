@@ -10,6 +10,7 @@ import {
   utilityRates,
   type CostSource,
 } from '@/model/tariffs'
+import SurplusEstimate from './SurplusEstimate'
 import NumberField from './NumberField'
 import './quote.css'
 
@@ -329,21 +330,16 @@ export default function QuoteCheck({ r }: { r: Analysis }) {
       </p>
       <details className="overflow-note">
         <summary data-testid="surplus">
-          {tr('Can I sell surplus water back?', 'هل يمكن بيع فائض المياه للحكومة؟')}{' '}
+          {tr('What could surplus water earn?', 'كم قد يدرّ بيع فائض المياه؟')}{' '}
           <bdi>
             {n(r.total.spill * r.annual)} {yr}
           </bdi>
         </summary>
+        <SurplusEstimate overflow={r.total.spill * r.annual} />
         <p className="hint">
           {tr(
-            'This is modelled overflow from the current plan. No government buyback rate for AC condensate was verified. Resale revenue is set to AED 0. The recycled water tariff is a purchase price.',
-            'هذا فائض تقديري للخطة الحالية. لم نتحقق من وجود تعرفة حكومية لشراء مياه تكثيف المكيّف. إيراد البيع المفترض صفر درهم. تعرفة المياه المعاد تدويرها هي سعر شراء المستهلك.',
-          )}
-        </p>
-        <p className="hint">
-          {tr(
-            'Keep the system separate from public networks. Ask the Department of Energy and the utility about approvals before considering any sale or connection.',
-            'أبقِ النظام منفصلاً عن الشبكات العامة. راجع دائرة الطاقة وشركة التوزيع بشأن الموافقات قبل النظر في أي بيع أو ربط.',
+            'For non-drinking uses only. Confirm source approval, water quality, licensing and transport with Abu Dhabi DoE before any sale. Keep separate from public networks.',
+            'للاستخدامات غير المخصصة للشرب فقط. تحقّق مع دائرة الطاقة في أبوظبي من اعتماد المصدر وجودة المياه والتراخيص وشروط النقل قبل أي بيع. افصل النظام عن الشبكات العامة.',
           )}{' '}
           <a href={licensingLink} target="_blank" rel="noopener noreferrer">
             {tr('DoE licensing', 'تراخيص دائرة الطاقة')} ↗

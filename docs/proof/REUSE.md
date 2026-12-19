@@ -87,3 +87,13 @@ The [setup helper](../../src/model/line.ts) estimates existing daily delivery fo
 Annual operating costs use a 365-day year. Subtract direct reuse from baseline demand for a tank upgrade, or use full demand for a whole installation. Multiply remaining m³ in each case by the same rate and add entered incremental upkeep to the proposed option. Installation is separate. Results use unrounded values before display, so rounded components can differ by one fils.
 
 The [Abu Dhabi Department of Energy](https://doe.gov.ae/en/faqs) regulates water purchase and sale. No public government buyback tariff for surplus farm AC condensate was verified. Modelled overflow earns zero. No network connection or sale is assumed. Confirm any proposed arrangement with the regulator and utility.
+
+### Surplus sale scenarios
+
+[Calculator](../../src/model/surplus.ts) · [Checks](../../tests/surplus.test.ts). Cost → What could surplus water earn? uses only water that would otherwise overflow. The separate scenario assumes a buyer can use the water for approved landscape irrigation at the time it is available. Change the captured and sold percentage for losses, seasonal demand or a limited buyer. Do not count overflow sold and the same water used by a larger tank together.
+
+The examples split the buyer's avoided marginal charge equally between buyer and seller. This is an illustrative negotiation assumption. No buyer, licence, bid or market rate is established. [TAQA business rates](https://www.addc.ae/en-US/business/Pages/RatesAndTariffs2025.aspx) provide the commercial, private farm and recycled supply comparisons. The highest of these four illustrative reference prices is the [2025 residential expat red band](https://www.addc.ae/en-US/residential/Pages/RatesAndTariffs2025.aspx) at 10.41 AED/m³. It applies only to displaced consumption above the allowance. A buyer with a cheaper alternative may have much less reason to pay. Use an actual offer when available.
+
+- Gross revenue = annual overflow in litres × fraction captured and sold × sale price in AED/m³ ÷ 1,000.
+- Net after entered costs = gross revenue less annual collection, testing, treatment, storage, permitting, transport and other selling costs. Enter annualised additional equipment costs as applicable. The break-even price rounds up to the next fils per m³.
+- The base payback and groundwater results exclude all prospective sales. Check [DoE licensing](https://doe.gov.ae/en/faqs) and [non-drinking tanker source restrictions, section 8.3](https://www.doe.gov.ae/-/media/Project/DOE/Department-Of-Energy/Media-Center-Publications/Guidance-document/Guide-to-Tankering-Regulations-NonDrinking-Water.pdf#page=56) before considering any transaction.
