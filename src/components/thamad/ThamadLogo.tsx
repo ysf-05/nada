@@ -60,8 +60,8 @@ export const LOGO_PALETTES: Record<Phase, LogoPalette> = {
     halo: 'hsl(42 94% 64% / 0.34)',
     ringOuter: 'hsl(40 86% 74% / 0.76)',
     ringAccent: 'hsl(42 95% 70%)',
-    dropTop: 'hsl(196 86% 80%)',
-    dropMid: 'hsl(186 58% 54%)',
+    dropTop: 'hsl(70 85% 81%)',
+    dropMid: 'hsl(89 53% 60%)',
     dropBottom: 'hsl(36 82% 50%)',
     dropStroke: 'hsl(44 92% 86% / 0.86)',
     duneTop: 'hsl(44 96% 80% / 0.94)',
@@ -71,7 +71,7 @@ export const LOGO_PALETTES: Record<Phase, LogoPalette> = {
   },
 }
 
-const COLOR_TRANSITION = '1500ms cubic-bezier(0.4, 0, 0.2, 1)'
+const COLOR_TRANSITION = '650ms ease-out'
 
 export function ThamadLogo({ className }: { className?: string }) {
   const { phase } = useSky()
@@ -202,14 +202,7 @@ export function ThamadLogo({ className }: { className?: string }) {
             style={strokeStyle}
           />
           {/* Tiny celestial crescent/sun dot inside upper drop */}
-          <circle
-            cx="22.4"
-            cy="17.8"
-            r="1.3"
-            fill={p.glint}
-            fillOpacity="0.88"
-            style={fillStyle}
-          />
+          <circle cx="22.4" cy="17.8" r="1.3" fill={p.glint} fillOpacity="0.88" style={fillStyle} />
         </g>
 
         {/* Crisp glass-rim outline on droplet */}

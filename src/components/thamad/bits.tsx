@@ -23,10 +23,7 @@ export function useFmt() {
   }
 }
 export const btn = {
-  primary:
-    'inline-flex items-center justify-center gap-2 rounded-full bg-[hsl(28_88%_66%)] px-5 py-2.5 text-sm font-semibold text-[hsl(232_45%_10%)] transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-40 disabled:hover:translate-y-0',
-  ghost:
-    'inline-flex items-center justify-center gap-2 rounded-full border border-[hsl(38_40%_90%/.2)] bg-[hsl(38_40%_90%/.04)] px-4 py-2 text-sm font-medium text-[hsl(38_45%_93%)] transition-colors hover:bg-[hsl(38_40%_90%/.1)] disabled:opacity-40',
-  input:
-    'num w-full rounded-xl border border-[hsl(38_40%_90%/.18)] bg-[hsl(232_40%_8%/.5)] px-3 py-2 text-sm text-[hsl(38_45%_93%)] outline-none focus:border-[hsl(28_88%_66%/.7)]',
+  primary: 'action disabled:opacity-40',
+  ghost: 'minor border border-white/20 rounded-full px-4 py-2 hover:bg-white/10',
+  input: 'num w-full min-w-0',
 }

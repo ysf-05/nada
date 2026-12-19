@@ -3,20 +3,21 @@ import { ArrowRight, BookOpen, CheckCircle2, FlaskConical } from 'lucide-react'
 import { usePlan, useModel } from '@/lib/planner'
 import station from '@/model/delma-check.json'
 import { GROUNDWATER_SOURCE, CONDENSATE_SOURCE } from '@/model/condensate'
-import { baseline } from '@/model/hourly'
 
 export default function Proof() {
-  const { p, tr, n, yr, climate, lang } = usePlan()
+  const { p, tr, n, yr, climate, lang, L, percent } = usePlan()
   const r = useModel(climate.id, p, false)
+  const c = r?.check
+  const tank = (v: number) => n(v, Number.isInteger(v) ? 0 : 2) + ' ' + L
   return (
     <>
       <header className="intro">
         <div className="eyebrow">{tr('Evidence · Al Dhafra', 'الأدلة · الظفرة')}</div>
-        <h1>{tr('What the numbers can tell us', 'ماذا تخبرنا الأرقام؟')}</h1>
+        <h1>{tr('How much pumping could we avoid?', 'كم يمكننا خفض ضخ المياه؟')}</h1>
         <p>
           {tr(
-            'Abu Dhabi pumps groundwater faster than it recharges. Thamad tests how much of one well-fed line an existing AC drain could cover.',
-            'تُسحب المياه الجوفية في أبوظبي أسرع من تجددها. نقدر ما يمكن لمياه التكييف تغطيته من خط ري واحد.',
+            'Overpumping puts the Liwa Crescent’s fresh groundwater at risk. We test whether AC water could reduce pumping while delivering the same irrigation.',
+            'توجد مياه جوفية عذبة تحت هلال ليوا وقد يرفع الضخ المفرط ملوحتها. نختبر مقدار خفض ضخ البئر مع الحفاظ على كمية الري نفسها.',
           )}
         </p>
       </header>
@@ -99,25 +100,79 @@ export default function Proof() {
             <CheckCircle2 size={20} />
             {tr('Tank sizing check', 'اختبار سعة الخزان')}
           </h2>
-          <p>
-            {tr(
-              'For the original Liwa example, 2010–2021 weather selected a 200 L tank. We then tested it on 2022–2025 weather with an empty tank.',
-              'اختير خزان 200 لتر لمثال ليوا حسب طقس 2010–2021 ثم اختُبر فارغاً باستخدام طقس 2022–2025.',
-            )}
-          </p>
-          <strong className="big">95.3%</strong>
-          <p>
-            {tr(
-              'of the water a 500 L tank could replace in those four years. All nine records reached 95% or more with their selected sizes.',
-              'من الكمية التي يوفرها خزان 500 لتر خلال السنوات الأربع. بلغت كل السجلات التسعة 95٪ أو أكثر بالسعة المختارة لكل منها.',
-            )}
-          </p>
-          <p className="hint">
-            {tr('Fixed example', 'مثال ثابت')} · {baseline.demand} {tr('L/day', 'لتر/يوم')} · 05:00–07:00 ·
-            1,000 m³/h · 24h · 80%
-          </p>
+          {p.measured ? (
+            <p>
+              {tr(
+                'A repeated daily volume has no weather history to test. Log paired well readings to check actual substitution.',
+                'لا توجد بيانات طقس لاختبار الكمية اليومية الثابتة. سجّل قراءات البئر المتقابلة للتحقق من الوفر الفعلي.',
+              )}
+            </p>
+          ) : r === undefined ? (
+            '…'
+          ) : !c ? (
+            <p>
+              {tr(
+                'No comparison available. Check weather, airflow and collection.',
+                'لا تتوفر مقارنة. تحقّق من الطقس وتدفق الهواء ونسبة الجمع.',
+              )}
+            </p>
+          ) : (
+            <>
+              <p>
+                {c.tank === c.reference
+                  ? tr(
+                      'Only the largest tank met the 95% reuse target in 2010–2021. Here is how the next smaller size performed in 2022–2025.',
+                      'حقق أكبر خزان وحده هدف 95٪ بين 2010 و2021. نقارن أداء السعة الأصغر التالية بين 2022 و2025.',
+                    )
+                  : tr(
+                      'Using your schedule and 2010–2021 weather, the smallest tested size to deliver at least 95% of the largest tank’s reuse was ',
+                      'بحسب جدولك وطقس 2010–2021، كانت أصغر سعة مختبرة تحقق 95٪ على الأقل من إعادة الاستخدام بأكبر خزان هي ',
+                    ) +
+                    tank(c.tank) +
+                    '.'}
+              </p>
+              <div className="check-score">
+                <strong className="big" dir="ltr" data-testid="retained">
+                  {percent(c.ratio * 100)}
+                </strong>
+                <span>
+                  {tr(
+                    'of the ' + tank(c.reference) + ' tank’s reuse in 2022–2025',
+                    'من إعادة استخدام خزان ' + tank(c.reference) + ' بين 2022 و2025',
+                  )}
+                </span>
+              </div>
+              <div className="check-bars">
+                {[
+                  [c.compared, c.used],
+                  [c.reference, c.maxUsed],
+                ].map(([size, used], i) => (
+                  <div key={i}>
+                    <bdi>{tank(size)}</bdi>
+                    <span>
+                      <i style={{ width: Math.min(100, (used / c.maxUsed) * 100) + '%' }} />
+                    </span>
+                    <bdi>
+                      {n(used)} {yr}
+                    </bdi>
+                  </div>
+                ))}
+              </div>
+              <p className="hint">
+                {c.ratio < 0.95
+                  ? tr(
+                      'The smaller size fell below 95% on later weather. Check local drain volumes before choosing a tank.',
+                      'لم تبلغ السعة الأصغر 95٪ في السنوات اللاحقة. تحقّق من كمية التصريف قبل اختيار خزان.',
+                    )
+                  : tr(
+                      'Both tanks started empty in 2022. This tests sizing against later weather, without field measurements.',
+                      'بدأ الخزانان فارغين في 2022. هذا اختبار للسعة بطقس لاحق دون قياسات ميدانية.',
+                    )}
+              </p>
+            </>
+          )}
           <a className="source" href={import.meta.env.BASE_URL + 'tank-check.csv'} download>
-            {tr('Download all nine checks', 'تحميل الاختبارات التسعة')} ↓
+            {tr('Download the original nine-site example', 'تحميل المثال الأصلي للمواقع التسعة')} ↓
           </a>
         </section>
         <section className="surface">
@@ -159,7 +214,24 @@ export default function Proof() {
             <BookOpen size={19} />
             {tr('Sources & methods', 'المصادر والمنهجية')}
           </h2>
+          <p>
+            {tr(
+              'Abu Dhabi’s groundwater metering initiative targets 22,000 well meters. Thamad uses manual readings to check one line.',
+              'تستهدف مبادرة أبوظبي تركيب 22,000 عدّاد على آبار المياه الجوفية. يستخدم ثمد قراءات يدوية لفحص خط واحد.',
+            )}
+          </p>
           {[
+            [
+              'https://www.ead.gov.ae/-/media/Project/EAD/EAD/Biodiversity/ADSOE-2024.pdf#page=48',
+              tr(
+                'EAD · Liwa groundwater & salinity, pp. 94–95',
+                'هيئة البيئة · المياه الجوفية وملوحتها في ليوا، ص 94–95',
+              ),
+            ],
+            [
+              'https://www.ead.gov.ae/-/media/Project/EAD/EAD/English-EAD-Annual-Report-2025.pdf#page=50',
+              tr('EAD · 2025 metering target, pp. 98–99', 'هيئة البيئة · مستهدف العدّادات 2025، ص 98–99'),
+            ],
             [
               GROUNDWATER_SOURCE.url,
               tr('Environment Agency – Abu Dhabi · groundwater', 'هيئة البيئة – أبوظبي · المياه الجوفية'),

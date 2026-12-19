@@ -69,7 +69,29 @@ describe('hourly reuse', () => {
     const target = 0.95 * run(500, train)
     const choice = r.tanks.find((row) => run(row.tank, train) >= target)!.tank
     expect(choice).toBe(200)
+    expect(r.check?.tank).toBe(choice)
+    expect(r.check?.compared).toBe(choice)
+    expect(r.check?.used).toBeCloseTo(run(choice, test), 6)
+    expect(r.check?.maxUsed).toBeCloseTo(run(500, test), 6)
     expect(((100 * run(choice, test)) / run(500, test)).toFixed(1)).toBe('95.3')
+  })
+  it('uses no later-year weather for selection, even if the later years are humid', () => {
+    const raw = pack(JSON.parse(gunzipSync(readFileSync('data/era5/liwa-village.json.gz')).toString()))
+    const split = (Date.UTC(2022, 0) - Date.UTC(2010, 0)) / 3600000
+    const p = { ...baseline, start: 19, tank: 75, demand: 80 }
+    const first = analyse(raw, p).check!
+    expect(first.tank).toBe(400)
+    expect(first.compared).toBe(160)
+    expect(first.ratio).toBeLessThan(1)
+    const data = new DataView(raw)
+    for (let i = split; i < hours; i++) data.setUint16(4 + 2 * i, 350 * 101 + 80, true)
+    const wet = analyse(raw, p).check!
+    expect(wet.tank).toBe(first.tank)
+    expect(wet.compared).toBe(first.compared)
+    expect(wet.reference).toBe(400)
+    expect(wet.used).toBeGreaterThan(first.used)
+    expect(analyse(raw, { ...p, flow: 0 }).check).toBeNull()
+    expect(analyse(null, { ...p, measured: true }).check).toBeNull()
   })
   it('keeps comparison sizes valid for high demand and retains the custom tank', () => {
     const p = { ...baseline, measured: true, demand: 1000000, tank: 12345 }

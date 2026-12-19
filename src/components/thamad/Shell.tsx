@@ -38,7 +38,7 @@ export const PHASE_ICON: Record<Phase, typeof Sun> = {
 }
 
 function PhaseSwitch() {
-  const { phase, override, setOverride } = useSky()
+  const { requested: phase, override, setOverride } = useSky()
   const { t } = useI18n()
   const active = PHASES.indexOf(phase)
   return (
@@ -88,7 +88,7 @@ export function SitePicker() {
       <label className="sr-only" htmlFor="site">
         {t('site.label')}
       </label>
-      <div className="veil-soft relative inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-[hsl(38_45%_93%)] transition-colors hover:bg-[hsl(232_40%_14%/.75)]">
+      <div className="veil-soft relative inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium ">
         <span className="max-w-[48vw] truncate">{currentLabel}</span>
         <ChevronDown className="h-3 w-3 shrink-0 opacity-65" />
         <select
@@ -98,13 +98,9 @@ export function SitePicker() {
           onChange={(e) => setSiteId(e.target.value)}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         >
-          {site.id === 'device' && (
-            <option value="device" className="bg-[hsl(232_40%_12%)] text-[hsl(38_45%_93%)]">
-              {t('site.device')}
-            </option>
-          )}
+          {site.id === 'device' && <option value="device">{t('site.device')}</option>}
           {SITES.map((s) => (
-            <option key={s.id} value={s.id} className="bg-[hsl(232_40%_12%)] text-[hsl(38_45%_93%)]">
+            <option key={s.id} value={s.id}>
               {s.name[lang]}
             </option>
           ))}
@@ -141,6 +137,15 @@ export function Shell({ children }: { children: ReactNode }) {
   const [view, setView] = useState(false)
   const [play, setPlay] = useState(0)
   const shell = useRef<HTMLDivElement>(null)
+  const previousSky = useRef(phase)
+  useLayoutEffect(() => {
+    if (phase === previousSky.current) return
+    previousSky.current = phase
+    const el = shell.current!
+    el.setAttribute('data-shifting', '')
+    const timeout = window.setTimeout(() => el.removeAttribute('data-shifting'), 720)
+    return () => window.clearTimeout(timeout)
+  }, [phase])
   const viewButton = useRef<HTMLButtonElement>(null)
   const viewLabel =
     lang === 'en' ? (view ? 'Close landscape' : 'View landscape') : view ? 'إغلاق المنظر' : 'عرض المنظر'
@@ -183,12 +188,7 @@ export function Shell({ children }: { children: ReactNode }) {
     }
   }, [view])
   return (
-    <div
-      ref={shell}
-      data-view={view}
-      className="farm relative min-h-[100dvh] text-[hsl(38_45%_93%)]"
-      data-phase={phase}
-    >
+    <div ref={shell} data-view={view} className="farm relative min-h-[100dvh]" data-phase={phase}>
       <SkyBackdrop viewing={view} replay={play} />
       {view && (
         <button className="scene-play" data-testid="play-wildlife" onClick={() => setPlay((v) => v + 1)}>

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 
 import { AnimatePresence, motion, useIsPresent, useMotionValue, useReducedMotion } from 'framer-motion'
 import { localParts } from '@/model/time'
+import { DawnWalk, DuskFlock } from './DesertMotion'
 import { CelestialBody } from './CelestialBody'
 import { sceneSrc, warmPhase, wildlifeSrc } from './assets'
 
@@ -30,6 +31,7 @@ function initialOverride(): Phase | null {
 }
 
 interface SkyValue {
+  requested: Phase
   phase: Phase
   livePhase: Phase
   override: Phase | null
@@ -50,9 +52,26 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     }, 60000)
     return () => clearInterval(id)
   }, [])
+  // Keep the controls responsive while loading. Commit the palette, painting
+  // and actor together, even when the connection is slow or the user skips skies.
+  const requested = override ?? livePhase
+  const [phase, setPhase] = useState(requested)
+  useEffect(() => {
+    if (requested === phase) return
+    let active = true
+    const show = () => {
+      if (active) setPhase(requested)
+    }
+    const timer = setTimeout(show, 3500)
+    warmPhase(requested, WILDLIFE[requested].frames).then(show)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [requested, phase])
   const value = useMemo(
-    () => ({ phase: override ?? livePhase, livePhase, override, setOverride }),
-    [override, livePhase],
+    () => ({ phase, requested, livePhase, override, setOverride }),
+    [phase, requested, livePhase, override],
   )
   return <SkyCtx.Provider value={value}>{children}</SkyCtx.Provider>
 }
@@ -66,12 +85,12 @@ export function useSky() {
 
 const VEIL: Record<Phase, string> = {
   sunset:
-    'linear-gradient(180deg, hsl(250 45% 10% / .6) 0%, hsl(250 40% 12% / .32) 42%, hsl(18 48% 11% / .3) 72%, hsl(235 45% 7% / .64) 100%)',
+    'linear-gradient(180deg, hsl(304 39% 11% / .6) 0%, hsl(250 40% 12% / .32) 42%, hsl(18 48% 11% / .3) 72%, hsl(328 45% 9% / .64) 100%)',
   night:
     'linear-gradient(180deg, hsl(232 55% 6% / .38) 0%, hsl(232 45% 9% / .18) 42%, hsl(220 45% 8% / .36) 72%, hsl(232 50% 5% / .68) 100%)',
   sunrise:
     'linear-gradient(180deg, hsl(236 44% 12% / .68) 0%, hsl(265 30% 14% / .44) 42%, hsl(24 42% 13% / .38) 72%, hsl(235 40% 8% / .66) 100%)',
-  day: 'linear-gradient(180deg, hsl(218 46% 11% / .74) 0%, hsl(216 40% 14% / .54) 44%, hsl(26 40% 12% / .44) 74%, hsl(232 42% 8% / .68) 100%)',
+  day: 'linear-gradient(180deg, hsl(202 24% 12% / .69) 0%, hsl(31 37% 14% / .54) 44%, hsl(28 52% 12% / .38) 74%, hsl(23 42% 8% / .64) 100%)',
 }
 
 type AnimMode = 'glanceOnce' | 'stride' | 'sequence'
@@ -92,14 +111,13 @@ interface WildlifeSpec {
 const WILDLIFE: Record<Phase, WildlifeSpec> = {
   sunset: {
     frames: ['wildlife/gazelle-sunset.png', 'wildlife/gazelle-sunset-glance.png'],
-    alt: 'Arabian sand gazelle walking across Al Dhafra dunes at sunset',
+    alt: 'Arabian sand gazelle looking up at sunset',
 
     filter: 'brightness(0.84) contrast(0.95) saturate(0.88) sepia(0.14)',
     maxOpacity: 0.9,
     shadowColor: 'hsl(245 45% 8% / 0.56)',
-    walks: true,
+    walks: false,
     mode: 'glanceOnce',
-    walkDelta: [26, -4],
   },
   night: {
     frames: ['wildlife/camel-night-awake.png', 'wildlife/camel-night.png', 'wildlife/camel-night-asleep.png'],
@@ -179,10 +197,11 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
   const w = WILDLIFE[phase]
   const visible = useIsPresent()
   const reduced = useReducedMotion()
+  const walking = viewing && !reduced && phase === 'sunrise'
   const actor = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = actor.current
-    if (!visible || !el) return
+    if (!visible || !el || walking) return
     const frames = el.querySelectorAll('img')
     let current = viewing || reduced ? 0 : getScrollRatio(),
       target = current,
@@ -190,9 +209,11 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
       request = 0,
       last = 0
     const [dx, dy] = w.walkDelta ?? [0, 0]
-    const stride = viewing ? Math.min(150, window.innerWidth * 0.18) / 26 : 1
+
     function draw() {
-      const next = reduced ? (viewing ? replay % frames.length : 0) : frameForProgress(w, current)
+      // In the landscape the camel pauses for a drink and raises its head again.
+      const pose = viewing && w.pool ? Math.min(1, current * 2.65, (1 - current) * 3.4) : current
+      const next = reduced ? (viewing ? replay % frames.length : 0) : frameForProgress(w, pose)
       if (next !== frame) {
         frames.forEach((image, i) => {
           image.style.opacity = i === next ? '1' : '0'
@@ -201,7 +222,7 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
       }
       if (w.walks) {
         const bob = Math.sin(current * Math.PI * 16) * 1.15
-        el!.style.transform = 'translate3d(' + dx * stride * current + 'px,' + (dy * current + bob) + 'px,0)'
+        el!.style.transform = 'translate3d(' + dx * current + 'px,' + (dy * current + bob) + 'px,0)'
       }
     }
     function advance(time: number) {
@@ -227,8 +248,9 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
     if (viewing) {
       // A finite pass plays on entry, on a change of sky, or on a deliberate tap.
       const start = performance.now()
+      const duration = phase === 'sunset' ? 6200 : phase === 'day' ? 5400 : 4200
       function run(time: number) {
-        current = Math.min(1, Math.max(0, time - start) / (w.walks ? 4100 : 2900))
+        current = Math.min(1, Math.max(0, time - start) / duration)
         draw()
         if (current < 1) request = requestAnimationFrame(run)
       }
@@ -245,7 +267,7 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
       window.removeEventListener('resize', sync)
       window.removeEventListener('scroll', sync)
     }
-  }, [visible, reduced, w, viewing, replay])
+  }, [visible, reduced, w, viewing, replay, walking, phase])
   return (
     <motion.div
       className="wildlife pointer-events-none absolute"
@@ -256,94 +278,101 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
       exit={{ opacity: 0 }}
       transition={{ duration: reduced ? 0 : 0.65 }}
     >
-      {/* Soft feathered desert ground contact shadow */}
-      <div
-        className="absolute inset-x-[12%] bottom-[2%] h-[18%] rounded-full blur-md"
-        style={{ background: `radial-gradient(ellipse at center, ${w.shadowColor} 0%, transparent 72%)` }}
-      />
-      {/* Subtle desert water shimmer beneath the drinking camel during day */}
-      {w.pool && (
-        <div
-          className="absolute left-[4%] bottom-[3%] h-[10%] w-[48%] rounded-full blur-[2px]"
-          style={{
-            background:
-              'radial-gradient(ellipse at center, hsl(192 65% 78% / 0.42) 0%, hsl(195 55% 65% / 0.14) 55%, transparent 78%)',
-          }}
-        />
-      )}
-
-      {/* Preloaded frame stack */}
-      <div className="relative">
-        {w.frames.map((src, idx) => {
-          const active = idx === 0
-          return (
-            <img
-              key={src}
-              src={wildlifeSrc(src)}
-              decoding="async"
-              alt={idx === 0 ? w.alt : ''}
-              className={`${idx === 0 ? 'relative' : 'absolute inset-0'} h-auto w-full select-none object-contain`}
+      {walking ? (
+        <DawnWalk key={replay} filter={w.filter} />
+      ) : (
+        <>
+          {/* Soft feathered desert ground contact shadow */}
+          <div
+            className="absolute inset-x-[12%] bottom-[2%] h-[18%] rounded-full blur-md"
+            style={{ background: `radial-gradient(ellipse at center, ${w.shadowColor} 0%, transparent 72%)` }}
+          />
+          {/* Subtle desert water shimmer beneath the drinking camel during day */}
+          {w.pool && (
+            <div
+              className="absolute left-[4%] bottom-[3%] h-[10%] w-[48%] rounded-full blur-[2px]"
               style={{
-                opacity: active ? 1 : 0,
-                transition: w.mode === 'stride' ? 'opacity 60ms' : 'opacity 195ms ease-out',
-                filter: w.filter,
-                maskImage: 'linear-gradient(to top, transparent 0%, rgba(0,0,0,0.88) 7%, black 18%)',
-                WebkitMaskImage: 'linear-gradient(to top, transparent 0%, rgba(0,0,0,0.88) 7%, black 18%)',
+                background:
+                  'radial-gradient(ellipse at center, hsl(192 65% 78% / 0.42) 0%, hsl(195 55% 65% / 0.14) 55%, transparent 78%)',
               }}
             />
-          )
-        })}
-      </div>
+          )}
+
+          {/* Preloaded frame stack */}
+          <div className="relative">
+            {w.frames.map((src, idx) => {
+              const active = idx === 0
+              return (
+                <img
+                  key={src}
+                  src={wildlifeSrc(src)}
+                  decoding="async"
+                  alt={idx === 0 ? w.alt : ''}
+                  className={`${idx === 0 ? 'relative' : 'absolute inset-0'} h-auto w-full select-none object-contain`}
+                  style={{
+                    opacity: active ? 1 : 0,
+                    transition: w.mode === 'stride' ? 'opacity 60ms' : 'opacity 135ms ease-out',
+                    filter: w.filter,
+                    maskImage: 'linear-gradient(to top, transparent 0%, rgba(0,0,0,0.88) 7%, black 18%)',
+                    WebkitMaskImage: 'linear-gradient(to top, transparent 0%, rgba(0,0,0,0.88) 7%, black 18%)',
+                  }}
+                />
+              )
+            })}
+          </div>
+          {viewing && !reduced && w.pool && (
+            <div key={replay} className="pool-rings">
+              <i />
+              <i />
+              <i />
+            </div>
+          )}
+        </>
+      )}
     </motion.div>
   )
 }
 
 export function SkyBackdrop({ viewing, replay }: { viewing: boolean; replay: number }) {
-  const { phase: wanted } = useSky()
-  // Show a new phase only once its painting and animal frames are decoded, so the crossfade
-  // never starts on a half-loaded image. Cached phases switch on the same frame.
+  const { phase } = useSky()
   const reduced = useReducedMotion()
-  const [phase, setPhase] = useState<Phase>(wanted)
-  useEffect(() => {
-    if (wanted === phase) return
-    let live = true
-    const go = () => {
-      if (live) setPhase(wanted)
-    }
-    const t = setTimeout(go, 3500)
-    warmPhase(wanted, WILDLIFE[wanted].frames).then(go)
-    return () => {
-      live = false
-      clearTimeout(t)
-    }
-  }, [wanted, phase])
-
   const ox = useMotionValue(0),
     oy = useMotionValue(0)
   const starry = phase === 'night' || phase === 'sunset'
-  const transition = { duration: reduced ? 0 : 0.65 }
+  const transition = { duration: reduced ? 0 : 0.65, ease: 'easeOut' as const }
   return (
     <div data-sky-backdrop className="fixed inset-0 z-0 overflow-hidden bg-[hsl(232_45%_7%)]" aria-hidden>
       {/* Unified desert painting + grounded wildlife container */}
       <div className="absolute -inset-x-[4%] -top-[2%] -bottom-[10%]">
         <AnimatePresence initial={false}>
-          <motion.img
+          {/* Keep the outgoing painting opaque until the next is fully visible. */}
+          <motion.div
             key={phase}
-            src={sceneSrc(phase)}
-            fetchPriority="high"
-            decoding="async"
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover object-bottom"
+            className="absolute inset-0"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduced ? 0 : 0.65 }}
-          />
+            exit={{ opacity: 0, transition: { duration: 0, delay: transition.duration } }}
+            transition={transition}
+          >
+            <img
+              src={sceneSrc(phase)}
+              fetchPriority="high"
+              decoding="async"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover object-bottom"
+            />
+            <div className="absolute inset-0 sky-veil" style={{ background: VEIL[phase] }} />
+          </motion.div>
         </AnimatePresence>
 
         {/* Independent per-phase wildlife instances: exiting animal freezes on its exact frame & fades out cleanly with the sky */}
         <AnimatePresence initial={false}>
-          <WildlifeActor key={phase} phase={phase} viewing={viewing} replay={replay} />
+          <WildlifeActor
+            key={phase + (phase === 'sunrise' && viewing ? '-walk' : '')}
+            phase={phase}
+            viewing={viewing}
+            replay={replay}
+          />
         </AnimatePresence>
       </div>
 
@@ -390,17 +419,8 @@ export function SkyBackdrop({ viewing, replay }: { viewing: boolean; replay: num
             />
           ))}
       </motion.div>
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={phase}
-          className="absolute inset-0 sky-veil"
-          style={{ background: VEIL[phase] }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={transition}
-        />
-      </AnimatePresence>
+      {viewing && !reduced && phase === 'sunset' && <DuskFlock key={replay} />}
+      {viewing && !reduced && phase === 'night' && <div className="meteor" key={replay} />}
       <CelestialBody phase={phase} ox={ox} oy={oy} />
     </div>
   )

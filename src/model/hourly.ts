@@ -214,7 +214,27 @@ export function analyse(raw: ArrayBuffer | null, p: Plan) {
       ].map((tank) => Math.min(tank, limits.tank[1])),
     ),
   ].sort((a, b) => a - b)
-  const tanks = sizes.map((tank) => ({ tank, used: compare({ tank }) }))
+  // Reuse the prefix of each causal simulation to choose a size. Later inflows
+  // cannot affect the first 12 years, and the test starts from empty storage.
+  const tanks = sizes.map((tank) => {
+    const run = tank === p.tank ? result : balance(input, { ...p, tank })
+    const early = run.years.slice(0, 2022 - startYear).reduce((sum, y) => sum + y.used, 0)
+    return { tank, used: run.used, early }
+  })
+  const check = () => {
+    const reference = tanks.at(-1)!
+    if (p.measured || reference.early <= 0) return null
+    const choice = tanks.find((t) => t.early >= 0.95 * reference.early)!
+    const later = input.subarray((Date.UTC(2022, 0) - Date.UTC(startYear, 0)) / 3600000)
+    const test = (tank: number) => balance(later, { ...p, tank }).used
+    const maxUsed = test(reference.tank)
+    if (maxUsed <= 0) return null
+    // If no smaller tank passed, test the nearest smaller option instead
+    // of reporting a trivially perfect comparison of a tank with itself.
+    const compared = choice === reference ? tanks.at(-2)!.tank : choice.tank
+    const used = test(compared)
+    return { tank: choice.tank, compared, reference: reference.tank, used, maxUsed, ratio: used / maxUsed }
+  }
   const target = tanks.at(-1)!.used * 0.95
   const smallest = tanks.find((r) => r.used >= target)!
   const best = times.reduce((a, b) => (b.used > a.used + 0.5 ? b : a), times.find((r) => r.start === p.start)!)
@@ -223,6 +243,6 @@ export function analyse(raw: ArrayBuffer | null, p: Plan) {
     input.map((v) => v * 0.75),
     p,
   ).used
-  return { ...result, times, tanks, smallest, best, range, lower }
+  return { ...result, times, tanks, smallest, best, range, lower, check: check() }
 }
 export type Analysis = ReturnType<typeof analyse>

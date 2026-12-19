@@ -120,7 +120,7 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
               )}
             </li>
           </ol>
-          <p className="mt-5 text-sm text-teal-100">
+          <p className="mt-5 text-sm text-[color:var(--reuse)]">
             {tr(
               'Repeat on comparable days. Other factors can also reduce pumping.',
               'كرّر القياس وتجاهل الأيام غير المتكافئة. انخفاض الضخ وحده لا يثبت السبب.',

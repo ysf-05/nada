@@ -126,8 +126,8 @@ function Inputs() {
           </div>
           <p className="hint">
             {tr(
-              'Use water collected after losses. This repeats the same day, evenly spread over AC hours.',
-              'أدخل الكمية بعد الفاقد. تتكرر يومياً بالتساوي خلال ساعات التشغيل.',
+              'Replace the example with a full day’s drain volume after losses. We repeat it daily across the AC hours.',
+              'استبدل المثال بكمية التصريف ليوم كامل بعد الفاقد. نكررها يومياً بالتساوي خلال ساعات التشغيل.',
             )}
           </p>
         </>
@@ -186,7 +186,7 @@ function Summary({ r }: { r: Analysis }) {
           {tr('Your water balance', 'ميزان المياه')}
         </h2>
         <span className="badge">
-          {p.measured ? tr('Fixed daily input', 'كمية يومية ثابتة') : tr('Modelled', 'تقدير')}
+          {p.measured ? tr('Daily scenario', 'سيناريو يومي') : tr('Modelled', 'تقدير')}
         </span>
       </div>
       <div className="balance" data-wide={p.demand >= 2740}>
@@ -313,7 +313,15 @@ function Trends({ r }: { r: Analysis }) {
             key={i}
             aria-pressed={i === focus}
             onClick={() => setFocus(i)}
-            aria-label={month(i) + ' ' + n(v.used / v.days, 1) + ' ' + L}
+            aria-label={[
+              month(i),
+              tr('AC', 'التكييف'),
+              n(v.used / v.days, 1),
+              L,
+              tr('Well', 'البئر'),
+              n(v.well / v.days, 1),
+              L,
+            ].join(' ')}
           >
             <i>
               <em style={{ height: (100 * v.used) / v.days / p.demand + '%' }} />
@@ -500,6 +508,12 @@ function Options({ r, tab, setTab }: { r: Analysis; tab: number; setTab: (v: num
               <a className="current-plan" href="#balance">
                 {tr('View balance', 'عرض الميزان')} · {n(r.used)} {yr} ↑
               </a>
+              {tab === 0 && r.check && (
+                <Link href="/proof" className="source" data-testid="test-sizing">
+                  {tr('Test sizing on later weather', 'اختبر السعة بطقس السنوات اللاحقة')}{' '}
+                  <ArrowRight size={14} />
+                </Link>
+              )}
             </div>
             <div className="choices">
               <div className="choice">
@@ -596,17 +610,9 @@ export default function Reuse() {
         <h1>{tr('How much well water could your AC replace?', 'كم من مياه البئر يمكن أن يوفر مكيّفك؟')}</h1>
         <p>
           {tr(
-            'Choose your area and enter your daily well use, or try the Liwa example.',
-            'اختر منطقتك وأدخل احتياج يوم واحد من الري. ابدأ بمثال ليوا أو استخدم قراءاتك.',
-          )}{' '}
-          <a
-            className="demo"
-            href={import.meta.env.BASE_URL + 'walkthrough.mp4'}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {tr('Watch demo · 55s', 'العرض بالإنجليزية · 55 ثانية')} ↗
-          </a>
+            'Start with one landscape line. Enter its daily well use and watering hours, or explore the Liwa example.',
+            'اختر خط ري واحداً للمسطحات الخضراء. أدخل استهلاك البئر اليومي ومواعيد الري، أو جرّب مثال ليوا.',
+          )}
         </p>
       </header>
       <div className="workbench">
