@@ -22,6 +22,7 @@ const TrayPage = lazyPage(() => import('@/pages/Tray'));
 const Network = lazyPage(() => import('@/pages/Network'));
 const Kit = lazyPage(() => import('@/pages/Kit'));
 const Method = lazyPage(() => import('@/pages/Method'));
+const HiddenWater = lazyPage(() => import('@/pages/HiddenWater'));
 
 const queryClient = new QueryClient();
 
@@ -44,6 +45,7 @@ function Router() {
       <Switch>
         <Route path="/" component={SiteCheck} />
         <Route path="/plan" component={Plan} />
+        <Route path="/hidden-water" component={HiddenWater} />
         <Route path="/certificate" component={Certificate} />
         <Route path="/proof" component={Proof} />
         <Route path="/tonight" component={Tonight} />

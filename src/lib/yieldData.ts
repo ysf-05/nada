@@ -74,3 +74,13 @@ export const bestMonth = (months: MonthRow[]) => months.filter((m) => m.days > 0
 
 /** ASSUMPTION: verdict thresholds on the average share of rated output (a reading aid, not physics). */
 export const VERDICT_SHARE = { works: 0.5, part: 0.25 }
+
+export interface HiddenWater {
+  flowM3h: number; coolingOnC: number; coilOffC: Range; from: string; to: string
+  sites: { site: string; awgMonthsMean: number[]; kwhPerL: number | null
+    schedules: Record<'allDay' | 'day', { month: number; mean: Range; p50: number; p90: number }[]> }[]
+}
+export function useHiddenWater() { return useLoad<HiddenWater>('data/hidden-water.json') }
+
+/** Days in each calendar month, February averaged over leap years. */
+export const MONTH_DAYS = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]

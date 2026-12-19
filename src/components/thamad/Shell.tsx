@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
 import { motion } from 'framer-motion'
-import { ChevronDown, Cloud, FlaskConical, Gauge, ShieldCheck, Languages, LocateFixed, Map, MoonStar, Package, Sun, Sunrise, Sunset } from 'lucide-react'
+import { ChevronDown, Cloud, FlaskConical, Gauge, ShieldCheck, Languages, LocateFixed, Map, MoonStar, Package, Sun, Sunrise, Sunset, AirVent } from 'lucide-react'
 import { useI18n } from '@/i18n/I18n'
 import { useSite } from '@/lib/SiteContext'
 import { SITES } from '@/lib/sites'
@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 
 const NAV = [
   { href: '/', key: 'nav.site', icon: Gauge },
+  { href: '/hidden-water', key: 'nav.hidden', icon: AirVent },
   { href: '/plan', key: 'nav.plan', icon: Package },
   { href: '/proof', key: 'nav.proof', icon: ShieldCheck },
   { href: '/measure', key: 'nav.measure', icon: Cloud },
@@ -142,14 +143,14 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
       <main className="relative z-10 mx-auto max-w-6xl px-4 pb-32 pt-8 md:px-8 md:pt-12 md:pb-24">{children}</main>
       {/* mobile tab bar */}
-      <nav aria-label={t('nav.main')} className="veil fixed inset-x-3 bottom-3 z-40 grid grid-cols-6 rounded-2xl p-1 md:hidden">
+      <nav aria-label={t('nav.main')} className="veil fixed inset-x-3 bottom-3 z-40 grid grid-cols-7 rounded-2xl p-1 md:hidden">
         {NAV.map((n) => {
           const on = loc === n.href || ALIAS[loc] === n.href
           const Icon = n.icon
           return (
-            <Link key={n.href} href={n.href} data-testid={`link-tab-${n.key.split('.')[1]}`} className={cn('flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px]', on ? 'bg-[hsl(38_50%_92%)] text-[hsl(232_45%_10%)]' : 'text-[hsl(38_40%_90%/.7)]')}>
+            <Link key={n.href} href={n.href} data-testid={`link-tab-${n.key.split('.')[1]}`} className={cn('flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 py-2 text-[9px] leading-tight', on ? 'bg-[hsl(38_50%_92%)] text-[hsl(232_45%_10%)]' : 'text-[hsl(38_40%_90%/.7)]')}>
               <Icon className="h-4 w-4" />
-              {t(n.key)}
+              <span className="w-full truncate text-center">{t(n.key)}</span>
             </Link>
           )
         })}

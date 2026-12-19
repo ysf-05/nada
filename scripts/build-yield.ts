@@ -38,7 +38,9 @@ interface SiteProof {
   plans: { name: 'brochure' | 'average' | 'p90' | 'storage'; units: number | null; shortDays: number | null; tankEmptyDays: number | null }[]
   tray: { nights: number; perfectGainMedianPct: number; perfectGainMeanPct: number; totalGainPct: number; bestGainMedianPct: number; bestTotalGainPct: number }
 }
+let FROM = '', TO = ''
 const proofs: SiteProof[] = []
+const hidden: Record<string, unknown>[] = []
 
 for (const f of readdirSync(dir).filter((x) => x.endsWith('.json.gz')).sort()) {
   const file = JSON.parse(gunzipSync(readFileSync(`${dir}/${f}`)).toString()) as ClimateFile
@@ -76,7 +78,14 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json.gz')).sort()) {
       })),
     },
   }
+  FROM = out.from; TO = out.to
   writeFileSync(`public/data/yield/${s.site}.json`, JSON.stringify(out))
+  hidden.push({
+    site: s.site,
+    awgMonthsMean: out.awg.months.map((m) => m.mean.mid),
+    kwhPerL: out.awg.energy.kwhPerL,
+    schedules: Object.fromEntries(Object.entries(out.condensate.schedules).map(([k, v]) => [k, v.months.map((m) => ({ month: m.month, mean: m.mean, p50: m.p50.mid, p90: m.p90.mid }))])),
+  })
 
   // ---- backtest (RULES.md)
   const train = awg.filter((d) => TRAIN(yearOf(d.date)))
@@ -127,6 +136,11 @@ function series(daily: DailyValue[], f: (v: DailyValue['v']) => number): (number
   for (const d of daily) out[Math.round((Date.parse(d.date) - start) / 86400000)] = f(d.v)
   return out
 }
+
+writeFileSync('public/data/hidden-water.json', JSON.stringify({
+  note: 'AC condensate per 1,000 m³/h of fresh air (L/day by month, mean low/mid/high) and the GEN-M1 mean L/day by month, per site. Modelled.',
+  flowM3h: REF_FLOW_M3H, coolingOnC: COOLING_ON_C, coilOffC: COIL_OFF_C, from: FROM, to: TO, sites: hidden,
+}))
 
 const proof = { rules: 'docs/proof/RULES.md', needLPerDay: NEED, tankLitres: TANK, train: '2010–2023', test: `${TEST_FROM} to end of record`, sites: proofs }
 writeFileSync('public/data/proof.json', JSON.stringify(proof, null, 1))
