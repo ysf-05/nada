@@ -19,6 +19,8 @@ import {
   ClipboardCheck,
 } from 'lucide-react'
 import { WaterCycle } from '@/components/thamad/WaterCycle'
+import QuoteCheck from '@/components/thamad/QuoteCheck'
+import { budget } from '@/model/budget'
 import NumberField from '@/components/thamad/NumberField'
 import { SitePicker } from '@/components/thamad/Shell'
 import { usePlan, useModel, clock } from '@/lib/planner'
@@ -203,7 +205,17 @@ function Inputs() {
   )
 }
 
-function Summary({ r, p, site }: { r: Analysis; p: Plan; site: ReturnType<typeof usePlan>['site'] }) {
+function Summary({
+  r,
+  p,
+  site,
+  checkCost,
+}: {
+  r: Analysis
+  p: Plan
+  checkCost: () => void
+  site: ReturnType<typeof usePlan>['site']
+}) {
   const { tr, n, lang, L, yr, percent } = usePlan()
   const ratio = r.coverage * 100
   const years = r.years.map((y) => (365 * y.used) / y.days)
@@ -286,6 +298,11 @@ function Summary({ r, p, site }: { r: Analysis; p: Plan; site: ReturnType<typeof
             </>
           )}
         </p>
+        {p.tank > 0 && (
+          <button data-testid="check-tank" className="quote-link" onClick={checkCost}>
+            {tr('Would the tank pay for itself?', 'هل تسترد تكلفة الخزان؟')} <ArrowRight size={15} />
+          </button>
+        )}
       </div>
       <div className="stats">
         <div>
@@ -405,10 +422,10 @@ function Trends({ r, p }: { r: Analysis; p: Plan }) {
 
 function DirectComparison({ r, p, pending }: { r: Analysis; p: Plan; pending: boolean }) {
   const { tr, n, yr, change } = usePlan()
-  const [hour, pick] = useState<number | null>(null)
+  const pick = (hour: number) => change({ directHour: hour })
   const [undo, remember] = useState<{ tank: number; start: number; applied: number } | null>(null)
   const { best, used } = r.direct
-  const h = hour ?? best
+  const h = p.directHour < 0 ? best : p.directHour
   const gap = used[h] - r.used
   const delta = Math.abs(gap)
   return (
@@ -476,10 +493,10 @@ function DirectComparison({ r, p, pending }: { r: Analysis; p: Plan; pending: bo
               change({
                 tank: 0,
                 start: h,
+                directHour: h,
                 enteredTank: p.enteredTank ?? p.tank,
                 enteredStart: p.enteredStart ?? p.start,
               })
-              pick(h)
             }}
           >
             {tr('Use without tank', 'اعتمد الخطة دون خزان')}
@@ -520,16 +537,6 @@ function Options({
 }) {
   const { p, tr, change, yr, n, L, site, record } = usePlan()
 
-  const net = (r.used * p.price) / 1000 - p.upkeep
-  const cash = (id: 'price' | 'cost' | 'upkeep', label: string) => (
-    <NumberField
-      id={id}
-      value={p[id]}
-      max={limits[id][1]}
-      onChange={(x) => change({ [id]: x })}
-      label={label}
-    />
-  )
   const choices = [
     [tr('Tank', 'الخزان'), Container],
     [tr('Timing', 'التوقيت'), Clock3],
@@ -587,7 +594,7 @@ function Options({
   }
   return (
     <>
-      <section id="options" className="surface options">
+      <section id="options" tabIndex={-1} className="surface options">
         <div className="row">
           <h2>
             <span className="step">3</span>
@@ -690,31 +697,7 @@ function Options({
         ) : tab === 2 ? (
           <Trends r={r} p={settled} />
         ) : (
-          <>
-            <div className="fields cash">
-              {cash('price', tr('Avoided cost (AED/m³)', 'التكلفة المتجنبة (درهم/م³)'))}
-              {cash('cost', tr('Installation (AED)', 'التركيب (درهم)'))}
-              {cash('upkeep', tr('Upkeep (AED/year)', 'الصيانة (درهم/سنة)'))}
-            </div>
-            <p className="reading" role="status">
-              {!p.price || !p.cost
-                ? tr(
-                    'Enter your pumping cost per cubic metre and a full installation quote.',
-                    'أدخل تكلفة ضخ المتر المكعب وعرض سعر التركيب الكامل.',
-                  )
-                : net > 0
-                  ? tr('Simple payback', 'فترة استرداد التكلفة') +
-                    ' · ' +
-                    (p.cost / net < 0.05 ? '< 0.1' : n(p.cost / net, 1)) +
-                    ' ' +
-                    tr('years', 'سنوات') +
-                    ' · ' +
-                    n(net, 2) +
-                    ' ' +
-                    tr('AED/year net', 'درهم/سنة صافٍ')
-                  : tr('Annual savings do not cover upkeep.', 'التوفير السنوي لا يغطي الصيانة.')}
-            </p>
-          </>
+          <QuoteCheck r={r} />
         )}
         {tab < 2 && <DirectComparison r={r} p={settled} pending={pending} />}
       </section>
@@ -741,7 +724,7 @@ function Options({
 }
 
 export default function Reuse() {
-  const { p, record, tr, site } = usePlan()
+  const { p, record, tr, site, change } = usePlan()
   const [tab, setTab] = useState(0)
   const fresh = useModel(record.id, p, false)
   const [last, keep] = useState({ r: fresh, p, site })
@@ -774,7 +757,20 @@ export default function Reuse() {
           ) : r === undefined ? (
             <p>{tr('Calculating hourly balance…', 'جارٍ حساب الميزان الساعي…')}</p>
           ) : (
-            <Summary r={r} p={settled} site={pending ? last.site : site} />
+            <Summary
+              r={r}
+              p={settled}
+              site={pending ? last.site : site}
+              checkCost={() => {
+                change({ tankOnly: true })
+                setTab(3)
+                requestAnimationFrame(() => {
+                  const el = document.getElementById('options')
+                  el?.focus({ preventScroll: true })
+                  el?.scrollIntoView({ block: 'start' })
+                })
+              }}
+            />
           )}
         </section>
       </div>
@@ -791,7 +787,7 @@ export default function Reuse() {
 // A stable one-page handout independent of open panels and selected comparison.
 function PrintPlan({ result: r }: { result: Analysis }) {
   const { n, tr, site, lang, yr, p, L, percent } = usePlan()
-  const net = (r.used * p.price) / 1000 - p.upkeep
+  const { normal, lower, quote, upkeep, upgrade, hour } = budget(r, p)
   const windowText = (hour: number, length: number) =>
     length === 24
       ? tr('All day', 'طوال اليوم')
@@ -877,13 +873,35 @@ function PrintPlan({ result: r }: { result: Analysis }) {
         {tr('Without storage', 'دون خزان')} · {n(r.tanks[0].used)} {yr} ·{' '}
         {tr('If collection drops 25%', 'إذا انخفض الجمع 25٪')} · {n(r.lower)} {yr}
       </p>
-      {p.price > 0 && p.cost > 0 && (
-        <p>
-          {tr('Net value', 'صافي القيمة')} {n(net, 2)} AED/{tr('year', 'سنة')} ·{' '}
-          {net > 0
-            ? tr('Simple payback', 'مدة الاسترداد') + ' ' + n(p.cost / net, 2) + ' ' + tr('years', 'سنوات')
-            : tr('No payback', 'لا استرداد')}
-        </p>
+      {p.price > 0 && (
+        <>
+          <p>
+            {upgrade ? (
+              <>
+                {tr('Tank vs direct reuse at', 'الخزان مقابل الاستخدام المباشر الساعة')}{' '}
+                <bdi dir="ltr">{clock(hour)}</bdi>
+              </>
+            ) : (
+              tr('Whole system vs well', 'النظام الكامل مقابل البئر')
+            )}{' '}
+            · {n(p.price, 2)} AED/m³ · {tr('Quote', 'العرض')} {n(quote, 2)} AED · {tr('Upkeep', 'الصيانة')}{' '}
+            {n(upkeep, 2)} AED/{tr('year', 'سنة')}
+          </p>
+          <p>
+            {tr('Budget limit', 'حد الميزانية')} ({p.horizon} {tr('years', 'سنوات')}) {n(normal.limit, 2)} AED ·{' '}
+            {tr('25% less collection', 'مع انخفاض الجمع 25٪')} {n(lower.limit, 2)} AED ·{' '}
+            {tr('Net value', 'صافي القيمة')} {n(normal.net, 2)} AED/{tr('year', 'سنة')}{' '}
+            {quote > 0 &&
+              (normal.payback !== null
+                ? ' · ' +
+                  tr('Simple payback', 'مدة الاسترداد') +
+                  ' ' +
+                  n(normal.payback, 2) +
+                  ' ' +
+                  tr('years', 'سنوات')
+                : ' · ' + tr('No payback', 'لا استرداد'))}
+          </p>
+        </>
       )}
       <p>
         {tr(

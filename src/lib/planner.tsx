@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect, useContext, type ReactNode } from 'react'
-import { valid, baseline, type Plan, type Analysis } from '@/model/hourly'
+import { valid, baseline, budgetDefaults, type Plan, type Analysis } from '@/model/hourly'
 import { useI18n } from '@/i18n/I18n'
 import { useSite } from './SiteContext'
 import { climateFor, SITES } from './sites'
@@ -9,7 +9,8 @@ const store = 'thamad.plan.hourly'
 function loadPlan(): Plan {
   try {
     const saved = JSON.parse(localStorage.getItem(store) ?? 'null')
-    if (valid(saved)) return saved
+    const plan = { ...budgetDefaults, ...saved }
+    if (valid(plan)) return plan
   } catch {
     /* session only */
   }
@@ -20,6 +21,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
   const [p, set] = useState(loadPlan)
   const change = (next: Partial<Plan>) => {
     const updated = next === baseline ? baseline : { ...p, ...next }
+    if (!updated.tank && updated.tankOnly) updated.tankOnly = false
     if (!valid(updated)) return
     set(updated)
     try {
@@ -70,13 +72,13 @@ export function useModel<M extends boolean>(id: string, p: Plan, map: M) {
   type Result = M extends true ? number : Analysis
   const key = JSON.stringify({
     id: !map && p.measured ? 'drain' : id,
-    p: { ...p, price: 0, cost: 0, upkeep: 0 },
+    p: { ...p, ...budgetDefaults },
     map,
   })
   const preset =
     map &&
     (Object.keys(baseline) as (keyof Plan)[]).every(
-      (k) => ['cost', 'price', 'upkeep', 'drain'].includes(k) || p[k] === baseline[k],
+      (k) => k in budgetDefaults || k === 'drain' || p[k] === baseline[k],
     )
       ? defaults[id as keyof typeof defaults]
       : undefined

@@ -9,6 +9,18 @@ export const calendar = Array.from({ length: days }, (_, i) => {
   return { year: date.getUTCFullYear() - startYear, month: date.getUTCMonth() }
 })
 
+// Pricing and the no-tank comparator never change the simulated inflow.
+export const budgetDefaults = {
+  price: 0,
+  cost: 0,
+  upkeep: 0,
+  tankCost: 0,
+  tankUpkeep: 0,
+  horizon: 5,
+  directHour: -1, // follow the highest-overlap schedule until explicitly pinned
+  tankOnly: false,
+}
+
 export const baseline = {
   demand: 100,
   tank: 200,
@@ -20,9 +32,7 @@ export const baseline = {
   recovery: 80,
   drain: 40,
   measured: false,
-  price: 0,
-  cost: 0,
-  upkeep: 0,
+  ...budgetDefaults,
 }
 // Preserve custom comparisons after the operator tries a suggested alternative.
 export type Plan = typeof baseline & { enteredTank?: number; enteredStart?: number }
@@ -39,11 +49,16 @@ export const limits = {
   price: [0, 1000000],
   cost: [0, 100000000],
   upkeep: [0, 1000000],
+  tankCost: [0, 100000000],
+  tankUpkeep: [0, 1000000],
+  horizon: [1, 20],
+  directHour: [-1, 23],
 } as const
 export function valid(p: Plan) {
   return (
     p &&
     typeof p.measured === 'boolean' &&
+    typeof p.tankOnly === 'boolean' &&
     (p.enteredStart === undefined ||
       (Number.isInteger(p.enteredStart) && p.enteredStart >= 0 && p.enteredStart <= 23)) &&
     (p.enteredTank === undefined ||
@@ -361,10 +376,8 @@ export function analyse(raw: ArrayBuffer | null, p: Plan) {
   const smallest = tanks.find((r) => r.used >= target)!
   const best = times.reduce((a, b) => (b.used > a.used + 0.5 ? b : a), times.find((r) => r.start === p.start)!)
   const range = p.measured ? null : [balance(at(13), p).used, balance(at(9), p).used]
-  const lower = balance(
-    input.map((v) => v * 0.75),
-    p,
-  ).used
+  const reduced = input.map((v) => v * 0.75)
+  const lower = balance(reduced, p).used
   return {
     ...result,
     times,
@@ -374,6 +387,7 @@ export function analyse(raw: ArrayBuffer | null, p: Plan) {
     range,
     lower,
     direct: directReuse(input, p),
+    lowerDirect: directReuse(reduced, p).used,
     cycles: waterCycles(input, p),
     check: check(),
   }

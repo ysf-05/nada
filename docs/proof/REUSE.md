@@ -58,3 +58,22 @@ The date is the local date of the last irrigation hour. Complete cycles are grou
 Low and high examples are individual weather sequences. Rank complete cycles within that month by total AC water delivered with storage, ascending, breaking ties by date. For N cycles select one-based ranks ceil(0.10 × N) and ceil(0.90 × N). These are examples of variability, not confidence bounds. Changing the plan can change the selected dates. The count of cycles requiring the well always refers to the entire month across the archive. A shortfall above 0.0000001 L counts as backup. All displayed totals use unrounded data and are rounded independently.
 
 Zero tank plans preview two days of storage subject to the input limit, without changing the plan. Fixed drain mode has a single mean across complete cycles with no historical ranking. [Replay tests](../../tests/water-cycle.test.ts) check the July dates against an independent hourly loop, day boundaries, leap days, carry-over, spill and direct reuse.
+
+## Is storage worth the extra cost?
+
+[Cost calculation](../../src/model/budget.ts) · [Reproducible checks](../../tests/budget.test.ts)
+
+**Whole system** compares the complete installation with continuing to use only the well. **Tank upgrade** compares the chosen plan with directly routing condensate to the same irrigation line. Only the extra water, capital and annual upkeep enter the second calculation. The two quotes are stored separately. Check that the no-tank hour works for the plants and staff. The initial setting uses the best direct overlap. Choose a fixed start to compare a specific alternative.
+
+Use the variable cost of pumping one cubic metre. An electricity component in AED/m³ equals the pump's metered kWh/m³ times the marginal AED/kWh. Include incremental conveyance, treatment and maintenance in the quote and ongoing costs. Costs that stay the same when the well runs less provide no saving.
+
+For annual avoided pumping V in cubic metres, avoided cost P in AED/m³, annual upkeep U, quote Q and target H years:
+
+- Net annual value = V × P − U.
+- Budget limit = max(0, H × net annual value).
+- Simple payback = Q / net annual value when both are positive.
+- Required avoided cost = (Q / H + U) / V when V and Q are positive.
+
+The lower collection scenario repeats both simulations at 75% of the original hourly inflow. The no-tank comparison hour stays fixed. The budget limit can change nonlinearly because overflow and demand cap usable water. Five years is an editable planning assumption. These calculations ignore financing, discounting, deterioration and future changes in price. The input zeros are placeholders. Check both quotes and local maintenance costs before relying on the comparison.
+
+**Worked numerical check, using hypothetical costs only.** Reset to Liwa Village and choose Tank upgrade. At the best direct start (08:00), 8 AED/m³, 400 AED extra capital cost, zero extra upkeep and five years, the annual incremental volume is about 11.403 m³. The base budget limit is 456.12 AED. The lower-collection limit is 369.95 AED. The quote fits the first case only. These numbers illustrate a decision threshold and make no claim about UAE tariffs or equipment prices.

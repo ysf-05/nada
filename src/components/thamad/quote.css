@@ -1,0 +1,166 @@
+.quote-check,
+.quote-output,
+.quote-bars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.quote-top,
+.quote-baseline,
+.quote-stats,
+.quote-verdict,
+.quote-stats span {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+}
+.quote-top h3 {
+  font-size: 18px;
+}
+.quote-top .switcher {
+  width: min(100%, 360px);
+}
+.quote-baseline {
+  border-block: 1px solid var(--line);
+  padding-block: 15px;
+}
+.quote-baseline > div:first-child {
+  flex: 1;
+}
+.quote-baseline strong {
+  font-size: 23px;
+  font-weight: 650;
+  color: var(--reuse);
+}
+.quote-baseline .fields {
+  display: flex;
+  flex-wrap: wrap;
+}
+.quote-baseline .fields label {
+  flex: 1 0 auto;
+}
+.quote-check .cash {
+  align-items: end;
+}
+.quote-output {
+  padding: 17px 20px;
+  border-radius: 16px;
+  background: var(--wash);
+  border: 1px solid var(--rim);
+  gap: 12px;
+}
+.quote-verdict {
+  justify-content: flex-start;
+  gap: 9px;
+  font-weight: 650;
+}
+.quote-verdict svg,
+.quote-stats bdi {
+  color: var(--reuse);
+}
+.quote-bars {
+  gap: 10px;
+}
+.quote-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 3fr minmax(135px, 1fr);
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+}
+.quote-row bdi {
+  font-weight: 650;
+  text-align: end;
+}
+.quote-row div {
+  background: var(--line);
+  height: 11px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.quote-row i {
+  display: block;
+  height: 100%;
+  background: var(--reuse);
+  border-radius: 10px;
+}
+.quote-row:nth-child(2) i {
+  background: repeating-linear-gradient(120deg, var(--reuse) 0 4px, var(--rim) 4px 7px);
+}
+.quote-row:nth-child(3) i {
+  background: var(--well);
+}
+.quote-stats {
+  flex-wrap: wrap;
+  font-size: 13px;
+  padding-block-start: 12px;
+  border-top: 1px solid var(--line);
+}
+.quote-stats span {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.quote-stats bdi {
+  font-size: 15px;
+  font-weight: 650;
+}
+.quote-check bdi,
+.quote-check strong {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.quote-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--reuse);
+  font-size: 13px;
+  font-weight: 650;
+  padding: 6px 0 1px;
+}
+.quote-link:hover {
+  text-decoration: underline;
+}
+[dir='rtl'] .quote-link svg {
+  transform: scaleX(-1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quote-row i {
+    transition: width 0.25s;
+  }
+}
+@media (max-width: 760px) {
+  .quote-top,
+  .quote-baseline {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .quote-top .switcher {
+    width: 100%;
+    align-self: center;
+  }
+  .quote-baseline .fields label {
+    flex: 1 1 125px;
+  }
+  .quote-stats {
+    gap: 8px;
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .quote-output {
+    padding: 13px;
+  }
+  .quote-row {
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+  }
+  .quote-row div {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .quote-row bdi {
+    max-width: 36vw;
+  }
+}

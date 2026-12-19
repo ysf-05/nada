@@ -20,6 +20,10 @@ A Liwa farm manager has a well-fed landscape irrigation line beside an AC drain.
 
 These dates use historical weather with simulated equipment. The examples are the 90th and 10th percentiles of AC water delivered with storage. [Selection and rounding](docs/proof/REUSE.md#follow-the-water). The well is needed in 259 of the 496 July cycles. Keep backup available.
 
+## Try to change the decision
+
+Select **Plan → Would the tank pay for itself?** on the Liwa example. For an illustrative calculation, enter 8 AED/m³ avoided cost, 400 AED extra installation and 0 AED extra upkeep. Keep five years and the best no-tank timing. A 400 AED quote is under the 456.12 AED limit. With 25% less collection, the limit drops to 369.95 AED. Change the quote to 300 AED and both scenarios pass. These are hypothetical inputs. The next useful step is to measure the drain and get local quotes. [Calculation and limitations](docs/proof/REUSE.md#is-storage-worth-the-extra-cost).
+
 ## What the software adds
 
 [Existing calculators](https://www.buildinggreen.com/blog/revised-air-conditioner-condensate-calculator-available-buildinggreencom) estimate condensate. Thamad tests when it can displace pumping. The free scheduling alternative, tank sizing, weather variability and manual follow-up use one irrigation line as the unit of comparison.
