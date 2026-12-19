@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { AnimatePresence, motion, type MotionValue } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion, type MotionValue } from 'framer-motion'
 import type { Phase } from './Sky'
 
 type SunPhase = 'sunrise' | 'day' | 'sunset'
@@ -70,8 +70,7 @@ const SUN_SPECS: Record<SunPhase, SunSpec> = {
 }
 
 const MOON_POS = { x: 91, y: 16 }
-const COLOR_EASE = '1800ms cubic-bezier(0.4, 0, 0.2, 1)'
-const MOTION_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1]
+const COLOR_EASE = '440ms ease-out'
 
 export function CelestialBody({
   phase,
@@ -82,6 +81,8 @@ export function CelestialBody({
   ox: MotionValue<number>
   oy: MotionValue<number>
 }) {
+  const reduced = useReducedMotion()
+  const transition = { duration: reduced ? 0 : 0.44, ease: 'easeOut' as const }
   const uid = useId().replace(/:/g, '')
   const isNight = phase === 'night'
   const sun = !isNight ? SUN_SPECS[phase] : null
@@ -124,12 +125,7 @@ export function CelestialBody({
               opacity: 0,
               scale: 0.84,
             }}
-            transition={{
-              left: { duration: 0.75, ease: MOTION_EASE },
-              top: { duration: 0.7, ease: MOTION_EASE },
-              opacity: { duration: 0.65, ease: MOTION_EASE },
-              scale: { duration: 0.75, ease: MOTION_EASE },
-            }}
+            transition={transition}
           >
             {/* Subtle outer atmospheric scatter halo */}
             <div
@@ -243,12 +239,7 @@ export function CelestialBody({
               opacity: 0,
               scale: 0.86,
             }}
-            transition={{
-              left: { duration: 0.7, ease: MOTION_EASE },
-              top: { duration: 0.7, ease: MOTION_EASE },
-              opacity: { duration: 0.65, ease: MOTION_EASE },
-              scale: { duration: 0.75, ease: MOTION_EASE },
-            }}
+            transition={transition}
           >
             {/* Subtle silver-blue moonlight atmospheric glow */}
             <div

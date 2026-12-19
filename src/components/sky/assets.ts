@@ -1,5 +1,4 @@
-// Where the optimised sky and wildlife images live (made by scripts/optimize-images.mjs),
-// and a warm-up so a phase's painting and animal are decoded before they are shown.
+import { useEffect, useState } from 'react'
 import type { Phase } from './Sky'
 
 const base = import.meta.env.BASE_URL
@@ -19,21 +18,86 @@ export const sceneSrc = (p: Phase) => `${base}opt/scenes/${p}-${sceneWidth}.webp
 // 'wildlife/camel-day.png' -> '/thamad/opt/wildlife/camel-day.webp'
 export const wildlifeSrc = (frame: string) => `${base}opt/${frame.replace(/\.png$/i, '.webp')}`
 
-const warmed = new Map<string, Promise<void>>()
+const previews = import.meta.glob<string>('./previews/*.webp', {
+  eager: true,
+  query: '?inline',
+  import: 'default',
+})
 
-function warm(src: string): Promise<void> {
-  let p = warmed.get(src)
-  if (!p) {
-    const img = new Image()
-    img.decoding = 'async'
-    img.src = src
-    p = img.decode().catch(() => undefined)
-    warmed.set(src, p)
-  }
-  return p
+export const scenePreview = (phase: Phase) => previews[`./previews/${phase}.webp`]
+function framePreview(frame: string) {
+  return previews[frame.replace('wildlife/', './previews/').replace(/\.png$/, '.webp')] ?? wildlifeSrc(frame)
 }
 
-/** Fetch and decode one phase's painting and all of its animal frames. Never rejects. */
-export function warmPhase(phase: Phase, frames: string[]): Promise<void> {
-  return Promise.all([warm(sceneSrc(phase)), ...frames.map((f) => warm(wildlifeSrc(f)))]).then(() => undefined)
+// One request per URL. Failed speculative requests may be retried when the
+// user selects the phase. Never wait for an image to commit a palette.
+const cache = new Map<string, { ready: Promise<boolean>; image: HTMLImageElement }>()
+function warm(src: string, priority: 'low' | 'high') {
+  const existing = cache.get(src)
+  if (existing) {
+    if (priority === 'high') existing.image.fetchPriority = priority
+    return existing.ready
+  }
+  const image = new Image()
+  image.decoding = 'async'
+  image.fetchPriority = priority
+  image.src = src
+  const ready = image.decode().then(
+    () => true,
+    () => {
+      cache.delete(src)
+      return false
+    },
+  )
+  cache.set(src, { image, ready })
+  return ready
+}
+
+// WildlifeActor is keyed by phase. Upgrade a pose set together so a slow
+// second pose cannot produce a blank body or restart the walking clock.
+export function useWildlifeFrames(frames: string[]) {
+  const [sources, setSources] = useState(() => frames.map(framePreview))
+  useEffect(() => {
+    let active = true
+    const urls = frames.map(wildlifeSrc)
+    Promise.all(urls.map((src) => warm(src, 'high'))).then((ok) => {
+      if (active) setSources(urls.map((src, i) => (ok[i] ? src : framePreview(frames[i]))))
+    })
+    return () => {
+      active = false
+    }
+  }, [frames])
+  return sources
+}
+
+export function warmPhase(phase: Phase, frames: string[], priority: 'low' | 'high') {
+  return Promise.all([sceneSrc(phase), ...frames.map(wildlifeSrc)].map((src) => warm(src, priority)))
+}
+
+// Give the current painting, app and weather data a head start. Limit
+// speculative traffic to one sky at a time and skip constrained networks.
+export function warmOtherSkies(phases: Phase[], frames: (phase: Phase) => string[]) {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
+    .connection
+  if (connection?.saveData || /2g|3g/.test(connection?.effectiveType ?? '')) return
+  let cancelled = false
+  const run = async () => {
+    for (const phase of phases) {
+      if (cancelled || document.hidden) return
+      await warmPhase(phase, frames(phase), 'low')
+    }
+  }
+  // Wait for initial assets before background work. Do not block a tap
+  // while waiting for this queue, even on a connection that stalls.
+  let timer = 0
+  const schedule = () => {
+    timer = window.setTimeout(run, 350)
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+  return () => {
+    cancelled = true
+    window.removeEventListener('load', schedule)
+    window.clearTimeout(timer)
+  }
 }

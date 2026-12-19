@@ -1,6 +1,5 @@
 import { useEffect, useId, useMemo, useRef } from 'react'
 import { onScrollProgress } from './scrollProgress'
-import { wildlifeSrc } from './assets'
 import { foot, gait, limb, trail, type Walk } from './gait'
 
 const legs = [0, 1, 2, 3]
@@ -11,14 +10,12 @@ const bodies = {
     paint: '#4c3035',
     rim: '#9d6860',
     far: '#382431',
-    frame: 'camel-sunrise',
   },
   sunset: {
     outline: 'M0 0H720V390H482 Q456 434 410 430 Q330 443 229 423 Q171 420 164 383 L0 366Z',
     paint: '#3c2429',
     rim: '#976653',
     far: '#2b1b23',
-    frame: 'gazelle-sunset',
   },
 }
 
@@ -50,7 +47,17 @@ function Track({ camel }: { camel: boolean }) {
   )
 }
 
-export function DesertWalk({ walk, filter, viewing }: { walk: Walk; filter: string; viewing: boolean }) {
+export function DesertWalk({
+  walk,
+  filter,
+  viewing,
+  sources,
+}: {
+  walk: Walk
+  filter: string
+  viewing: boolean
+  sources: string[]
+}) {
   const sand = useRef<SVGSVGElement>(null)
   const cycles = viewing ? gait[walk].cycles : 1
   const tracks = useMemo(() => trail(walk, cycles), [walk, cycles])
@@ -166,15 +173,9 @@ export function DesertWalk({ walk, filter, viewing }: { walk: Walk; filter: stri
             />
           ))}
           <g clipPath={'url(#' + id + '-body)'}>
-            <image width="720" height="720" href={wildlifeSrc('wildlife/' + spec.frame + '.png')} />
+            <image width="720" height="720" href={sources[0]} />
             {walk === 'sunset' && (
-              <image
-                data-glance=""
-                width="720"
-                height="720"
-                visibility="hidden"
-                href={wildlifeSrc('wildlife/gazelle-sunset-glance.png')}
-              />
+              <image data-glance="" width="720" height="720" visibility="hidden" href={sources[1]} />
             )}
           </g>
         </svg>

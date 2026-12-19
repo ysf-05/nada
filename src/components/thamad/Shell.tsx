@@ -38,7 +38,7 @@ export const PHASE_ICON: Record<Phase, typeof Sun> = {
 }
 
 function PhaseSwitch() {
-  const { requested: phase, override, setOverride } = useSky()
+  const { phase, override, setOverride, prepare } = useSky()
   const { t } = useI18n()
   const active = PHASES.indexOf(phase)
   return (
@@ -56,6 +56,8 @@ function PhaseSwitch() {
             aria-label={label}
             title={override === p ? label + ' · ' + t('sky.auto') : label}
             data-testid={'button-sky-' + p}
+            onPointerEnter={() => prepare(p)}
+            onFocus={() => prepare(p)}
             onClick={() => setOverride(override === p ? null : p)}
             onKeyDown={(e) => {
               if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return
@@ -143,7 +145,7 @@ export function Shell({ children }: { children: ReactNode }) {
     previousSky.current = phase
     const el = shell.current!
     el.setAttribute('data-shifting', '')
-    const timeout = window.setTimeout(() => el.removeAttribute('data-shifting'), 720)
+    const timeout = window.setTimeout(() => el.removeAttribute('data-shifting'), 500)
     return () => window.clearTimeout(timeout)
   }, [phase])
   const viewButton = useRef<HTMLButtonElement>(null)

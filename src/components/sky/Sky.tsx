@@ -6,7 +6,7 @@ import { DesertWalk, DuskFlock } from './DesertMotion'
 import { onScrollProgress } from './scrollProgress'
 import { DuneLife } from './DuneLife'
 import { CelestialBody } from './CelestialBody'
-import { sceneSrc, warmPhase, wildlifeSrc } from './assets'
+import { sceneSrc, scenePreview, useWildlifeFrames, warmPhase, warmOtherSkies } from './assets'
 
 export type Phase = 'sunset' | 'night' | 'sunrise' | 'day'
 export const PHASES: Phase[] = ['sunset', 'night', 'sunrise', 'day']
@@ -33,7 +33,7 @@ function initialOverride(): Phase | null {
 }
 
 interface SkyValue {
-  requested: Phase
+  prepare: (p: Phase) => void
   phase: Phase
   livePhase: Phase
   override: Phase | null
@@ -54,26 +54,27 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     }, 60000)
     return () => clearInterval(id)
   }, [])
-  // Keep the controls responsive while loading. Commit the palette, painting
-  // and actor together, even when the connection is slow or the user skips skies.
-  const requested = override ?? livePhase
-  const [phase, setPhase] = useState(requested)
-  useEffect(() => {
-    if (requested === phase) return
-    let active = true
-    const show = () => {
-      if (active) setPhase(requested)
-    }
-    const timer = setTimeout(show, 3500)
-    warmPhase(requested, WILDLIFE[requested].frames).then(show)
-    return () => {
-      active = false
-      clearTimeout(timer)
-    }
-  }, [requested, phase])
+  const phase = override ?? livePhase
+  const first = useRef(phase)
+  useEffect(
+    () =>
+      warmOtherSkies(
+        PHASES.filter((p) => p !== first.current),
+        (p) => WILDLIFE[p].frames,
+      ),
+    [],
+  )
   const value = useMemo(
-    () => ({ phase, requested, livePhase, override, setOverride }),
-    [phase, requested, livePhase, override],
+    () => ({
+      phase,
+      livePhase,
+      override,
+      setOverride,
+      prepare: (p: Phase) => {
+        if (p !== phase) void warmPhase(p, WILDLIFE[p].frames, 'high')
+      },
+    }),
+    [phase, livePhase, override],
   )
   return <SkyCtx.Provider value={value}>{children}</SkyCtx.Provider>
 }
@@ -175,6 +176,7 @@ function frameForProgress(spec: WildlifeSpec, v: number): number {
 // Wake only for an actual change. No per-frame React updates or layout reads.
 function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: boolean; replay: number }) {
   const w = WILDLIFE[phase]
+  const sources = useWildlifeFrames(w.frames)
   const visible = useIsPresent()
   const reduced = useReducedMotion()
   const walking = !reduced && (phase === 'sunrise' || (viewing && phase === 'sunset'))
@@ -221,10 +223,16 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: reduced ? 0 : 0.65 }}
+      transition={{ duration: reduced ? 0 : 0.44 }}
     >
       {walking ? (
-        <DesertWalk walk={phase} key={viewing ? replay : 'scroll'} filter={w.filter} viewing={viewing} />
+        <DesertWalk
+          walk={phase}
+          key={viewing ? replay : 'scroll'}
+          filter={w.filter}
+          viewing={viewing}
+          sources={sources}
+        />
       ) : (
         <>
           {/* Soft feathered desert ground contact shadow */}
@@ -239,7 +247,7 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
               return (
                 <img
                   key={src}
-                  src={wildlifeSrc(src)}
+                  src={sources[idx]}
                   decoding="async"
                   alt={idx === 0 ? w.alt : ''}
                   className={`${idx === 0 ? 'relative' : 'absolute inset-0'} h-auto w-full select-none object-contain`}
@@ -270,7 +278,7 @@ export function SkyBackdrop({ viewing, replay }: { viewing: boolean; replay: num
   const ox = useMotionValue(0),
     oy = useMotionValue(0)
   const starry = phase === 'night' || phase === 'sunset'
-  const transition = { duration: reduced ? 0 : 0.65, ease: 'easeOut' as const }
+  const transition = { duration: reduced ? 0 : 0.44, ease: 'easeOut' as const }
   return (
     <div data-sky-backdrop className="fixed inset-0 z-0 overflow-hidden bg-[hsl(232_45%_7%)]" aria-hidden>
       {/* Unified desert painting + grounded wildlife container */}
@@ -279,7 +287,8 @@ export function SkyBackdrop({ viewing, replay }: { viewing: boolean; replay: num
           {/* Keep the outgoing painting opaque until the next is fully visible. */}
           <motion.div
             key={phase}
-            className="absolute inset-0"
+            className="absolute inset-0 bg-cover bg-bottom"
+            style={{ backgroundImage: `url("${scenePreview(phase)}")` }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0, delay: transition.duration } }}
@@ -290,7 +299,10 @@ export function SkyBackdrop({ viewing, replay }: { viewing: boolean; replay: num
               fetchPriority="high"
               decoding="async"
               alt=""
-              className="absolute inset-0 h-full w-full object-cover object-bottom"
+              className="sky-detail absolute inset-0 h-full w-full object-cover object-bottom"
+              onLoad={(event) => {
+                event.currentTarget.style.opacity = '1'
+              }}
             />
             {viewing && <DuneLife key={replay} phase={phase} still={!!reduced} />}
             <div className="absolute inset-0 sky-veil" style={{ background: VEIL[phase] }} />

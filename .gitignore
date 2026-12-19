@@ -27,4 +27,5 @@ worker/.wrangler
 
 # WebP copies made by scripts/optimize-images.mjs
 public/opt
+/src/components/sky/previews/
 /public/hourly/
