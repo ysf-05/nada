@@ -1,7 +1,9 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
-import { motion } from 'framer-motion'
+
 import {
+  ScanEye,
+  X,
   ChevronDown,
   Map,
   ShieldCheck,
@@ -35,40 +37,41 @@ export const PHASE_ICON: Record<Phase, typeof Sun> = {
   day: Sun,
 }
 
-export function PhaseSwitch({ compact }: { compact?: boolean }) {
+function PhaseSwitch() {
   const { phase, override, setOverride } = useSky()
   const { t } = useI18n()
+  const active = PHASES.indexOf(phase)
   return (
-    <div
-      className="veil-soft flex items-center gap-0.5 rounded-full p-1"
-      role="radiogroup"
-      aria-label={t('sky.label')}
-    >
-      {PHASES.map((p) => {
+    <div className="phase-switch" dir="ltr" role="radiogroup" aria-label={t('sky.label')}>
+      <span className="phase-slider" aria-hidden style={{ transform: 'translateX(' + active * 100 + '%)' }} />
+      {PHASES.map((p, index) => {
         const Icon = PHASE_ICON[p]
-        const on = phase === p
+        const label = t(`sky.${p}` as 'sky.day')
         return (
           <button
             key={p}
             role="radio"
-            aria-checked={on}
-            title={t(`sky.${p}` as 'sky.day')}
+            aria-checked={phase === p}
+            tabIndex={phase === p ? 0 : -1}
+            aria-label={label}
+            title={override === p ? label + ' · ' + t('sky.auto') : label}
+            data-testid={'button-sky-' + p}
             onClick={() => setOverride(override === p ? null : p)}
-            data-testid={`button-sky-${p}`}
-            className={cn(
-              'relative flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs transition-colors',
-              on ? 'text-[hsl(232_45%_10%)]' : 'text-[hsl(38_40%_90%/.75)] hover:text-[hsl(38_45%_96%)]',
-            )}
+            onKeyDown={(e) => {
+              if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return
+              e.preventDefault()
+              const step = ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1
+              const next =
+                e.key === 'Home'
+                  ? 0
+                  : e.key === 'End'
+                    ? PHASES.length - 1
+                    : (index + PHASES.length + step) % PHASES.length
+              setOverride(PHASES[next])
+              e.currentTarget.parentElement?.querySelectorAll('button')[next].focus({ preventScroll: true })
+            }}
           >
-            {on && (
-              <motion.span
-                layoutId={compact ? 'skyPillC' : 'skyPill'}
-                className="absolute inset-0 rounded-full bg-[hsl(38_50%_92%)]"
-                transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              />
-            )}
-            <Icon className="relative h-3.5 w-3.5" />
-            {!compact && <span className="relative hidden lg:inline">{t(`sky.${p}` as 'sky.day')}</span>}
+            <Icon size={15} />
           </button>
         )
       })}
@@ -108,6 +111,8 @@ export function SitePicker() {
         </select>
       </div>
       <button
+        disabled={locating}
+        aria-label={t('site.device')}
         onClick={() => void locateDevice()}
         data-testid="button-locate"
         title={locateError ? t('site.locateFailed') : locating ? t('site.locating') : t('site.device')}
@@ -119,6 +124,11 @@ export function SitePicker() {
       >
         <LocateFixed className="h-3.5 w-3.5" />
       </button>
+      {locateError && (
+        <p role="alert" className="locate-error">
+          {t('site.locateFailed')}
+        </p>
+      )}
     </div>
   )
 }
@@ -128,15 +138,73 @@ export function Shell({ children }: { children: ReactNode }) {
   const loc = route.replace(/\/$/, '') || '/'
   const { t, lang, setLang } = useI18n()
   const { phase } = useSky()
-  useEffect(() => {
+  const [view, setView] = useState(false)
+  const [play, setPlay] = useState(0)
+  const shell = useRef<HTMLDivElement>(null)
+  const viewButton = useRef<HTMLButtonElement>(null)
+  const viewLabel =
+    lang === 'en' ? (view ? 'Close landscape' : 'View landscape') : view ? 'إغلاق المنظر' : 'عرض المنظر'
+  useLayoutEffect(() => {
     window.scrollTo(0, 0)
+    const sync = () => shell.current?.toggleAttribute('data-scrolled', window.scrollY > 6)
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    return () => window.removeEventListener('scroll', sync)
   }, [loc])
+  useEffect(() => {
+    if (!view) return
+    const el = shell.current!
+    const overflow = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
+    let timer = 0
+    const wake = () => {
+      el.removeAttribute('data-idle')
+      clearTimeout(timer)
+      timer = window.setTimeout(() => el.setAttribute('data-idle', ''), 3400)
+    }
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setView(false)
+        viewButton.current?.focus({ preventScroll: true })
+      }
+      wake()
+    }
+    wake()
+    window.addEventListener('keydown', key)
+    window.addEventListener('pointermove', wake)
+    window.addEventListener('pointerdown', wake)
+    return () => {
+      document.documentElement.style.overflow = overflow
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('pointermove', wake)
+      window.removeEventListener('pointerdown', wake)
+      clearTimeout(timer)
+      el.removeAttribute('data-idle')
+    }
+  }, [view])
   return (
-    <div className="farm relative min-h-[100dvh] text-[hsl(38_45%_93%)]" data-phase={phase}>
-      <SkyBackdrop />
+    <div
+      ref={shell}
+      data-view={view}
+      className="farm relative min-h-[100dvh] text-[hsl(38_45%_93%)]"
+      data-phase={phase}
+    >
+      <SkyBackdrop viewing={view} replay={play} />
+      {view && (
+        <button className="scene-play" data-testid="play-wildlife" onClick={() => setPlay((v) => v + 1)}>
+          <span>
+            {lang === 'en' ? 'Tap the landscape to animate the wildlife' : 'المس المنظر لتحريك الحيوانات'}
+          </span>
+        </button>
+      )}
       <header className="mast">
         <div className="frame">
-          <Link href="/" className="wordmark flex items-center gap-2" data-testid="link-home">
+          <Link
+            href="/"
+            onClick={() => window.scrollTo(0, 0)}
+            className="wordmark flex items-center gap-2"
+            data-testid="link-home"
+          >
             <ThamadLogo />
             <span className="font-display text-[27px] italic">Thamad</span>
             <span style={{ fontFamily: 'Amiri', color: LOGO_PALETTES[phase].wordmarkAr, fontSize: 22 }}>
@@ -148,6 +216,9 @@ export function Shell({ children }: { children: ReactNode }) {
               <Link
                 key={href}
                 href={href}
+                onClick={() => {
+                  if (loc === href) window.scrollTo(0, 0)
+                }}
                 data-testid={'nav-' + (href.slice(1) || 'plan')}
                 aria-current={loc === href ? 'page' : undefined}
               >
@@ -157,7 +228,18 @@ export function Shell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="utilities">
-            <PhaseSwitch compact />
+            <button
+              className="view-toggle"
+              data-testid="landscape"
+              ref={viewButton}
+              aria-label={viewLabel}
+              title={viewLabel}
+              aria-pressed={view}
+              onClick={() => setView(!view)}
+            >
+              {view ? <X size={17} /> : <ScanEye size={17} />}
+            </button>
+            <PhaseSwitch />
             <button
               data-testid="button-lang"
               className="language"
@@ -170,7 +252,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="frame relative z-10">{children}</main>
+      <main inert={view} className="frame relative z-10">
+        {children}
+      </main>
     </div>
   )
 }

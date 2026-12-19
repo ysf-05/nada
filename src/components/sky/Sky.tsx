@@ -175,23 +175,24 @@ function frameForProgress(spec: WildlifeSpec, v: number): number {
 }
 
 // Wake only for an actual change. No per-frame React updates or layout reads.
-function WildlifeActor({ phase }: { phase: Phase }) {
+function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: boolean; replay: number }) {
   const w = WILDLIFE[phase]
   const visible = useIsPresent()
   const reduced = useReducedMotion()
   const actor = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = actor.current
-    if (!visible || reduced || !el) return
+    if (!visible || !el) return
     const frames = el.querySelectorAll('img')
-    let current = getScrollRatio(),
+    let current = viewing || reduced ? 0 : getScrollRatio(),
       target = current,
       frame = -1,
       request = 0,
       last = 0
     const [dx, dy] = w.walkDelta ?? [0, 0]
+    const stride = viewing ? Math.min(150, window.innerWidth * 0.18) / 26 : 1
     function draw() {
-      const next = frameForProgress(w, current)
+      const next = reduced ? (viewing ? replay % frames.length : 0) : frameForProgress(w, current)
       if (next !== frame) {
         frames.forEach((image, i) => {
           image.style.opacity = i === next ? '1' : '0'
@@ -200,7 +201,7 @@ function WildlifeActor({ phase }: { phase: Phase }) {
       }
       if (w.walks) {
         const bob = Math.sin(current * Math.PI * 16) * 1.15
-        el!.style.transform = 'translate3d(' + dx * current + 'px,' + (dy * current + bob) + 'px,0)'
+        el!.style.transform = 'translate3d(' + dx * stride * current + 'px,' + (dy * current + bob) + 'px,0)'
       }
     }
     function advance(time: number) {
@@ -222,6 +223,18 @@ function WildlifeActor({ phase }: { phase: Phase }) {
       }
     }
     draw()
+    if (reduced) return
+    if (viewing) {
+      // A finite pass plays on entry, on a change of sky, or on a deliberate tap.
+      const start = performance.now()
+      function run(time: number) {
+        current = Math.min(1, Math.max(0, time - start) / (w.walks ? 4100 : 2900))
+        draw()
+        if (current < 1) request = requestAnimationFrame(run)
+      }
+      request = requestAnimationFrame(run)
+      return () => cancelAnimationFrame(request)
+    }
     const resize = new ResizeObserver(sync)
     resize.observe(document.documentElement)
     window.addEventListener('scroll', sync, { passive: true })
@@ -232,7 +245,7 @@ function WildlifeActor({ phase }: { phase: Phase }) {
       window.removeEventListener('resize', sync)
       window.removeEventListener('scroll', sync)
     }
-  }, [visible, reduced, w])
+  }, [visible, reduced, w, viewing, replay])
   return (
     <motion.div
       className="wildlife pointer-events-none absolute"
@@ -285,7 +298,7 @@ function WildlifeActor({ phase }: { phase: Phase }) {
   )
 }
 
-export function SkyBackdrop() {
+export function SkyBackdrop({ viewing, replay }: { viewing: boolean; replay: number }) {
   const { phase: wanted } = useSky()
   // Show a new phase only once its painting and animal frames are decoded, so the crossfade
   // never starts on a half-loaded image. Cached phases switch on the same frame.
@@ -330,7 +343,7 @@ export function SkyBackdrop() {
 
         {/* Independent per-phase wildlife instances: exiting animal freezes on its exact frame & fades out cleanly with the sky */}
         <AnimatePresence initial={false}>
-          <WildlifeActor key={phase} phase={phase} />
+          <WildlifeActor key={phase} phase={phase} viewing={viewing} replay={replay} />
         </AnimatePresence>
       </div>
 
@@ -380,7 +393,7 @@ export function SkyBackdrop() {
       <AnimatePresence initial={false}>
         <motion.div
           key={phase}
-          className="absolute inset-0"
+          className="absolute inset-0 sky-veil"
           style={{ background: VEIL[phase] }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18n'
 import { btn } from './bits'
 
 export default function NumberField({
@@ -17,6 +18,8 @@ export default function NumberField({
   max?: number
 }) {
   const [draft, setDraft] = useState<string | null>(null)
+  const { lang, locale } = useI18n()
+  const invalid = draft !== null && (!draft || Number(draft) < min || Number(draft) > max)
   return (
     <label className="block min-w-0 text-sm">
       {label}
@@ -28,6 +31,8 @@ export default function NumberField({
         max={max}
         step="any"
         required
+        aria-invalid={invalid}
+        aria-describedby={invalid ? id + '-error' : undefined}
         data-testid={id}
         value={draft ?? value}
         onFocus={(e) => e.currentTarget.select()}
@@ -40,6 +45,15 @@ export default function NumberField({
           if (e.key === 'Enter') e.currentTarget.blur()
         }}
       />
+      {invalid && (
+        <span id={id + '-error'} className="number-error" role="status">
+          {lang === 'ar' ? 'أدخل قيمة بين ' : 'Enter a value between '}
+          {min.toLocaleString(locale)}
+          {lang === 'ar' ? ' و' : ' and '}
+          {max.toLocaleString(locale)}.{lang === 'ar' ? ' لا يزال الحساب يستخدم ' : ' Still using '}
+          {value.toLocaleString(locale)}.
+        </span>
+      )}
     </label>
   )
 }

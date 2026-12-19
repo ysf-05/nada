@@ -19,7 +19,7 @@ const Context = createContext<{ p: Plan; change: (next: Partial<Plan>) => void }
 export function PlanProvider({ children }: { children: ReactNode }) {
   const [p, set] = useState(loadPlan)
   const change = (next: Partial<Plan>) => {
-    const updated = { ...p, ...next }
+    const updated = next === baseline ? baseline : { ...p, ...next }
     if (!valid(updated)) return
     set(updated)
     try {
@@ -38,7 +38,10 @@ export function usePlan() {
   const tr = (en: string, ar: string) => (lang === 'en' ? en : ar)
   const n = (v: number, digits = 0) =>
     v.toLocaleString(locale, { maximumFractionDigits: digits, minimumFractionDigits: digits })
+  const percent = (ratio: number) =>
+    ratio > 0 && ratio < 0.05 ? '<0.1%' : ratio > 99.95 && ratio < 99.999999 ? '>99.9%' : n(ratio, 1) + '%'
   return {
+    percent,
     ...useContext(Context)!,
     lang,
     site,

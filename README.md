@@ -24,6 +24,12 @@ Pumping puts pressure on groundwater reserves. The [Environment Agency – Abu D
 
 These are screening estimates. No verified user sessions, farm readings, installation or partnership are claimed. A qualified operator must assess water quality, plumbing separation, treatment, permitted use and maintenance before use for non-potable landscaping. Keep backup supply available. [Remote usability protocol](docs/TESTING.md).
 
+## Explore the landscape
+
+Select the eye beside the sky controls to view the background. Tap the landscape to replay the wildlife, or use the sky buttons to change the time of day. Move the pointer or tap to bring back the controls. Close with × or Escape. The planner retains its inputs and scroll position.
+
+The [map layer](docs/map.md) uses ESA WorldCover and Copernicus DEM. It highlights vegetation and the relief of the Liwa dunes. Plan → Print gives a one-page handout with the selected schedule, annual estimate, monthly balance and payback when costs are supplied.
+
 ## Run locally
 
 Use Node 22 or later. Run `npm ci`, `npm test`, then `npm run dev`. For GitHub Pages run `BASE_PATH=/thamad/ npm run build`. The build packs the hourly archive, refreshes map defaults, optimizes images and generates direct entry pages. No external map tiles, weather API calls, hardware or sign-in are needed at runtime. The optional location button matches device coordinates locally.

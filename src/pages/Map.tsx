@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'wouter'
-import { ArrowRight, Minus, Plus, MapPin } from 'lucide-react'
-import { coast } from '@/lib/coast'
+import { ArrowRight, Minus, Plus, MapPin, Leaf, ChevronDown } from 'lucide-react'
+import terrain from '@/lib/dhafra.webp'
 import { SITES, type Site } from '@/lib/sites'
 import { useModel, usePlan } from '@/lib/planner'
 
@@ -17,7 +17,7 @@ function label(s: Site, z: number) {
   return [x, y + (z === 1 ? dy : 0)]
 }
 function Area({ site, index }: { site: Site; index: number }) {
-  const { p, record, setSiteId, n, lang, tr } = usePlan()
+  const { p, record, setSiteId, n, lang, tr, percent } = usePlan()
   const value = useModel(site.id, { ...p, measured: false }, true)
   return (
     <button
@@ -29,7 +29,7 @@ function Area({ site, index }: { site: Site; index: number }) {
       <span>{index + 1}</span>
       <b>{site.name[lang]}</b>
       <b>{value == null ? (value === null ? tr('Unavailable', 'غير متاح') : '…') : n(value)}</b>
-      <b>{value == null ? '—' : n((100 * value) / (365 * p.demand), 1) + '%'}</b>
+      <b dir="ltr">{value == null ? '—' : percent((100 * value) / (365 * p.demand))}</b>
     </button>
   )
 }
@@ -65,33 +65,33 @@ export default function MapPage() {
       )}
       <div className="map-layout">
         <section className="surface atlas">
-          <div className="geo" dir="ltr">
+          <div className="geo" dir="ltr" data-area={climate.id}>
             <svg viewBox={[left, top, width, height].join(' ')} aria-hidden="true">
+              <image href={terrain} width={870} height={738} preserveAspectRatio="none" />
               <defs>
-                <pattern id="grid" width="75" height="82" patternUnits="userSpaceOnUse">
-                  <path d="M0 82V0H75" fill="none" stroke="#fff" opacity=".14" />
+                <pattern id="grid" width="150" height="164" patternUnits="userSpaceOnUse">
+                  <path d="M0 164V0H150" fill="none" stroke="white" opacity=".22" />
                 </pattern>
-                <linearGradient id="land" x1="0" y1="0" x2=".5" y2="1">
-                  <stop stopColor="#d7ad77" />
-                  <stop offset="1" stopColor="#9e5d42" />
-                </linearGradient>
               </defs>
-              <path d={coast} fill="url(#land)" stroke="#ffddb2" strokeWidth="2" />
               <rect width="870" height="738" fill="url(#grid)" />
-              <text x="650" y="86" textAnchor="middle" fontSize="23" fill="#bce4e6">
-                {tr('Arabian Gulf', 'الخليج العربي')}
-              </text>
-              <text
-                x="316"
-                y="536"
-                textAnchor="middle"
-                fill="#543427"
-                fontSize="37"
-                fontWeight="600"
-                fontFamily="var(--app-font-serif)"
-              >
-                {tr('Al Dhafra', 'الظفرة')}
-              </text>
+              {zoom === 1 && (
+                <>
+                  <text x="521" y="71" textAnchor="middle" fontSize="25" fill="#c0e6e6" fontWeight={500}>
+                    {tr('Arabian Gulf', 'الخليج العربي')}
+                  </text>
+                  <text
+                    x="305"
+                    y="517"
+                    textAnchor="middle"
+                    fill="#613620"
+                    fontSize="44"
+                    fontWeight="650"
+                    fontFamily="var(--app-font-serif)"
+                  >
+                    {tr('Al Dhafra', 'الظفرة')}
+                  </text>
+                </>
+              )}
               {sites.map((s) => {
                 const [x, y] = point(s)
                 return (
@@ -119,6 +119,14 @@ export default function MapPage() {
                   onClick={() => setSiteId(s.id)}
                 >
                   {i + 1}
+                  {active && (
+                    <span
+                      className={x - left > width * 0.53 ? 'pin-name west' : 'pin-name'}
+                      dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                    >
+                      {s.name[lang]}
+                    </span>
+                  )}
                 </button>
               )
             })}
@@ -130,12 +138,13 @@ export default function MapPage() {
                 <Minus size={16} />
               </button>
             </div>
-            <a
-              className="credit"
-              href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/"
-            >
-              Natural Earth
-            </a>
+            <div className="map-scale" aria-hidden="true">
+              <span />
+              {zoom === 1 ? 50 : 25} {tr('km', 'كم')}
+            </div>
+            <div className="compass" aria-hidden="true">
+              <span />N
+            </div>
           </div>
           <div className="row">
             <div>
@@ -143,7 +152,13 @@ export default function MapPage() {
                 <MapPin size={18} />
                 {climate.name[lang]}
               </h3>
-              <p className="hint">{selected == null ? '…' : n(selected) + ' ' + tr('L/year', 'لتر/سنة')}</p>
+              <p className="hint">
+                {selected === null
+                  ? tr('Unavailable', 'غير متاح')
+                  : selected === undefined
+                    ? '…'
+                    : n(selected) + ' ' + tr('L/year', 'لتر/سنة')}
+              </p>
             </div>
             <Link
               className="action"
@@ -157,6 +172,37 @@ export default function MapPage() {
               <ArrowRight size={16} />
             </Link>
           </div>
+          <details className="terrain-info">
+            <summary>
+              <Leaf size={14} />
+              {tr('Vegetation & terrain', 'الغطاء النباتي والتضاريس')}
+              <ChevronDown size={15} />
+            </summary>
+            <p>
+              {tr(
+                'Green marks clusters of trees, crops or mangroves mapped in 2021. Shading shows elevation and dunes. The coastal glow is decorative. This map cannot identify individual farms.',
+                'يُظهر الأخضر تجمعات الأشجار أو المحاصيل أو القرم في 2021. يوضح التظليل الارتفاع والكثبان. توهّج الساحل زخرفي. الخريطة لا تحدد المزارع الفردية.',
+              )}
+            </p>
+            <a href="https://esa-worldcover.org/en/data-access" target="_blank" rel="noreferrer">
+              ESA WorldCover 2021 · CC BY 4.0 ↗
+            </a>
+            <a
+              href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Copernicus DEM GLO-90 ↗
+            </a>
+            <small dir="ltr">
+              © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by
+              ESA WorldCover consortium
+            </small>
+            <small dir="ltr">
+              Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
+              2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+            </small>
+          </details>
         </section>
         <section className="surface places">
           <h2>{tr('Potential well water replaced', 'مياه البئر الممكن توفيرها')}</h2>

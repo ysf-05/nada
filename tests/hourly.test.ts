@@ -71,6 +71,17 @@ describe('hourly reuse', () => {
     expect(choice).toBe(200)
     expect(((100 * run(choice, test)) / run(500, test)).toFixed(1)).toBe('95.3')
   })
+  it('keeps comparison sizes valid for high demand and retains the custom tank', () => {
+    const p = { ...baseline, measured: true, demand: 1000000, tank: 12345 }
+    const result = analyse(null, p)
+    expect(result.tanks.map((r) => r.tank)).toEqual([0, 12345, 250000, 500000, 1000000])
+    expect(result.used).toBeGreaterThan(0)
+  })
+  it('retains a manually entered comparison after choosing an alternative', () => {
+    const r = analyse(null, { ...baseline, measured: true, enteredTank: 75, enteredStart: 3 })
+    expect(r.tanks.map((row) => row.tank)).toContain(75)
+    expect(r.times.map((row) => row.start)).toContain(3)
+  })
   it('rejects invalid plans and truncated records', () => {
     expect(valid({ ...baseline, acHours: 0 })).toBe(false)
     expect(valid({ ...baseline, start: 1.1 })).toBe(false)

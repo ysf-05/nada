@@ -24,7 +24,8 @@ export const baseline = {
   cost: 0,
   upkeep: 0,
 }
-export type Plan = typeof baseline
+// Preserve custom comparisons after the operator tries a suggested alternative.
+export type Plan = typeof baseline & { enteredTank?: number; enteredStart?: number }
 export const limits = {
   demand: [1, 1000000],
   tank: [0, 1000000],
@@ -43,6 +44,10 @@ export function valid(p: Plan) {
   return (
     p &&
     typeof p.measured === 'boolean' &&
+    (p.enteredStart === undefined ||
+      (Number.isInteger(p.enteredStart) && p.enteredStart >= 0 && p.enteredStart <= 23)) &&
+    (p.enteredTank === undefined ||
+      (Number.isFinite(p.enteredTank) && p.enteredTank >= 0 && p.enteredTank <= limits.tank[1])) &&
     Object.entries(limits).every(([key, [min, max]]) => {
       const n = p[key as keyof typeof limits]
       return Number.isFinite(n) && n >= min && n <= max && (max > 24 || Number.isInteger(n))
@@ -191,11 +196,23 @@ export function analyse(raw: ArrayBuffer | null, p: Plan) {
   const input = at(11)
   const result = balance(input, p)
   const compare = (settings: Partial<Plan>) => balance(input, { ...p, ...settings }).used
-  const times = [...new Set([5, 7, 17, 19, p.start])]
+  const times = [...new Set([5, 7, 17, 19, p.start, p.enteredStart ?? p.start])]
     .sort((a, b) => a - b)
     .map((start) => ({ start, used: compare({ start }) }))
   const sizes = [
-    ...new Set([0, 0.25 * p.demand, 0.5 * p.demand, p.demand, 2 * p.demand, 5 * p.demand, p.tank]),
+    // Keep even the derived comparisons within the range accepted by the inputs.
+    ...new Set(
+      [
+        0,
+        0.25 * p.demand,
+        0.5 * p.demand,
+        p.demand,
+        2 * p.demand,
+        5 * p.demand,
+        p.tank,
+        p.enteredTank ?? p.tank,
+      ].map((tank) => Math.min(tank, limits.tank[1])),
+    ),
   ].sort((a, b) => a - b)
   const tanks = sizes.map((tank) => ({ tank, used: compare({ tank }) }))
   const target = tanks.at(-1)!.used * 0.95

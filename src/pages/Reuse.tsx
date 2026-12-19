@@ -30,7 +30,7 @@ function Inputs() {
       value={p[id]}
       min={limits[id][0]}
       max={limits[id][1]}
-      onChange={(v) => change({ [id]: v })}
+      onChange={(v) => change(id === 'tank' ? { tank: v, enteredTank: v } : { [id]: v })}
     />
   )
   const select = (id: 'start' | 'acStart' | 'duration' | 'acHours', label: string) => {
@@ -38,7 +38,17 @@ function Inputs() {
     return (
       <label>
         {label}
-        <select data-testid={id} value={p[id]} onChange={(e) => change({ [id]: +e.target.value })}>
+        <select
+          data-testid={id}
+          value={p[id]}
+          onChange={(e) =>
+            change(
+              id === 'start'
+                ? { start: +e.target.value, enteredStart: +e.target.value }
+                : { [id]: +e.target.value },
+            )
+          }
+        >
           {Array.from({ length: 24 }, (_, i) => (
             <option key={i} value={hour ? i : i + 1}>
               {hour ? clock(i) : i + 1 + ' ' + tr('h', 'س')}
@@ -165,7 +175,7 @@ function Inputs() {
 }
 
 function Summary({ r }: { r: Analysis }) {
-  const { tr, n, p, site, lang, L, yr } = usePlan()
+  const { tr, n, p, site, lang, L, yr, percent } = usePlan()
   const ratio = r.coverage * 100
   const years = r.years.map((y) => (365 * y.used) / y.days)
   return (
@@ -179,7 +189,7 @@ function Summary({ r }: { r: Analysis }) {
           {p.measured ? tr('Fixed daily input', 'كمية يومية ثابتة') : tr('Modelled', 'تقدير')}
         </span>
       </div>
-      <div className="balance">
+      <div className="balance" data-wide={p.demand >= 2740}>
         <div className="donut">
           <svg viewBox="0 0 120 120" aria-hidden>
             <circle cx="60" cy="60" r="53" />
@@ -193,18 +203,22 @@ function Summary({ r }: { r: Analysis }) {
             />
           </svg>
           <div>
-            <strong dir="ltr">{n(ratio, 1)}%</strong>
+            <strong dir="ltr">{percent(ratio)}</strong>
             {tr('less pumping', 'خفض الضخ')}
           </div>
         </div>
         <div>
           <p className="label">{tr('AC water reused', 'مياه المكيّف المعاد استخدامها')}</p>
-          <strong className="big" data-testid="displaced">
-            {n(r.used)}
-          </strong>{' '}
-          <span>{yr}</span>
+          <div className="quantity">
+            <strong className="big" data-testid="displaced">
+              {n(r.used)}
+            </strong>{' '}
+            <span>{yr}</span>
+          </div>
           <p className="label well">{tr('Still needed from the well', 'المتبقي من البئر')}</p>
-          <strong className="mid">{n(r.total.well * r.annual)}</strong> <span>{yr}</span>
+          <div className="quantity">
+            <strong className="mid">{n(r.total.well * r.annual)}</strong> <span>{yr}</span>
+          </div>
         </div>
       </div>
       <div className="insight">
@@ -226,10 +240,19 @@ function Summary({ r }: { r: Analysis }) {
               'يمكن استخدام المياه المجمعة أثناء الري فقط.',
             )
           )}{' '}
-          {tr('Keep the well available on about', 'أبقِ البئر جاهزة لنحو')}{' '}
-          <b>
-            {n(r.total.backup * r.annual)} {tr('days a year.', 'يوماً سنوياً.')}
-          </b>
+          {r.total.backup * r.annual < 0.5 ? (
+            tr(
+              'Almost all demand is met in this scenario. Keep backup available.',
+              'يغطي هذا السيناريو معظم الاحتياج. احتفظ بمصدر احتياطي.',
+            )
+          ) : (
+            <>
+              {tr('The well is still needed on about', 'تظل البئر ضرورية لنحو')}{' '}
+              <b>
+                {n(r.total.backup * r.annual)} {tr('days a year.', 'يوماً سنوياً.')}
+              </b>
+            </>
+          )}
         </p>
       </div>
       <div className="stats">
@@ -279,7 +302,10 @@ function Trends({ r }: { r: Analysis }) {
     <>
       <div className="row">
         <h3>{tr('Daily irrigation by month', 'الري اليومي حسب الشهر')}</h3>
-        <span className="label well">{tr('Well', 'البئر')}</span>
+        <div className="flex items-center gap-4">
+          <span className="label">{tr('AC', 'التكييف')}</span>
+          <span className="label well">{tr('Well', 'البئر')}</span>
+        </div>
       </div>
       <div className="chart">
         {r.months.map((v, i) => (
@@ -471,6 +497,9 @@ function Options({ r, tab, setTab }: { r: Analysis; tab: number; setTab: (v: num
                 </p>
               )}
               <p className="hint">{tr('Select a row to update the plan.', 'اختر صفاً لتحديث الخطة.')}</p>
+              <a className="current-plan" href="#balance">
+                {tr('View balance', 'عرض الميزان')} · {n(r.used)} {yr} ↑
+              </a>
             </div>
             <div className="choices">
               <div className="choice">
@@ -507,7 +536,7 @@ function Options({ r, tab, setTab }: { r: Analysis; tab: number; setTab: (v: num
               {cash('cost', tr('Installation (AED)', 'التركيب (درهم)'))}
               {cash('upkeep', tr('Upkeep (AED/year)', 'الصيانة (درهم/سنة)'))}
             </div>
-            <p className="reading">
+            <p className="reading" role="status">
               {!p.price || !p.cost
                 ? tr(
                     'Enter your pumping cost per cubic metre and a full installation quote.',
@@ -516,7 +545,7 @@ function Options({ r, tab, setTab }: { r: Analysis; tab: number; setTab: (v: num
                 : net > 0
                   ? tr('Simple payback', 'الاسترداد البسيط') +
                     ' · ' +
-                    n(p.cost / net, 1) +
+                    (p.cost / net < 0.05 ? '< 0.1' : n(p.cost / net, 1)) +
                     ' ' +
                     tr('years', 'سنوات') +
                     ' · ' +
@@ -594,11 +623,117 @@ export default function Reuse() {
           )}
         </section>
       </div>
+      {r && fresh && <PrintPlan result={r} />}
       {r && (
         <div className="analysis" aria-busy={fresh === undefined} inert={fresh === undefined}>
           <Options r={r} tab={tab} setTab={setTab} />
         </div>
       )}
     </div>
+  )
+}
+
+// A stable one-page handout independent of open panels and selected comparison.
+function PrintPlan({ result: r }: { result: Analysis }) {
+  const { n, tr, site, lang, yr, p, L, percent } = usePlan()
+  const net = (r.used * p.price) / 1000 - p.upkeep
+  const windowText = (hour: number, length: number) =>
+    length === 24
+      ? tr('All day', 'طوال اليوم')
+      : clock(hour) + ' – ' + clock(hour + length) + ' (' + length + ' h)'
+  return (
+    <article className="print-plan">
+      <p>Thamad · {tr('Non-potable irrigation estimate', 'تقدير الري بمياه غير صالحة للشرب')}</p>
+      <h1>{site.name[lang]}</h1>
+      <p>
+        {tr('Watering', 'الري')} · <bdi>{windowText(p.start, p.duration)}</bdi> · {n(p.demand, 2)}{' '}
+        {tr('L/day', 'لتر/يوم')} · {tr('Tank', 'الخزان')} {n(p.tank, 2)} {L}
+      </p>
+      <p>
+        {tr('AC', 'المكيّف')} · <bdi>{windowText(p.acStart, p.acHours)}</bdi> ·{' '}
+        {p.measured ? (
+          tr('Fixed collection', 'جمع ثابت') + ' ' + n(p.drain, 2) + ' ' + tr('L/day', 'لتر/يوم')
+        ) : (
+          <>
+            {n(p.flow, 2)} m³/h · {p.recovery}% · ERA5 2010–2025
+          </>
+        )}
+      </p>
+      <h2>{tr('Potential annual water balance', 'ميزان المياه السنوي المحتمل')}</h2>
+      <table>
+        <thead>
+          <tr>
+            {[
+              tr('AC reused', 'المستخدم'),
+              tr('Well', 'البئر'),
+              tr('Overflow', 'الفائض'),
+              tr('Replaced', 'التوفير'),
+            ].map((x) => (
+              <th key={x}>{x}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              {n(r.used)} {yr}
+            </td>
+            <td>
+              {n(r.total.well * r.annual)} {yr}
+            </td>
+            <td>
+              {n(r.total.spill * r.annual)} {yr}
+            </td>
+            <td>
+              <bdi dir="ltr">{percent(100 * r.coverage)}</bdi>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h2>{tr('Daily averages by month (L)', 'المعدلات اليومية حسب الشهر (لتر)')}</h2>
+      <table>
+        <thead>
+          <tr>
+            {[
+              tr('Month', 'الشهر'),
+              tr('Collected', 'المجمّع'),
+              tr('Reused', 'المستخدم'),
+              tr('Well', 'البئر'),
+              tr('Overflow', 'الفائض'),
+            ].map((x) => (
+              <th key={x}>{x}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {r.months.map((m, i) => (
+            <tr key={i}>
+              <th>{new Date(2025, i, 1).toLocaleString(lang, { month: 'short' })}</th>
+              {[m.captured, m.used, m.well, m.spill].map((v, j) => (
+                <td key={j}>{n(v / m.days, 1)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        {tr('Without storage', 'دون خزان')} · {n(r.tanks[0].used)} {yr} ·{' '}
+        {tr('If collection drops 25%', 'إذا انخفض الجمع 25٪')} · {n(r.lower)} {yr}
+      </p>
+      {p.price > 0 && p.cost > 0 && (
+        <p>
+          {tr('Net value', 'صافي القيمة')} {n(net, 2)} AED/{tr('year', 'سنة')} ·{' '}
+          {net > 0
+            ? tr('Simple payback', 'مدة الاسترداد') + ' ' + n(p.cost / net, 2) + ' ' + tr('years', 'سنوات')
+            : tr('No payback', 'لا استرداد')}
+        </p>
+      )}
+      <p>
+        {tr(
+          'Modelled scenario. Verify by metering delivered AC water and well draw on comparable days. Confirm water quality and local requirements before reuse.',
+          'تقدير نمذجي. تحقق بقياس مياه المكيّف ومياه البئر في أيام متماثلة. تأكد من الجودة والشروط المحلية قبل الاستخدام.',
+        )}
+      </p>
+    </article>
   )
 }
