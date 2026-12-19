@@ -9,8 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "predev": "node scripts/optimize-images.mjs",
-    "prebuild": "node scripts/optimize-images.mjs",
+    "predev": "node scripts/optimize-images.mjs && tsx scripts/pack.ts",
+    "prebuild": "node scripts/optimize-images.mjs && tsx scripts/pack.ts",
     "yield": "tsx scripts/build-yield.ts",
     "postbuild": "node scripts/pages.mjs"
   },

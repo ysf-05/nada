@@ -1,231 +1,186 @@
-import rules from '../../docs/proof/RULES.md?url'
-import siteResults from '../../docs/proof/reuse.csv?raw'
-import exampleResults from '../../docs/proof/reuse.csv?url'
-import { ExternalLink } from 'lucide-react'
-import { useI18n } from '@/i18n/I18n'
-import { SITES } from '@/lib/sites'
-import { useProof, type Proof as ProofData } from '@/lib/yieldData'
-import { Badge, ErrorBox, PageHead, Panel, Skel, useFmt } from '@/components/thamad/bits'
-import { cn } from '@/lib/utils'
-
+import { Link } from 'wouter'
+import { ArrowRight, BookOpen, CheckCircle2, FlaskConical } from 'lucide-react'
+import { usePlan, useModel } from '@/lib/planner'
 import station from '@/model/delma-check.json'
+import { GROUNDWATER_SOURCE, CONDENSATE_SOURCE } from '@/model/condensate'
+import { baseline } from '@/model/hourly'
 
 export default function Proof() {
-  const { t } = useI18n()
-  const p = useProof()
+  const { p, tr, n, yr, climate, lang } = usePlan()
+  const r = useModel(climate.id, p, false)
   return (
-    <div>
-      <PageHead eyebrow={t('proof.eyebrow')} title={t('proof.title')}>
-        <a
-          href={rules}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-2 underline decoration-dotted"
-          data-testid="link-rules"
-        >
-          {t('proof.rules')} <ExternalLink className="h-3.5 w-3.5" />
-        </a>
-      </PageHead>
-      {p.status === 'loading' && (
-        <div className="space-y-3">
-          <p className="text-xs opacity-70">{t('proof.loading')}</p>
-          <Skel className="h-80" />
-        </div>
-      )}
-      {p.status === 'error' && <ErrorBox text={t('proof.error')} />}
-      {p.status === 'ok' && <Ready p={p.data} />}
-    </div>
-  )
-}
-
-function Ready({ p }: { p: ProofData }) {
-  const { t, lang } = useI18n()
-  const f = useFmt()
-  const siteName = (id: string) => SITES.find((s) => s.climateId === id)?.name[lang] ?? id
-  const pct = (x: number | null) => (x === null ? '—' : `${f.n(x * 100, 1)}%`)
-  const tr = (en: string, ar: string) => (lang === 'ar' ? ar : en)
-  const [, , baseline, , remaining, direct] = siteResults
-    .split('\n')
-    .find((row) => row.startsWith('liwa-village,'))!
-    .split(',')
-    .map(Number)
-  const sites = [...p.sites].sort((a, b) => a.testShareOfRated - b.testShareOfRated)
-  return (
-    <div className="space-y-6">
-      <Panel>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="eyebrow">{tr('Delma Island · Weather check', 'جزيرة دلما · مراجعة الطقس')}</div>
-          <Badge kind="modelled" />
-        </div>
-        <h2 className="font-display text-3xl mt-3">
+    <>
+      <header className="intro">
+        <div className="eyebrow">{tr('Evidence · Al Dhafra', 'الأدلة · الظفرة')}</div>
+        <h1>{tr('What the numbers can tell us', 'ماذا تخبرنا الأرقام؟')}</h1>
+        <p>
           {tr(
-            'The grid overestimates AC output at Delma in this sample',
-            'تقدير الشبكة أعلى من تقدير المحطة في هذه العينة',
-          )}
-        </h2>
-        <p className="text-sm mt-2">
-          {tr(
-            'We ran the same 1,000 m³/h AC model twice, changing only the weather input. We matched hourly airport reports to ERA5 from 30 January to 14 July 2019.',
-            'شغّلنا نفس نموذج التكييف بتدفق 1,000 م³/ساعة مع تغيير مصدر الطقس فقط، وطابقنا تقارير المطار مع ERA5 من 30 يناير إلى 14 يوليو 2019.',
+            'Abu Dhabi pumps groundwater faster than it recharges. Thamad tests how much of one well-fed line an existing AC drain could cover.',
+            'تُسحب المياه الجوفية في أبوظبي أسرع من تجددها. نقدر ما يمكن لمياه التكييف تغطيته من خط ري واحد.',
           )}
         </p>
-        <div className="my-5 grid grid-cols-2 gap-4 sm:grid-cols-4 num">
-          {[
-            [tr('Matched hours', 'ساعات متطابقة'), f.n(station.hours)],
-            ['ERA5', f.n(station.gridLPH, 2)],
-            ['NOAA · OMDL', f.n(station.stationLPH, 2)],
-            [tr('Mean absolute gap', 'متوسط الفرق المطلق'), f.n(station.outputMAE, 2)],
-          ].map(([k, v], i) => (
-            <div key={k}>
-              <div className="text-xs">{k}</div>
-              <div className="text-2xl mt-1 text-teal-100">
-                {v} {i > 0 && <small className="text-sm">{tr('L/h', 'لتر/س')}</small>}
-              </div>
-            </div>
-          ))}
-        </div>
-        <p className="text-sm text-white/85">
-          {tr(
-            'Both yields are estimates. The station measured weather only. This partial year cannot establish actual drain flow or correct other sites. Check a local meter before investing.',
-            'كلا الإنتاجين تقديري. قاست المحطة الطقس فقط. لا تكفي هذه الفترة لتحديد التصريف الفعلي أو تصحيح المواقع الأخرى. تحقق من عدّاد محلي قبل الاستثمار.',
+      </header>
+      <div className="proof-grid">
+        <section className="surface">
+          <h2>
+            <FlaskConical size={20} />
+            {tr('Your estimate', 'تقديرك')} · {climate.name[lang]}
+          </h2>
+          {p.measured ? (
+            <p>
+              {tr(
+                'Fixed mode repeats your collected litres evenly over each day’s AC hours. It cannot predict seasonal variation. Try a second plan with a dry-season reading.',
+                'يوزّع الوضع الثابت الكمية بالتساوي خلال ساعات التشغيل يومياً ولا يتنبأ بالتغير الموسمي. جرّب قراءة لموسم جاف.',
+              )}
+            </p>
+          ) : (
+            <>
+              <p>
+                {tr(
+                  'The air temperature leaving the cooling coil changes how much water condenses. Here is the effect on your plan.',
+                  'تؤثر حرارة الهواء الخارج من ملف التبريد في كمية المياه. هذا أثرها على خطتك.',
+                )}
+              </p>
+              {r?.range ? (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>{tr('Warmer', 'أدفأ')} · 13°C</th>
+                      <th>{tr('Plan', 'الخطة')} · 11°C</th>
+                      <th>{tr('Cooler', 'أبرد')} · 9°C</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      {[r.range[0], r.used, r.range[1]].map((v, i) => (
+                        <td key={i}>{n(v)}</td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              ) : r === null ? (
+                tr('Weather unavailable', 'الطقس غير متاح')
+              ) : (
+                '…'
+              )}
+              <p className="hint">
+                {yr} · {tr('Three assumptions, no probability assigned.', 'ثلاث فرضيات بلا احتمالات محددة.')}
+              </p>
+            </>
           )}
-        </p>
-        <a href={station.source} className="mt-3 inline-block text-xs underline">
-          NOAA Global Hourly · CSV
-        </a>
-      </Panel>
-      <Panel>
-        <div className="flex flex-wrap gap-3 items-center">
-          <div className="eyebrow">{tr('Liwa Village · Well demand', 'قرية ليوا · طلب مياه البئر')}</div>
-          <Badge kind="modelled" />
-        </div>
-        <h2 className="font-display text-3xl mt-3">
-          {tr('What does a 200 L tank add?', 'ماذا يضيف خزان 200 لتر؟')}
-        </h2>
-        <p className="mt-2 text-sm">
-          {tr(
-            'Fixed example across 6,178 days. The line needs 100 L/day. Ventilation supplies 1,000 m³/h of outdoor air all day and the system collects 80% of condensate.',
-            'مثال ثابت على مدى 6,178 يومًا. الطلب 100 لتر يوميًا مع تدفق هواء خارجي 1,000 م³/ساعة طوال اليوم واسترداد 80% من مياه التكثيف.',
-          )}
-        </p>
-        <div className="my-4 space-y-3 num">
-          {[
-            [tr('Well only', 'البئر وحده'), baseline],
-            [tr('Direct reuse', 'استخدام مباشر'), baseline - direct],
-            [tr('Reuse with storage', 'استرداد مع تخزين'), remaining],
-          ].map(([label, v]) => (
-            <div key={label}>
-              <div className="mb-1 flex flex-wrap justify-between gap-2 text-sm">
-                <span>{label}</span>
-                <b>
-                  {f.n(Number(v))} {tr('L/year from well', 'لتر سنويًا من البئر')}
-                </b>
-              </div>
-              <div className="h-2 rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full bg-orange-200"
-                  style={{ width: (Number(v) * 100) / baseline + '%' }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-        <p className="mb-3 text-sm text-white/85">
-          {tr(
-            'Storage displaces another 1,356 L/year in this simulation. Only a meter check can show whether pumping actually fell.',
-            'يستبدل التخزين 1,356 لترًا إضافيًا سنويًا في المحاكاة. نحتاج قراءات العدّاد للتحقق من انخفاض الضخ الفعلي.',
-          )}
-        </p>
-        <a href={exampleResults} download="thamad-nine-sites.csv" className="text-xs underline">
-          {tr('Download the nine-site comparison', 'تنزيل مقارنة المواقع التسعة')} · CSV
-        </a>
-      </Panel>
-      <Panel>
-        <h2 className="font-display text-2xl md:text-3xl">
-          {t('proof.t1', { need: p.needLPerDay, tank: p.tankLitres })}
-        </h2>
-        <p className="mt-2 text-xs opacity-70">
-          {t('proof.t1sub', { train: p.train, test: p.test })} <Badge kind="modelled" />
-        </p>
-        <p className="mt-2 text-xs text-teal-100 lg:hidden">
-          {tr('Scroll sideways for more columns.', 'مرّر أفقيًا لعرض المزيد من الأعمدة.')}
-        </p>
-        <div className="mt-5 overflow-x-auto" tabIndex={0}>
-          <table className="num w-full min-w-[760px] text-sm" data-testid="table-test1">
+          <details>
+            <summary>{tr('How each hour works', 'كيف نحسب كل ساعة')}</summary>
+            <ul>
+              {[
+                tr(
+                  'Weather mode uses 140,256 local hours from 2010–2025. Cooling starts at 22°C outdoors within AC hours.',
+                  'يستخدم وضع الطقس 140,256 ساعة محلية بين 2010 و2025. يبدأ التبريد عند 22 درجة خارجاً خلال التشغيل.',
+                ),
+                tr(
+                  'Outdoor dry-air mass × moisture removed × collection rate. Actual airflow, elevation-adjusted pressure and saturated leaving air. Indoor moisture and cycling are omitted.',
+                  'كتلة الهواء الخارجي الجاف × فرق الرطوبة × كفاءة الجمع. نعدّل الضغط للارتفاع ونفترض تشبع الهواء الخارج ونهمل الرطوبة الداخلية ودورات التشغيل.',
+                ),
+                tr(
+                  'Start empty. Use available water during irrigation, store surplus up to capacity and discard overflow. The well covers any gap.',
+                  'نبدأ بخزان فارغ. نستخدم المتاح أثناء الري ونخزن الفائض حتى السعة ونتخلص من الباقي ونسحب العجز من البئر.',
+                ),
+                tr(
+                  'A daily average × 365 gives an annual equivalent. Demand stays constant. No evaporation, pipe losses after collection or tank ageing.',
+                  'المتوسط اليومي × 365 يعطي التقدير السنوي. الطلب ثابت ونهمل التبخر وفواقد النقل بعد الجمع وتقادم المياه.',
+                ),
+              ].map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </details>
+        </section>
+        <section className="surface">
+          <h2>
+            <CheckCircle2 size={20} />
+            {tr('Tank sizing check', 'اختبار سعة الخزان')}
+          </h2>
+          <p>
+            {tr(
+              'For the original Liwa example, 2010–2021 weather selected a 200 L tank. We then tested it on 2022–2025 weather with an empty tank.',
+              'اختير خزان 200 لتر لمثال ليوا حسب طقس 2010–2021 ثم اختُبر فارغاً باستخدام طقس 2022–2025.',
+            )}
+          </p>
+          <strong className="big">95.3%</strong>
+          <p>
+            {tr(
+              'of the water a 500 L tank could replace in those four years. All nine records reached 95% or more with their selected sizes.',
+              'من الكمية التي يوفرها خزان 500 لتر خلال السنوات الأربع. بلغت كل السجلات التسعة 95٪ أو أكثر بالسعة المختارة لكل منها.',
+            )}
+          </p>
+          <p className="hint">
+            {tr('Fixed example', 'مثال ثابت')} · {baseline.demand} {tr('L/day', 'لتر/يوم')} · 05:00–07:00 ·
+            1,000 m³/h · 24h · 80%
+          </p>
+          <a className="source" href={import.meta.env.BASE_URL + 'tank-check.csv'} download>
+            {tr('Download all nine checks', 'تحميل الاختبارات التسعة')} ↓
+          </a>
+        </section>
+        <section className="surface">
+          <h2>{tr('Delma airport weather check', 'مقارنة الطقس بمطار دلما')}</h2>
+          <p>
+            {tr(
+              'We ran the same AC model on 3,808 matching hours of station and grid weather from January to July 2019.',
+              'شغلنا النموذج نفسه على 3,808 ساعات متطابقة بين المحطة والشبكة من يناير إلى يوليو 2019.',
+            )}
+          </p>
+          <table>
             <thead>
-              <tr className="text-xs opacity-70">
-                <th className="py-2 text-start font-medium">{t('proof.site')}</th>
-                <th className="py-2 text-end font-medium">{t('proof.share')}</th>
-                {(['brochure', 'average', 'p90', 'storage'] as const).map((k) => (
-                  <th key={k} className="py-2 text-end font-medium">
-                    {t(`plan.${k}` as 'plan.p90')}
-                    <div className="font-normal opacity-80">
-                      {t('plan.machines')} · {t('plan.empty')}
-                    </div>
-                  </th>
+              <tr>
+                <th>{tr('Station', 'المحطة')}</th>
+                <th>{tr('Grid', 'الشبكة')}</th>
+                <th>{tr('Mean absolute gap', 'متوسط الفرق المطلق')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                {[station.stationLPH, station.gridLPH, station.outputMAE].map((x) => (
+                  <td key={x}>{n(x, 2)}</td>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {sites.map((s) => (
-                <tr key={s.site} className="border-t border-[hsl(38_40%_90%/.08)]">
-                  <td className="py-2">{siteName(s.site)}</td>
-                  <td className="py-2 text-end">{pct(s.testShareOfRated)}</td>
-                  {s.plans.map((pl) => (
-                    <td
-                      key={pl.name}
-                      className={cn(
-                        'py-2 text-end',
-                        pl.tankEmptyDays === null
-                          ? 'opacity-60'
-                          : pl.tankEmptyDays > 0
-                            ? 'text-[hsl(6_82%_78%)]'
-                            : 'text-[hsl(166_68%_78%)]',
-                      )}
-                    >
-                      {pl.units === null ? t('proof.none') : `${pl.units} · ${pct(pl.tankEmptyDays)}`}
-                    </td>
-                  ))}
-                </tr>
-              ))}
             </tbody>
           </table>
-        </div>
-      </Panel>
-      <Panel delay={0.08}>
-        <h2 className="font-display text-2xl md:text-3xl">{t('proof.t2')}</h2>
-        <p className="mt-2 text-xs opacity-70">
-          {t('proof.t2sub')} <Badge kind="modelled" />
-        </p>
-        <p className="mt-2 text-xs text-teal-100 lg:hidden">
-          {tr('Scroll sideways for more columns.', 'مرّر أفقيًا لعرض المزيد من الأعمدة.')}
-        </p>
-        <div className="mt-5 overflow-x-auto" tabIndex={0}>
-          <table className="num w-full min-w-[560px] text-sm" data-testid="table-test2">
-            <thead>
-              <tr className="text-xs opacity-70">
-                <th className="py-2 text-start font-medium">{t('proof.site')}</th>
-                <th className="py-2 text-end font-medium">{t('proof.nights')}</th>
-                <th className="py-2 text-end font-medium">{t('proof.medianGain')}</th>
-                <th className="py-2 text-end font-medium">{t('proof.totalGain')}</th>
-                <th className="py-2 text-end font-medium">{t('proof.bestGain')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sites.map((s) => (
-                <tr key={s.site} className="border-t border-[hsl(38_40%_90%/.08)]">
-                  <td className="py-2">{siteName(s.site)}</td>
-                  <td className="py-2 text-end">{f.n(s.tray.nights)}</td>
-                  <td className="py-2 text-end">{f.n(s.tray.perfectGainMedianPct, 1)}%</td>
-                  <td className="py-2 text-end">{f.n(s.tray.totalGainPct, 1)}%</td>
-                  <td className="py-2 text-end">{f.n(s.tray.bestTotalGainPct, 1)}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Panel>
-      <p className="text-xs opacity-70">{t('proof.limits')}</p>
-    </div>
+          <p className="hint">
+            {tr(
+              'L/hour at 1,000 m³/h. The grid gives a higher average here. Neither series measures actual condensate.',
+              'لتر/ساعة عند 1,000 م³/ساعة. تعطي الشبكة متوسطاً أعلى هنا. لا تقيس السلسلتان مياه التكثيف الفعلية.',
+            )}
+          </p>
+          <Link href="/field" className="source">
+            {tr('Check with real meter readings', 'تحقق بقراءات العداد')} <ArrowRight size={15} />
+          </Link>
+        </section>
+        <section className="surface">
+          <h2>
+            <BookOpen size={19} />
+            {tr('Sources & methods', 'المصادر والمنهجية')}
+          </h2>
+          {[
+            [
+              GROUNDWATER_SOURCE.url,
+              tr('Environment Agency – Abu Dhabi · groundwater', 'هيئة البيئة – أبوظبي · المياه الجوفية'),
+            ],
+            [
+              'https://open-meteo.com/en/docs/historical-weather-api',
+              'ERA5 · Copernicus C3S / Open-Meteo · CC BY 4.0',
+            ],
+            [CONDENSATE_SOURCE.url, tr('KAUST · condensate study', 'كاوست · دراسة مياه التكثيف')],
+            [
+              'https://handbook.ashrae.org/Handbooks/F25/SI/F25_Ch01/F25_Ch01_si.aspx',
+              tr('ASHRAE · moist air equations', 'ASHRAE · معادلات الهواء الرطب'),
+            ],
+            [station.source, tr('NOAA · Delma observations (CSV)', 'NOAA · بيانات دلما (CSV)')],
+          ].map(([url, label]) => (
+            <a className="source" key={url} href={url} target="_blank" rel="noreferrer">
+              {label} ↗
+            </a>
+          ))}
+        </section>
+      </div>
+    </>
   )
 }

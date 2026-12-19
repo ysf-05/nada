@@ -1,28 +1,31 @@
-// Reproduce the same scenario shown on first visit, using the exact deployed daily series.
 import { readFileSync, readdirSync } from 'node:fs'
-import { example, replay } from '../src/model/reuse'
-import type { SiteYield } from '../src/lib/yieldData'
-
+import { gunzipSync } from 'node:zlib'
+import { analyse, baseline, pack, supply, balance, weather } from '../src/model/hourly'
 console.log(
-  'climate_grid,days,baseline_L_yr,ac_reused_L_yr,well_L_yr,no_tank_reused_L_yr,lower_yield_reused_L_yr,backup_days_yr',
+  'site,days,reused_L_yr,well_L_yr,no_tank_L_yr,low_L_yr,high_L_yr,days_well_yr,fit_tank_L,holdout_ratio_pct',
 )
-for (const file of readdirSync('public/data/yield')
-  .filter((x) => x.endsWith('.json'))
+for (const f of readdirSync('data/era5')
+  .filter((f) => f.endsWith('.json.gz'))
   .sort()) {
-  const y: SiteYield = JSON.parse(readFileSync('public/data/yield/' + file, 'utf8'))
-  const run = (tank: number, scale = 1) =>
-    replay(y.condensate.schedules.allDay.dailyMid, y.from, scale, { ...example, tank })
-  const r = run(example.tank)
+  const file = JSON.parse(gunzipSync(readFileSync('data/era5/' + f)).toString())
+  const raw = pack(file)
+  const r = analyse(raw, baseline)
+  const input = supply(weather(raw), baseline)
+  // Select capacity on 2010–21 only, then reset storage and test on 2022–25.
+  const split = (Date.UTC(2022, 0) - Date.UTC(2010, 0)) / 3600000
+  const usage = (tank: number, train: boolean) =>
+    balance(train ? input.subarray(0, split) : input.subarray(split), { ...baseline, tank }).used
+  const max = r.tanks.at(-1)!.tank
+  const target = 0.95 * usage(max, true)
+  const choice = r.tanks.find((t) => usage(t.tank, true) >= target)!.tank
   console.log(
     [
-      y.site,
+      file.site,
       r.total.days,
-      365 * example.demand,
-      Math.round(r.displaced),
-      Math.round(r.total.well * r.annual),
-      Math.round(run(0).displaced),
-      Math.round(run(example.tank, 0.75).displaced),
-      Math.ceil(r.total.backupDays * r.annual),
+      ...[r.used, r.total.well * r.annual, r.tanks[0].used, ...r.range!, r.total.backup * r.annual, choice].map(
+        Math.round,
+      ),
+      ((100 * usage(choice, false)) / usage(max, false)).toFixed(1),
     ].join(','),
   )
 }

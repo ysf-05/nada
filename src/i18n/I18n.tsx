@@ -16,8 +16,12 @@ const I18nContext = createContext<I18nValue | null>(null)
 const STORAGE_KEY = 'thamad.lang'
 
 function initialLang(): Lang {
-  const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
-  return saved === 'ar' ? 'ar' : 'en'
+  try {
+    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
+    return saved === 'ar' ? 'ar' : 'en'
+  } catch {
+    return 'en'
+  }
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -27,7 +31,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = dir
-    localStorage.setItem(STORAGE_KEY, lang)
+    try {
+      localStorage.setItem(STORAGE_KEY, lang)
+    } catch {
+      /*session only*/
+    }
   }, [lang, dir])
 
   const t = useCallback(

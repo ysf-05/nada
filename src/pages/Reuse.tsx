@@ -1,420 +1,604 @@
-import { useMemo, useState } from 'react'
-import { ArrowRight, Download, RotateCcw, ChevronDown, ArrowUpRight, Droplets } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'wouter'
-import { useI18n } from '@/i18n/I18n'
-import { useSite } from '@/lib/SiteContext'
-import { SITES, climateFor } from '@/lib/sites'
-import { useSiteYield, type SiteYield } from '@/lib/yieldData'
-import { AC_DEFAULT, useAcSetup } from '@/lib/acSetup'
-import { download, useScenario } from '@/lib/scenario'
-import { GROUNDWATER_SOURCE } from '@/model/condensate'
-import { replay, example } from '@/model/reuse'
-import { Badge, ErrorBox, Panel, Skel, btn, useFmt } from '@/components/thamad/bits'
+import {
+  ArrowRight,
+  Check,
+  Clock3,
+  Download,
+  Droplets,
+  MapPin,
+  Printer,
+  RotateCcw,
+  ChevronDown,
+  SlidersHorizontal,
+  ChartColumn,
+  Coins,
+  Container,
+  ClipboardCheck,
+} from 'lucide-react'
 import NumberField from '@/components/thamad/NumberField'
+import { SitePicker } from '@/components/thamad/Shell'
+import { usePlan, useModel, clock } from '@/lib/planner'
+import { baseline, limits, type Analysis } from '@/model/hourly'
+import { download } from '@/lib/scenario'
 
-export default function Reuse() {
-  const { t, lang } = useI18n()
-  const { site } = useSite()
-  const clim = climateFor(site)
-  const y = useSiteYield(clim.id)
-  const ar = lang === 'ar'
-  const name = site.id === 'device' ? t('site.device') : site.name[lang]
+function Inputs() {
+  const { p, change, tr, site, lang, setSiteId, climate, record, L } = usePlan()
+  const field = (id: keyof typeof limits, label: string) => (
+    <NumberField
+      {...{ id, label }}
+      value={p[id]}
+      min={limits[id][0]}
+      max={limits[id][1]}
+      onChange={(v) => change({ [id]: v })}
+    />
+  )
+  const select = (id: 'start' | 'acStart' | 'duration' | 'acHours', label: string) => {
+    const hour = limits[id][0] === 0
+    return (
+      <label>
+        {label}
+        <select data-testid={id} value={p[id]} onChange={(e) => change({ [id]: +e.target.value })}>
+          {Array.from({ length: 24 }, (_, i) => (
+            <option key={i} value={hour ? i : i + 1}>
+              {hour ? clock(i) : i + 1 + ' ' + tr('h', 'س')}
+            </option>
+          ))}
+        </select>
+      </label>
+    )
+  }
   return (
-    <div className="reuse">
-      <header data-enter className="text-sky intro">
-        <div className="eyebrow">
-          {ar ? 'الظفرة · حماية المياه الجوفية' : 'Al Dhafra · Groundwater protection'}
-        </div>
-        <h1 className="font-display">
-          {ar ? 'هل يمكن لمياه المكيّف أن تقلّل الضخ من البئر؟' : 'How much well water could your AC replace?'}
-        </h1>
-        <p>
-          {ar
-            ? 'يستنزف الضخ المفرط المياه الجوفية. يمكن لمديري المزارع الاستفادة من مياه التكثيف لري المساحات الخضراء بدلًا من تصريفها.'
-            : 'Overpumping depletes Al Dhafra’s aquifers. Farm managers can check how much of a landscape irrigation line could run on water their AC drains away.'}
-        </p>
-      </header>
-      {clim.id !== site.id && (
-        <p className="veil mb-4 rounded-xl p-3 text-sm">
-          {t('check.nearest', { site: SITES.find((s) => s.id === clim.id)!.name[lang], km: Math.round(clim.km) })}{' '}
-          {clim.km > 40 &&
-            (ar ? 'للمقارنة فقط، خارج نطاق الدراسة.' : 'Outside the study area. Use for comparison only.')}
+    <section className="surface inputs">
+      <div className="row">
+        <h2>
+          <span className="step">1</span>
+          {tr('Set up one irrigation line', 'حدّد خط ري واحداً')}
+        </h2>
+        <button
+          className="minor"
+          data-testid="reset"
+          onClick={() => {
+            change(baseline)
+            setSiteId('liwa-village')
+          }}
+        >
+          <RotateCcw size={14} />
+          {tr('Reset', 'إعادة')}
+        </button>
+      </div>
+      <div className="row site-row">
+        <b>
+          <MapPin size={16} />
+          {tr('Farm area', 'منطقة المزرعة')}
+        </b>
+        <SitePicker />
+      </div>
+      {record.id !== site.id && (
+        <p className="hint">
+          {tr('Nearest record', 'أقرب سجل')} · {climate.name[lang]} · {Math.round(record.km)} {tr('km', 'كم')}
+          {record.km > 50 &&
+            tr(
+              ' · Too far for a local estimate. Choose a listed site.',
+              ' · الموقع بعيد جداً. اختر موقعاً من القائمة.',
+            )}
         </p>
       )}
-      {y.status === 'error' ? (
-        <ErrorBox text={t('check.error')} retry={() => location.reload()} label={t('tonight.retry')} />
-      ) : y.status === 'ok' && y.data.site === clim.id ? (
-        <Analysis y={y.data} name={name} />
+      <div className="fields">
+        {field('demand', tr('Well water (L/day)', 'ماء البئر (لتر/يوم)'))}
+        {field('tank', tr('Tank size (L)', 'سعة الخزان (لتر)'))}
+        {select('start', tr('Watering starts', 'بدء الري'))}
+        {select('duration', tr('Duration', 'مدة الري'))}
+      </div>
+      <div className="rule" />
+      <h3>
+        <Droplets size={17} />
+        {tr('How much water drains from the AC?', 'ما كمية المياه الخارجة من المكيّف؟')}
+      </h3>
+      <div className="switcher">
+        {[false, true].map((v) => (
+          <button
+            key={String(v)}
+            aria-pressed={p.measured === v}
+            data-testid={v ? 'drain-mode' : 'weather-mode'}
+            onClick={() => change({ measured: v })}
+          >
+            {v ? tr('I know the litres', 'أعرف الكمية') : tr('Estimate from weather', 'تقدير من الطقس')}
+          </button>
+        ))}
+      </div>
+      {p.measured ? (
+        <>
+          <div className="fields">
+            {field('drain', tr('Collected (L/day)', 'المجمّع (لتر/يوم)'))}
+            {select('acHours', tr('AC runtime', 'مدة التشغيل'))}
+            {select('acStart', tr('AC starts', 'بدء التشغيل'))}
+          </div>
+          <p className="hint">
+            {tr(
+              'Use water collected after losses. This repeats the same day, evenly spread over AC hours.',
+              'أدخل الكمية بعد الفاقد. تتكرر يومياً بالتساوي خلال ساعات التشغيل.',
+            )}
+          </p>
+        </>
       ) : (
-        <Skel className="h-80" />
+        <>
+          <p className="hint">
+            {tr(
+              'For AC that brings in outdoor air. With a split unit, measure the drain and choose “I know the litres”.',
+              'لتكييف يسحب الهواء الخارجي. للمكيّف المنفصل قِس مياه التصريف واختر «أعرف الكمية».',
+            )}
+          </p>
+          <details>
+            <summary>
+              <SlidersHorizontal size={15} />
+              {tr('AC settings', 'إعدادات المكيّف')}{' '}
+              <bdi>
+                {p.flow.toLocaleString('en-GB')} m³/h · {p.recovery}% · {p.acHours}h
+              </bdi>
+              <ChevronDown size={16} />
+            </summary>
+            <div className="fields">
+              {field('flow', tr('Outdoor air (m³/h)', 'هواء خارجي (م³/س)'))}
+              {field('recovery', tr('Collected (%)', 'نسبة الجمع (%)'))}
+              {select('acStart', tr('AC starts', 'بدء التشغيل'))}
+              {select('acHours', tr('AC runtime', 'مدة التشغيل'))}
+            </div>
+            <p className="hint">
+              {tr(
+                'Ask maintenance for the outdoor airflow only. Exclude recirculated air.',
+                'اطلب من فني الصيانة تدفق الهواء الخارجي فقط واستبعد الهواء المعاد تدويره.',
+              )}
+            </p>
+          </details>
+        </>
       )}
-    </div>
+      <a href="#balance" className="action jump">
+        {tr('See my estimate', 'عرض التقدير')}
+        <ArrowRight size={16} />
+      </a>
+      <div className="print-only">
+        {site.name[lang]} · {p.demand} {L} · {clock(p.start)} · {p.tank} {L}
+      </div>
+    </section>
   )
 }
 
-function Analysis({ y, name }: { y: SiteYield; name: string }) {
-  const { t, lang, locale } = useI18n()
-  const tr = (en: string, ar: string) => (lang === 'ar' ? ar : en)
-  const { n } = useFmt()
-  const [ac, setAc] = useAcSetup()
-  const [s, save] = useScenario()
-  const [stress, setStress] = useState(false)
-  const [month, setMonth] = useState<number | null>(null)
-  const daily = y.condensate.schedules[ac.schedule].dailyMid
-  const scale = (ac.flowM3h / y.condensate.flowM3h) * (stress ? 0.75 : 1)
-  const r = useMemo(() => replay(daily, y.from, scale, s), [daily, y.from, scale, s])
-  const noTank = useMemo(() => replay(daily, y.from, scale, { ...s, tank: 0 }), [daily, y.from, scale, s])
-  const peak = r.months.reduce((a, b) => (a.used / a.days >= b.used / b.days ? a : b))
-  const m = r.months[(month ?? peak.month) - 1]
-  const monthName = (i: number, style: 'long' | 'short' = 'long') =>
-    new Date(2024, i - 1, 15).toLocaleDateString(locale, { month: style })
-  const litres = (x: number) => n(x, x > 0 && x < 10 ? 1 : 0) + ' ' + t('unit.L')
-  const csv = () =>
-    download(y.site + '-reuse', [
+function Summary({ r }: { r: Analysis }) {
+  const { tr, n, p, site, lang, L, yr } = usePlan()
+  const ratio = r.coverage * 100
+  const years = r.years.map((y) => (365 * y.used) / y.days)
+  return (
+    <>
+      <div className="row">
+        <h2>
+          <span className="step">2</span>
+          {tr('Your water balance', 'ميزان المياه')}
+        </h2>
+        <span className="badge">
+          {p.measured ? tr('Fixed daily input', 'كمية يومية ثابتة') : tr('Modelled', 'تقدير')}
+        </span>
+      </div>
+      <div className="balance">
+        <div className="donut">
+          <svg viewBox="0 0 120 120" aria-hidden>
+            <circle cx="60" cy="60" r="53" />
+            <circle
+              cx="60"
+              cy="60"
+              r="53"
+              pathLength="100"
+              strokeDasharray={ratio + ' 100'}
+              transform="rotate(-90 60 60)"
+            />
+          </svg>
+          <div>
+            <strong dir="ltr">{n(ratio, 1)}%</strong>
+            {tr('less pumping', 'خفض الضخ')}
+          </div>
+        </div>
+        <div>
+          <p className="label">{tr('AC water reused', 'مياه المكيّف المعاد استخدامها')}</p>
+          <strong className="big" data-testid="displaced">
+            {n(r.used)}
+          </strong>{' '}
+          <span>{yr}</span>
+          <p className="label well">{tr('Still needed from the well', 'المتبقي من البئر')}</p>
+          <strong className="mid">{n(r.total.well * r.annual)}</strong> <span>{yr}</span>
+        </div>
+      </div>
+      <div className="insight">
+        <h3>
+          <Container size={18} />
+          {p.tank ? tr('What the tank adds', 'فائدة الخزان') : tr('Without a tank', 'بدون خزان')}
+        </h3>
+        <p>
+          {p.tank ? (
+            <>
+              <b>
+                {n(Math.max(0, r.used - r.tanks[0].used))} {yr}
+              </b>{' '}
+              {tr('above direct reuse.', 'إضافية مقارنة بالاستخدام المباشر.')}
+            </>
+          ) : (
+            tr(
+              'Only water collected during irrigation can reach the line.',
+              'يمكن استخدام المياه المجمعة أثناء الري فقط.',
+            )
+          )}{' '}
+          {tr('Keep the well available on about', 'أبقِ البئر جاهزة لنحو')}{' '}
+          <b>
+            {n(r.total.backup * r.annual)} {tr('days a year.', 'يوماً سنوياً.')}
+          </b>
+        </p>
+      </div>
+      <div className="stats">
+        <div>
+          {tr('If collection drops 25%', 'إذا انخفض الجمع 25٪')}
+          <b>
+            {n(r.lower)} {yr}
+          </b>
+        </div>
+        <div>
+          {p.measured
+            ? tr('Overflow per day', 'الفائض اليومي')
+            : tr('Lowest to highest year', 'من أدنى سنة إلى أعلاها')}
+          <b>
+            {p.measured ? (
+              n(r.total.spill / r.total.days, 1) + ' ' + L
+            ) : (
+              <>
+                <bdi>
+                  {n(Math.min(...years))} – {n(Math.max(...years))}
+                </bdi>{' '}
+                {L}
+              </>
+            )}
+          </b>
+        </div>
+      </div>
+      <a className="action" href="#options">
+        {tr('Compare tanks & times', 'قارن الخزانات والمواعيد')} <ArrowRight size={16} />
+      </a>
+      <p className="hint">
+        {site.name[lang]} · {tr('Assumes all', 'بافتراض أن كل')}{' '}
+        {n(p.demand, Number.isInteger(p.demand) ? 0 : 2)}{' '}
+        {tr('L/day come from the well today.', 'لتر يومياً تأتي حالياً من البئر.')}
+      </p>
+    </>
+  )
+}
+
+function Trends({ r }: { r: Analysis }) {
+  const { tr, p, n, L, lang } = usePlan()
+  const month = (i: number) =>
+    new Date(2025, i, 1).toLocaleString(lang === 'ar' ? 'ar-AE' : 'en', { month: 'short' })
+  const [focus, setFocus] = useState(0)
+  const m = r.months[focus]
+  return (
+    <>
+      <div className="row">
+        <h3>{tr('Daily irrigation by month', 'الري اليومي حسب الشهر')}</h3>
+        <span className="label well">{tr('Well', 'البئر')}</span>
+      </div>
+      <div className="chart">
+        {r.months.map((v, i) => (
+          <button
+            key={i}
+            aria-pressed={i === focus}
+            onClick={() => setFocus(i)}
+            aria-label={month(i) + ' ' + n(v.used / v.days, 1) + ' ' + L}
+          >
+            <i>
+              <em style={{ height: (100 * v.used) / v.days / p.demand + '%' }} />
+            </i>
+            <span>{lang === 'ar' ? i + 1 : month(i)}</span>
+          </button>
+        ))}
+      </div>
+      <p className="reading">
+        <b>{month(focus)}</b> · {tr('AC', 'التكييف')} {n(m.used / m.days, 1)} {L} · {tr('Well', 'البئر')}{' '}
+        {n(m.well / m.days, 1)} {L} · {tr('Overflow', 'فائض')} {n(m.spill / m.days, 1)} {L}
+      </p>
+      <details>
+        <summary>
+          {tr('Monthly figures in litres per day', 'الأرقام الشهرية باللتر يومياً')}
+          <ChevronDown size={16} />
+        </summary>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                {[
+                  tr('Month', 'الشهر'),
+                  tr('Captured', 'المجمّع'),
+                  tr('Reused', 'المستخدم'),
+                  tr('Well', 'البئر'),
+                  tr('Overflow', 'الفائض'),
+                ].map((x) => (
+                  <th key={x}>{x}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {r.months.map((v, i) => (
+                <tr key={i}>
+                  <th scope="row">{month(i)}</th>
+                  {[v.captured, v.used, v.well, v.spill].map((q, j) => (
+                    <td key={j}>{n(q / v.days, 1)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </>
+  )
+}
+
+function Options({ r, tab, setTab }: { r: Analysis; tab: number; setTab: (v: number) => void }) {
+  const { p, tr, change, yr, n, L, site, record } = usePlan()
+
+  const net = (r.used * p.price) / 1000 - p.upkeep
+  const cash = (id: 'price' | 'cost' | 'upkeep', label: string) => (
+    <NumberField
+      id={id}
+      value={p[id]}
+      max={limits[id][1]}
+      onChange={(x) => change({ [id]: x })}
+      label={label}
+    />
+  )
+  const choices = [
+    [tr('Tank', 'الخزان'), Container],
+    [tr('Timing', 'التوقيت'), Clock3],
+    [tr('Months', 'الأشهر'), ChartColumn],
+    [tr('Cost', 'التكلفة'), Coins],
+  ] as const
+  const rows =
+    tab === 0
+      ? r.tanks.map((t) => ({ v: t.tank, used: t.used }))
+      : r.times.map((t) => ({ v: t.start, used: t.used }))
+  const chosen = tab === 0 ? p.tank : p.start
+  const target = tab === 0 ? r.smallest.tank : r.best.start
+  const format = (v: number) => (tab === 0 ? n(v, Number.isInteger(v) ? 0 : 2) + ' ' + L : clock(v))
+  function csv() {
+    download(site.id + '-hourly-plan', [
       [
-        'basis',
-        'climate',
-        'start',
-        'end',
-        'ac_schedule',
-        'outdoor_m3h',
-        'yield_factor',
+        'site',
+        'scenario',
+        'weather_record',
+        'start_hour',
+        'duration_h',
         'demand_L_day',
         'tank_L',
-        'recovery_pct',
+        'ac_start',
+        'ac_hours',
+        'outside_m3_h',
+        'collection_pct',
+        'fixed_L_day',
         'month',
         'days',
-        'gross_L',
-        'captured_L',
-        'used_L',
-        'overflow_L',
-        'well_L',
-        'backup_days',
+        'captured_L_day',
+        'used_L_day',
+        'well_L_day',
+        'spill_L_day',
+        'well_days_pct',
       ],
-      ...r.months.map((x) => [
-        'modelled',
-        y.site,
-        y.from,
-        y.to,
-        ac.schedule,
-        ac.flowM3h,
-        stress ? 0.75 : 1,
-        s.demand,
-        s.tank,
-        s.recovery,
-        x.month,
-        x.days,
-        ...[x.generated, x.captured, x.used, x.spill, x.well].map((v) => v.toFixed(2)),
-        x.backupDays,
+      ...r.months.map((v, i) => [
+        site.id,
+        p.measured ? 'fixed_daily' : 'weather_2010_2025',
+        p.measured ? '' : record.id,
+        p.start,
+        p.duration,
+        p.demand,
+        p.tank,
+        p.acStart,
+        p.acHours,
+        p.measured ? '' : p.flow,
+        p.measured ? '' : p.recovery,
+        p.measured ? p.drain : '',
+        i + 1,
+        v.days,
+        ...[v.captured, v.used, v.well, v.spill, v.backup * 100].map((q) => +(q / v.days).toFixed(3)),
       ]),
     ])
-  const [price, setPrice] = useState(0)
-  const [cost, setCost] = useState(0)
-  const [upkeep, setUpkeep] = useState(0)
-  const net = (price * r.displaced) / 1000 - upkeep
-  const percent = (v: number) =>
-    v > 0 && v < 0.001 ? '<0.1%' : v < 1 && v > 0.999 ? '>99.9%' : n(v * 100, 1) + '%'
+  }
   return (
-    <div className="space-y-5">
-      <Panel className="balance" data-testid="reuse-panel">
-        <div className="balance-main">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="eyebrow">{name}</span>
-            <Badge kind="modelled" />
-            {stress && (
-              <span className="text-sm text-amber-200">{tr('Stress test −25%', 'اختبار انخفاض 25%')}</span>
-            )}
-          </div>
-          <div aria-live="polite" className="num">
-            <div className="result-line">
-              <strong data-testid="displaced">{n(r.displaced)}</strong> {tr('L / year', 'لتر سنويًا')}
-            </div>
-            <p className="text-base">
-              {tr('of well water could be replaced', 'كمية مياه الآبار التي يمكن تعويضها')}
-            </p>
-          </div>
-          <div className="water-split" aria-hidden>
-            <div style={{ width: r.coverage * 100 + '%' }} />
-          </div>
-          <div className="split-labels num">
-            <span>
-              <i />
-              {tr('AC reuse', 'مياه المكيّف')} <b data-testid="coverage">{percent(r.coverage)}</b>
-            </span>
-            <span>
-              <i />
-              {tr('Still from the well', 'المتبقي من البئر')} <b>{litres(r.total.well * r.annual)}</b>
-            </span>
-          </div>
-          <p className="mt-4 text-sm text-white/85">
-            {tr('Without reuse, this line draws ', 'دون إعادة الاستخدام يستهلك الخط ')}
-            <b>{litres(s.demand * 365)}</b>
-            {tr(' a year. ', ' سنويًا. ')}
-            {r.total.backupDays > 0
-              ? tr(
-                  'Keep a backup for about ' + n(Math.ceil(r.total.backupDays * r.annual)) + ' days a year.',
-                  'احتفظ بمصدر احتياطي لنحو ' + n(Math.ceil(r.total.backupDays * r.annual)) + ' يومًا سنويًا.',
-                )
-              : tr(
-                  'All modelled days were covered. Keep a contingency supply.',
-                  'غطّت المحاكاة كل الأيام. احتفظ بمصدر احتياطي.',
-                )}
-          </p>
-          <div className="flex flex-wrap gap-2 mt-5">
-            <Link href="/field" className={btn.primary} data-testid="start-pilot">
-              {tr('Check against meters', 'قارن بقراءات العدادات')}
-              <ArrowRight size={16} className="rtl:rotate-180" />
-            </Link>
-            <Link href="/hidden-water" className={btn.ghost}>
-              {tr('Compare sites', 'قارن المواقع')}
-            </Link>
-          </div>
-        </div>
-        <div className="balance-controls">
-          <div className="flex justify-between items-center gap-2">
-            <h2 className="text-lg font-semibold">{tr('Irrigation scenario', 'سيناريو الري')}</h2>
-            <button
-              className="flex items-center gap-1 text-xs p-1 hover:underline"
-              onClick={() => {
-                save(example)
-                setAc(AC_DEFAULT)
-                setMonth(null)
-                setStress(false)
-                setPrice(0)
-                setCost(0)
-                setUpkeep(0)
-              }}
-            >
-              <RotateCcw size={13} />
-              {tr('Reset', 'إعادة ضبط')}
+    <>
+      <section id="options" className="surface options">
+        <div className="row">
+          <h2>
+            <span className="step">3</span>
+            {tr('Compare your options', 'قارن الخيارات')}
+          </h2>
+          <div className="export">
+            <button className="minor" onClick={csv} data-testid="reuse-csv">
+              <Download size={15} /> CSV
+            </button>
+            <button className="minor" onClick={() => window.print()}>
+              <Printer size={15} />
+              {tr('Print', 'طباعة')}
             </button>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <NumberField
-              id="demand"
-              label={tr('Demand (L/day)', 'الطلب (لتر/يوم)')}
-              min={1}
-              value={s.demand}
-              onChange={(demand) => save({ ...s, demand })}
-            />
-            <NumberField
-              id="tank"
-              label={tr('Storage (L)', 'الخزان (لتر)')}
-              value={s.tank}
-              onChange={(tank) => save({ ...s, tank })}
-            />
-            <NumberField
-              id="flow"
-              label={tr('Outdoor air (m³/h)', 'هواء خارجي (م³/س)')}
-              value={ac.flowM3h}
-              onChange={(flowM3h) => setAc({ ...ac, flowM3h })}
-            />
-            <NumberField
-              id="recovery"
-              label={tr('Recovery (%)', 'الاسترداد (%)')}
-              value={s.recovery}
-              max={100}
-              onChange={(recovery) => save({ ...s, recovery })}
-            />
-          </div>
-          <div className="schedule" role="group" aria-label={tr('Ventilation schedule', 'جدول التهوية')}>
-            {(['allDay', 'day'] as const).map((v) => (
-              <button
-                key={v}
-                aria-pressed={ac.schedule === v}
-                onClick={() => setAc({ ...ac, schedule: v })}
-                data-testid={'schedule-' + v}
-              >
-                {v === 'day' ? '07:00 – 18:00' : tr('24 hours', '24 ساعة')}
-              </button>
-            ))}
-          </div>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              className="size-4 accent-teal-300"
-              data-testid="stress"
-              checked={stress}
-              onChange={(e) => setStress(e.target.checked)}
-            />
-            {tr('Test 25% less AC water here', 'اختبر انخفاض مياه المكيّف 25% هنا')}
-          </label>
-          <p className="text-xs text-white/80">
-            {tr(
-              'Example inputs. Use the outdoor air intake on the ventilation sheet. Exclude recirculated air. Recovery is the share collected after losses.',
-              'القيم مثال. استخدم تدفق الهواء الخارجي من مواصفات التهوية، لا سرعة مروحة المكيّف المنفصل. الاسترداد هو نسبة المياه المجمّعة بعد الفاقد.',
-            )}
-          </p>
         </div>
-      </Panel>
-
-      <Panel data-testid="seasonality">
-        <div className="flex flex-wrap gap-3 items-center justify-between">
-          <h2 className="font-display text-3xl">{tr('When will you need the well?', 'متى تحتاج إلى البئر؟')}</h2>
-          <button className={btn.ghost} onClick={csv} data-testid="reuse-csv">
-            <Download size={15} />
-            {tr('Monthly CSV', 'بيانات شهرية CSV')}
-          </button>
+        <div className="switcher">
+          {choices.map(([label, Icon], i) => (
+            <button data-testid={'tab-' + i} key={i} onClick={() => setTab(i)} aria-pressed={tab === i}>
+              <Icon size={16} />
+              {label}
+            </button>
+          ))}
         </div>
-        <p className="mt-2 text-sm text-white/80">
-          {tr(
-            'Select a month to see how much of each day’s demand the AC could cover on average.',
-            'اختر شهرًا لمعرفة متوسط ما يغطّيه المكيّف من الطلب اليومي.',
-          )}
-        </p>
-        <div className="season-grid">
-          <div className="season-bars num">
-            {r.months.map((x) => {
-              const fraction = x.used / x.days / s.demand
-              return (
-                <button
-                  key={x.month}
-                  aria-pressed={m === x}
-                  onClick={() => setMonth(x.month)}
-                  aria-label={monthName(x.month) + ' ' + percent(fraction)}
-                  title={monthName(x.month) + ' · ' + percent(fraction)}
-                >
-                  <span className="season-pct">{n(fraction * 100)}%</span>
-                  <span className="season-track">
-                    <i style={{ height: fraction * 100 + '%' }} />
-                  </span>
-                  <span className="max-sm:hidden">{monthName(x.month, 'short')}</span>
-                  <span className="sm:hidden">{x.month}</span>
-                </button>
-              )
-            })}
-          </div>
-          <div className="month-readout num" aria-live="polite">
-            <h3>
-              {monthName(m.month)} · {tr('daily average', 'المتوسط اليومي')}
-            </h3>
-            {[
-              [tr('AC reused', 'من المكيّف'), litres(m.used / m.days)],
-              [tr('Well supply', 'من البئر'), litres(m.well / m.days)],
-              [tr('Overflow', 'الفائض'), litres(m.spill / m.days)],
-            ].map(([label, v]) => (
-              <div key={label}>
-                <span>{label}</span>
-                <b>{v}</b>
+        {tab < 2 ? (
+          <div className="compare">
+            <div>
+              <h3>
+                {tab === 0
+                  ? tr('How small could the tank be?', 'ما أصغر سعة مناسبة؟')
+                  : tr('Could a different start time help?', 'هل يفيد تغيير موعد الري؟')}
+              </h3>
+              <strong className="big" dir="auto">
+                {r.used === 0 && rows.every((a) => !a.used) ? '—' : format(target)}
+              </strong>
+              <p>
+                {rows.every((a) => !a.used) ? (
+                  tr(
+                    'No reuse in these cases. Check supply and overlap.',
+                    'لا توجد مياه مستخدمة. تحقّق من الكمية والتوقيت.',
+                  )
+                ) : tab === 0 ? (
+                  <>
+                    {tr(
+                      'Smallest size tested that delivers 95% or more of the reuse with',
+                      'أصغر سعة مختبرة توفر 95٪ على الأقل من إعادة الاستخدام بخزان',
+                    )}{' '}
+                    {format(rows.at(-1)!.v)}.
+                  </>
+                ) : (
+                  <>
+                    {tr(
+                      'Best match among these times. Check that it suits your plants.',
+                      'أفضل توافق بين هذه الأوقات. تحقّق من ملاءمته للنباتات.',
+                    )}
+                  </>
+                )}
+              </p>
+              {tab === 1 && r.best.used > r.used + 0.5 && (
+                <p className="reading">
+                  +{n(r.best.used - r.used)} {yr} · {tr('same tank', 'الخزان نفسه')}
+                </p>
+              )}
+              <p className="hint">{tr('Select a row to update the plan.', 'اختر صفاً لتحديث الخطة.')}</p>
+            </div>
+            <div className="choices">
+              <div className="choice">
+                <b>{tab === 0 ? tr('Size', 'السعة') : tr('Start', 'البدء')}</b>
+                <b>{tr('AC reused', 'المستخدم')}</b>
+                <b>{yr}</b>
               </div>
-            ))}
+              {rows.map(({ v, used }) => (
+                <button
+                  key={v}
+                  data-testid={(tab === 0 ? 'size-' : 'time-') + v}
+                  className="choice"
+                  aria-pressed={chosen === v}
+                  onClick={() => change(tab === 0 ? { tank: v } : { start: v })}
+                >
+                  <span>
+                    <bdi>{format(v)}</bdi>
+                  </span>
+                  <em>
+                    <i style={{ width: (100 * used) / Math.max(1, ...rows.map((x) => x.used)) + '%' }} />
+                  </em>
+                  <b>{n(used)}</b>
+                  {chosen === v && <Check size={14} />}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="border-t border-white/15 pt-4 text-sm">
-          {s.tank > 0
-            ? tr('What the tank adds', 'أثر الخزان')
-            : tr('Same-day reuse only', 'إعادة الاستخدام في اليوم نفسه فقط')}{' '}
-          ·{' '}
-          <b className="text-teal-200">
-            {litres(Math.max(0, r.displaced - noTank.displaced))} {tr('extra per year', 'إضافي سنويًا')}
-          </b>
-          <p className="mt-1 text-white/80">
-            {tr('With no storage, the line could use ', 'دون تخزين، يمكن للخط استخدام ')}
-            {litres(noTank.displaced)}
-            {tr(' a year. At the selected capacity, ', ' سنويًا. مع السعة المختارة، ')}
-            {litres(r.total.spill * r.annual)}
-            {tr(' would still overflow.', ' ستفيض سنويًا.')}
-          </p>
-        </div>
-        <details className="details">
-          <summary>
-            {tr('Would recovery pay for itself?', 'هل يغطي التوفير تكاليف الاسترداد؟')}
-            <ChevronDown size={16} />
-          </summary>
-          <p>
-            {tr(
-              'Use local quotes. Include pumping, testing, treatment and maintenance. Enter the marginal cost of well water, without fixed charges.',
-              'استخدم عروض أسعار محلية تشمل الضخ والفحص والمعالجة والصيانة. أدخل تكلفة مياه البئر دون الرسوم الثابتة.',
-            )}
-          </p>
-          <div className="grid sm:grid-cols-3 gap-3 my-4">
-            <NumberField
-              id="price"
-              label={tr('Well cost (AED/m³)', 'تكلفة البئر (درهم/م³)')}
-              value={price}
-              onChange={setPrice}
-            />
-            <NumberField
-              id="install"
-              label={tr('Installation (AED)', 'التركيب (درهم)')}
-              value={cost}
-              onChange={setCost}
-            />
-            <NumberField
-              id="upkeep"
-              label={tr('Running cost (AED/year)', 'التشغيل (درهم/سنة)')}
-              value={upkeep}
-              onChange={setUpkeep}
-            />
-          </div>
-          <b>
-            {price === 0
-              ? tr('Enter your water cost to estimate savings.', 'أدخل تكلفة المياه لتقدير الوفر.')
-              : tr('Net per year', 'الصافي سنويًا') +
-                ' · ' +
-                n(net, 2) +
-                ' AED · ' +
-                (net <= 0
-                  ? tr('No payback', 'لا عائد')
-                  : cost
-                    ? tr('Simple payback in ', 'استرداد التكلفة خلال ') + n(cost / net, 1) + tr(' years', ' سنة')
-                    : tr('Enter installation cost for payback', 'أدخل تكلفة التركيب لحساب فترة الاسترداد'))}
-          </b>
-        </details>
-        <details className="details">
-          <summary>
-            {tr('Data, assumptions and limits', 'البيانات والافتراضات والحدود')}
-            <ChevronDown size={16} />
-          </summary>
-          <p>
-            ERA5 · {y.from} – {y.to} · {n(r.total.days)}{' '}
-            {tr(
-              'days via Open-Meteo. Daily mid case, 11 °C coil outlet and cooling from 22 °C. The tank starts empty. Each day we use captured water first, store the surplus and draw any deficit from the well. Totals scale to 365 days. This assumes constant demand, same-day access, no tank losses and no existing reuse.',
-              'يومًا عبر Open-Meteo. السيناريو الأوسط بمخرج ملف عند 11° وتبريد من 22°. يبدأ الخزان فارغًا ونستخدم الماء المسترد أولًا ونخزّن الفائض ونعوّض العجز من البئر. نحسب الإجمالي على 365 يومًا بطلب ثابت واستخدام في اليوم نفسه ودون فاقد تخزين أو إعادة استخدام سابقة.',
-            )}
-          </p>
-          <p className="my-2">
-            {tr(
-              'The 25% stress test is illustrative. It affects this page only. See how local station weather changed the estimate at Delma.',
-              'اختبار انخفاض 25% توضيحي ويخص هذه الصفحة فقط. اطّلع على تأثير طقس المحطة المحلية في دلما.',
-            )}{' '}
-            <Link href="/proof" className="underline">
-              {t('nav.proof')}
-            </Link>
-          </p>
-          <Link href="/method" className="underline">
-            {t('nav.method')}
-          </Link>
-        </details>
-      </Panel>
-      <Panel className="grid gap-6 md:grid-cols-2">
+        ) : tab === 2 ? (
+          <Trends r={r} />
+        ) : (
+          <>
+            <div className="fields cash">
+              {cash('price', tr('Avoided cost (AED/m³)', 'التكلفة المتجنبة (درهم/م³)'))}
+              {cash('cost', tr('Installation (AED)', 'التركيب (درهم)'))}
+              {cash('upkeep', tr('Upkeep (AED/year)', 'الصيانة (درهم/سنة)'))}
+            </div>
+            <p className="reading">
+              {!p.price || !p.cost
+                ? tr(
+                    'Enter your pumping cost per cubic metre and a full installation quote.',
+                    'أدخل تكلفة ضخ المتر المكعب وعرض سعر التركيب الكامل.',
+                  )
+                : net > 0
+                  ? tr('Simple payback', 'الاسترداد البسيط') +
+                    ' · ' +
+                    n(p.cost / net, 1) +
+                    ' ' +
+                    tr('years', 'سنوات') +
+                    ' · ' +
+                    n(net, 2) +
+                    ' ' +
+                    tr('AED/year net', 'درهم/سنة صافٍ')
+                  : tr('Annual savings do not cover upkeep.', 'التوفير السنوي لا يغطي الصيانة.')}
+            </p>
+          </>
+        )}
+      </section>
+      <section className="surface verify">
         <div>
-          <div className="eyebrow">{tr('Why groundwater?', 'لماذا المياه الجوفية؟')}</div>
-          <p className="my-3 text-sm">{t('why.protectText')}</p>
+          <h2>
+            <ClipboardCheck size={22} />
+            {tr('Check it at the well', 'تحقّق عند البئر')}
+          </h2>
+          <p>
+            {tr(
+              'Before reuse, have a qualified operator check water quality, plumbing separation and local rules. For non-drinking landscape irrigation only.',
+              'قبل الاستخدام اطلب من مختص فحص الجودة وفصل الأنابيب والمتطلبات المحلية. لري المسطحات الخضراء فقط، وليس للشرب.',
+            )}
+          </p>
+        </div>
+        <Link href="/field" className="action">
+          {tr('Log meter readings', 'سجّل القراءات')}
+          <ArrowRight size={16} />
+        </Link>
+      </section>
+    </>
+  )
+}
+
+export default function Reuse() {
+  const { p, record, tr } = usePlan()
+  const [tab, setTab] = useState(0)
+  const fresh = useModel(record.id, p, false)
+  const [last, keep] = useState(fresh)
+  // Retain the previous layout while the worker is busy so controls keep their focus.
+  if (fresh !== undefined && fresh !== last) keep(fresh)
+  const r = fresh === undefined ? last : fresh
+  return (
+    <div className="planner">
+      <header className="intro">
+        <div className="eyebrow">
+          {tr('Al Dhafra · Groundwater protection', 'الظفرة · حماية المياه الجوفية')}
+        </div>
+        <h1>{tr('How much well water could your AC replace?', 'كم من مياه البئر يمكن أن يوفر مكيّفك؟')}</h1>
+        <p>
+          {tr(
+            'Choose your area and enter your daily well use, or try the Liwa example.',
+            'اختر منطقتك وأدخل احتياج يوم واحد من الري. ابدأ بمثال ليوا أو استخدم قراءاتك.',
+          )}{' '}
           <a
-            href={GROUNDWATER_SOURCE.url}
-            className="inline-flex items-center gap-1 text-xs underline"
+            className="demo"
+            href={import.meta.env.BASE_URL + 'walkthrough.mp4'}
             target="_blank"
             rel="noreferrer"
           >
-            {t('why.source')}
-            <ArrowUpRight size={14} />
+            {tr('Watch demo · 55s', 'العرض بالإنجليزية · 55 ثانية')} ↗
           </a>
+        </p>
+      </header>
+      <div className="workbench">
+        <Inputs />
+        <section id="balance" className="surface results" aria-live="polite" aria-busy={fresh === undefined}>
+          {r === null ? (
+            <button className="action" onClick={() => window.location.reload()}>
+              {tr('Couldn’t load weather. Retry', 'تعذّر تحميل الطقس. أعد المحاولة')}
+            </button>
+          ) : r === undefined ? (
+            <p>{tr('Calculating hourly balance…', 'جارٍ حساب الميزان الساعي…')}</p>
+          ) : (
+            <Summary r={r} />
+          )}
+        </section>
+      </div>
+      {r && (
+        <div className="analysis" aria-busy={fresh === undefined} inert={fresh === undefined}>
+          <Options r={r} tab={tab} setTab={setTab} />
         </div>
-        <div>
-          <div className="eyebrow">{tr('Before installing', 'قبل التركيب')}</div>
-          <p className="my-3 text-sm">
-            {tr(
-              'Check the drain and well meters first. Only count reuse that reduces pumping. Keep condensate separate from drinking water and have a qualified operator check water quality and local requirements before reuse.',
-              'افحص عدّادات التصريف والبئر أولًا. احسب فقط ما يخفّض الضخ. افصل مياه التكثيف عن مياه الشرب وتحقق مع مختص من الجودة والمتطلبات المحلية قبل الاستخدام.',
-            )}
-          </p>
-          <Link className="inline-flex items-center gap-2 text-sm underline" href="/yield">
-            <Droplets size={15} />
-            {tr('Explore machines, trays and AC output', 'استكشف إنتاج الأجهزة والصواني والمكيّفات')}
-          </Link>
-        </div>
-      </Panel>
+      )}
     </div>
   )
 }

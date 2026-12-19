@@ -4,7 +4,8 @@ import { useI18n } from '@/i18n/I18n'
 import { useSite } from '@/lib/SiteContext'
 import { observed, type Reading } from '@/model/reuse'
 import { download } from '@/lib/scenario'
-import { PageHead, Panel, btn, useFmt } from '@/components/thamad/bits'
+import { SitePicker } from '@/components/thamad/Shell'
+import { Panel, btn, useFmt } from '@/components/thamad/bits'
 
 export default function Field() {
   const { site } = useSite()
@@ -24,13 +25,17 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
   const tr = (en: string, ar: string) => (lang === 'ar' ? ar : en)
   const { n } = useFmt()
   const { site } = useSite()
-  const [today] = useState(() => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dubai' }).format(new Date()))
+  const [today] = useState(() =>
+    new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dubai' }).format(new Date()),
+  )
   const [rows, setRows] = useState<Reading[]>(() => {
     try {
       const data = JSON.parse(localStorage.getItem(storageKey) || '[]')
       if (
         Array.isArray(data) &&
-        data.every((x) => /^\d{4}-\d\d-\d\d$/.test(x.date) && [x.before, x.after, x.reused].every(Number.isFinite))
+        data.every(
+          (x) => /^\d{4}-\d\d-\d\d$/.test(x.date) && [x.before, x.after, x.reused].every(Number.isFinite),
+        )
       )
         return data
     } catch {
@@ -81,38 +86,43 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
   }
   return (
     <div>
-      <PageHead eyebrow={tr('Field log · Manual readings', 'السجل الميداني · قراءات يدوية')} title={name}>
-        {tr(
-          'Did pumping actually fall? Compare two days on the same irrigation line.',
-          'هل انخفض الضخ فعلًا؟ قارن يومين على خط الري نفسه.',
-        )}
-      </PageHead>
+      <header className="intro">
+        <div className="eyebrow">{tr('Meter log · Manual readings', 'سجل العدّاد · قراءات يدوية')}</div>
+        <div className="row">
+          <h1>{tr('Did pumping fall?', 'هل انخفض الضخ؟')}</h1>
+          <SitePicker />
+        </div>
+        <p>
+          {tr('Compare two days on the same irrigation line in ', 'قارن يومين على خط الري نفسه في ')}
+          {name}.
+        </p>
+      </header>
       <div className="grid gap-5 lg:grid-cols-[1fr_1.25fr]">
         <Panel>
-          <h2 className="font-display text-3xl">{tr('Run a paired check', 'نفّذ مقارنة ميدانية')}</h2>
-          <ol className="list-decimal ps-5 mt-4 space-y-3 text-sm">
+          <h2 className="log-heading">{tr('Run a paired check', 'نفّذ مقارنة ميدانية')}</h2>
+          <ol className="instructions mt-4 space-y-3 text-sm">
             <li>
               {tr(
-                'Read the well meter over a normal day with no AC reuse. Record litres drawn, not the cumulative reading.',
+                'Baseline day · Subtract the starting well reading from the ending reading. Use no AC water.',
                 'احسب مسحوبات البئر خلال يوم عادي دون مياه المكيّف من فرق قراءتي العدّاد.',
               )}
             </li>
             <li>
               {tr(
-                'Have a qualified operator verify non-potable water quality, separation and local requirements before any reuse.',
+                'Before reuse · Have a qualified operator check water quality, separation and local rules.',
                 'اطلب من مختص التحقق من جودة المياه لغير الشرب وفصل الشبكات والمتطلبات المحلية قبل إعادة الاستخدام.',
               )}
             </li>
             <li>
               {tr(
-                'Match the weather, irrigation duty and tank levels. On the trial day, meter the well and AC water delivered to the line separately.',
+                'Trial day · Match weather, irrigation and tank levels. Meter well and AC water separately.',
                 'طابق الطقس والاحتياج ومستويات الخزان. قِس ماء البئر وماء المكيّف الواصل إلى الخط كلًا على حدة.',
               )}
             </li>
           </ol>
           <p className="mt-5 text-sm text-teal-100">
             {tr(
-              'Repeat on several days. Skip unmatched pairs. A fall in pumping alone cannot establish the cause.',
+              'Repeat on comparable days. Other factors can also reduce pumping.',
               'كرّر القياس وتجاهل الأيام غير المتكافئة. انخفاض الضخ وحده لا يثبت السبب.',
             )}
           </p>
@@ -189,7 +199,7 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
           <p role="status" className="mt-4 text-xs">
             {persistent
               ? tr(
-                  'Stored only in this browser for this site. Export before clearing browser data. Entries never change the model.',
+                  'Private to this browser and site. Export before clearing data.',
                   'تُحفظ في هذا المتصفح لهذا الموقع فقط. صدّرها قبل مسح البيانات. لا تتغير النماذج بإدخالاتك.',
                 )
               : tr('Storage unavailable. Export before leaving.', 'التخزين غير متاح. صدّر قبل المغادرة.')}
@@ -200,15 +210,16 @@ function Log({ storageKey, name }: { storageKey: string; name: string }) {
         {rows.length === 0 ? (
           <p>
             {tr(
-              'No meter readings yet. No field savings claimed.',
+              'No meter readings yet. Save a pair to see the difference.',
               'لا توجد قراءات للعدّاد بعد. لم يُثبت أي توفير ميداني.',
             )}
           </p>
         ) : (
           <>
             <div className="flex flex-wrap gap-5 justify-between items-center">
-              <h2 className="font-display text-3xl">
-                {tr('Estimated net substitution', 'صافي الاستبدال المقدّر')} · {n(result.bounded, 2)} {t('unit.L')}
+              <h2 className="log-heading">
+                {tr('Estimated net substitution', 'صافي الاستبدال المقدّر')} · {n(result.bounded, 2)}{' '}
+                {t('unit.L')}
               </h2>
               <button className={btn.ghost} onClick={csv} data-testid="field-export">
                 <Download size={16} /> CSV

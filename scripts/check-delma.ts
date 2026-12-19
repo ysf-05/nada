@@ -2,11 +2,14 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
-import { condensateLitresPerHour, decodeClimate, satVapourHpa } from '../src/model/index'
+import { decodeClimate } from '../src/model/index'
 
 const source = 'https://noaa-global-hourly-pds.s3.amazonaws.com/2019/41216399999.csv'
 const text = readFileSync(process.argv[2], 'utf8')
-const series = decodeClimate(JSON.parse(gunzipSync(readFileSync('data/era5/delma.json.gz')).toString()))
+import { coilYield, pressure, saturation } from '../src/model/hourly'
+const file = JSON.parse(gunzipSync(readFileSync('data/era5/delma.json.gz')).toString())
+const series = decodeClimate(file)
+const pa = pressure(file.elevation)
 const matched = new Map<string, number[]>()
 const [header, ...lines] = text.trim().split(/\r?\n/)
 const cells = (line: string) => line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((x) => x.replace(/^"|"$/g, ''))
@@ -29,12 +32,12 @@ for (const line of lines) {
   const temp = series.temp[i],
     rh = series.rh[i]
   if (temp == null || rh == null) continue
-  const observedRH = (100 * satVapourHpa(+d / 10)) / satVapourHpa(+t / 10)
+  const observedRH = (100 * saturation(+d / 10)) / saturation(+t / 10)
   matched.set(utc, [
     temp - Number(t) / 10,
     rh - observedRH,
-    condensateLitresPerHour(temp, rh, 11),
-    condensateLitresPerHour(+t / 10, observedRH, 11),
+    coilYield(temp, rh, pa),
+    coilYield(+t / 10, observedRH, pa),
   ])
 }
 if (!matched.size) throw Error('No matching hours')

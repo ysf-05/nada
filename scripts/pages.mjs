@@ -1,6 +1,7 @@
 // GitHub Pages otherwise serves deep links as HTTP 404, including links shared for review.
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { copyFileSync, mkdirSync, rmSync } from 'node:fs'
 for (const route of [
+  'map',
   'field',
   'yield',
   'plan',
@@ -28,3 +29,7 @@ for (const font of [
 ]) {
   copyFileSync('node_modules/' + font + '/LICENSE', 'dist/' + font.split('/')[1] + '-LICENSE.txt')
 }
+copyFileSync('docs/proof/reuse.csv', 'dist/tank-check.csv')
+
+// Only ship the optimized scenes and current planner data.
+for (const folder of ['data', 'scenes', 'wildlife']) rmSync('dist/' + folder, { recursive: true, force: true })

@@ -5,8 +5,8 @@
   "firstUTC": "2019-01-30T04:00:00",
   "lastUTC": "2019-07-14T06:00:00",
   "temperatureMAE": 2.396,
-  "humidityMAE": 14.925,
-  "gridLPH": 7.619,
-  "stationLPH": 5.979,
-  "outputMAE": 2.967
+  "humidityMAE": 14.928,
+  "gridLPH": 7.181,
+  "stationLPH": 5.641,
+  "outputMAE": 2.811
 }

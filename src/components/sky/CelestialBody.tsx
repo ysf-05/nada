@@ -20,11 +20,10 @@ interface SunSpec {
   overallOpacity: number
 }
 
-// Realistic Northern-Hemisphere desert sky arc (facing South):
-// East (left) at Sunrise -> High Midday zenith (center) at Day -> West (right) at Sunset.
+// Keep the light source clear of the planner heading.
 const SUN_SPECS: Record<SunPhase, SunSpec> = {
   sunrise: {
-    x: 28,
+    x: 90,
     y: 15,
     discSize: 52,
     haloSize: 225,
@@ -39,7 +38,7 @@ const SUN_SPECS: Record<SunPhase, SunSpec> = {
     overallOpacity: 0.86,
   },
   day: {
-    x: 58,
+    x: 91,
     y: 12,
     discSize: 50,
     haloSize: 240,
@@ -54,7 +53,7 @@ const SUN_SPECS: Record<SunPhase, SunSpec> = {
     overallOpacity: 0.82,
   },
   sunset: {
-    x: 88,
+    x: 92,
     y: 20,
     discSize: 56,
     haloSize: 245,
@@ -70,7 +69,7 @@ const SUN_SPECS: Record<SunPhase, SunSpec> = {
   },
 }
 
-const MOON_POS = { x: 76, y: 16 }
+const MOON_POS = { x: 91, y: 16 }
 const COLOR_EASE = '1800ms cubic-bezier(0.4, 0, 0.2, 1)'
 const MOTION_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1]
 
@@ -99,7 +98,7 @@ export function CelestialBody({
   const stopTransition = { transition: `stop-color ${COLOR_EASE}` }
 
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div className="celestial pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <AnimatePresence initial={false}>
         {/* ── THE SUN (East Sunrise -> High Midday -> West Sunset) ──────────── */}
         {sun && (
@@ -126,10 +125,10 @@ export function CelestialBody({
               scale: 0.84,
             }}
             transition={{
-              left: { duration: 2.1, ease: MOTION_EASE },
-              top: { duration: 2.0, ease: MOTION_EASE },
-              opacity: { duration: 1.7, ease: MOTION_EASE },
-              scale: { duration: 1.8, ease: MOTION_EASE },
+              left: { duration: 0.75, ease: MOTION_EASE },
+              top: { duration: 0.7, ease: MOTION_EASE },
+              opacity: { duration: 0.65, ease: MOTION_EASE },
+              scale: { duration: 0.75, ease: MOTION_EASE },
             }}
           >
             {/* Subtle outer atmospheric scatter halo */}
@@ -146,7 +145,7 @@ export function CelestialBody({
             />
 
             {/* Delicate, slowly rotating atmospheric solar rays */}
-            <motion.svg
+            <svg
               viewBox="0 0 200 200"
               className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 overflow-visible"
               style={{
@@ -156,8 +155,6 @@ export function CelestialBody({
                 mixBlendMode: 'screen',
                 transition: `width ${COLOR_EASE}, height ${COLOR_EASE}, opacity ${COLOR_EASE}`,
               }}
-              animate={{ rotate: 360 }}
-              transition={{ duration: 140, repeat: Infinity, ease: 'linear' }}
             >
               <defs>
                 <linearGradient id={sunRayGrad} x1="0%" y1="0%" x2="0%" y2="100%">
@@ -184,7 +181,7 @@ export function CelestialBody({
                   )
                 })}
               </g>
-            </motion.svg>
+            </svg>
 
             {/* Self-luminous solar disc with soft golden corona bloom */}
             <svg
@@ -210,7 +207,13 @@ export function CelestialBody({
                 </radialGradient>
               </defs>
 
-              <circle cx="60" cy="60" r="56" fill={`url(#${sunCoronaGrad})`} style={{ mixBlendMode: 'screen' }} />
+              <circle
+                cx="60"
+                cy="60"
+                r="56"
+                fill={`url(#${sunCoronaGrad})`}
+                style={{ mixBlendMode: 'screen' }}
+              />
               <circle cx="60" cy="60" r="34" fill={`url(#${sunDiscGrad})`} />
             </svg>
           </motion.div>
@@ -241,10 +244,10 @@ export function CelestialBody({
               scale: 0.86,
             }}
             transition={{
-              left: { duration: 2.0, ease: MOTION_EASE },
-              top: { duration: 2.0, ease: MOTION_EASE },
-              opacity: { duration: 1.7, ease: MOTION_EASE },
-              scale: { duration: 1.8, ease: MOTION_EASE },
+              left: { duration: 0.7, ease: MOTION_EASE },
+              top: { duration: 0.7, ease: MOTION_EASE },
+              opacity: { duration: 0.65, ease: MOTION_EASE },
+              scale: { duration: 0.75, ease: MOTION_EASE },
             }}
           >
             {/* Subtle silver-blue moonlight atmospheric glow */}
@@ -308,15 +311,9 @@ export function CelestialBody({
                     d="M52 28C60 24 72 28 74 37C76 45 68 53 60 52C52 51 47 44 48 36C48 32 50 29 52 28Z"
                     opacity="0.24"
                   />
-                  <path
-                    d="M64 52C71 50 79 56 77 64C75 71 66 74 60 69C55 65 57 54 64 52Z"
-                    opacity="0.21"
-                  />
+                  <path d="M64 52C71 50 79 56 77 64C75 71 66 74 60 69C55 65 57 54 64 52Z" opacity="0.21" />
                   <ellipse cx="77" cy="40" rx="5.5" ry="4.5" opacity="0.25" />
-                  <path
-                    d="M32 62C40 58 51 62 53 70C55 77 46 83 37 80C29 77 26 66 32 62Z"
-                    opacity="0.19"
-                  />
+                  <path d="M32 62C40 58 51 62 53 70C55 77 46 83 37 80C29 77 26 66 32 62Z" opacity="0.19" />
                 </g>
 
                 <circle cx="43" cy="74" r="2.0" fill="hsl(206 70% 97%)" opacity="0.4" />

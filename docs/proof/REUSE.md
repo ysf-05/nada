@@ -1,49 +1,40 @@
-# Reproducing the groundwater estimate
+# Reproduce the irrigation plan
 
-This is a retrospective scenario analysis, added after the original [machine and tray study](RULES.md). Its figures describe potential substitution under specified conditions. Real pumping, equipment performance, irrigation demand and user behaviour remain unverified.
+The model takes [ERA5](https://open-meteo.com/en/docs/historical-weather-api) reanalysis via Open-Meteo, Copernicus C3S, CC BY 4.0. The archive covers January 2010 through November 2026. The planner uses the 16 complete years 2010–2025 to avoid underweighting December. Each record contains 140,256 hours in UAE local time. The nine records include Liwa and Tal Moreeb in the same grid cell with different elevation adjustments. Mezaira’a uses Liwa. Town-level estimates cannot resolve a particular building.
 
-## Water balance
+## Reproduction
 
-Use Node 22 or later and run from the repository root.
+Run from the repository root after installing the locked dependencies.
 
 ```sh
-npm ci
 npm test
-npx tsx scripts/reuse-report.ts > /tmp/thamad-reuse.csv
-diff -u docs/proof/reuse.csv /tmp/thamad-reuse.csv
+npx tsx scripts/pack.ts
+npx tsx scripts/reuse-report.ts > /tmp/thamad-report.csv
+diff -u docs/proof/reuse.csv /tmp/thamad-report.csv
+curl -fL https://noaa-global-hourly-pds.s3.amazonaws.com/2019/41216399999.csv -o /tmp/delma-2019.csv
+npx tsx scripts/check-delma.ts /tmp/delma-2019.csv
+git diff -- src/model/delma-check.json
 ```
 
-The report reads the same rounded daily series as the app. To regenerate the yield files and original study from the compressed ERA5 history, run `npm run yield`. Weather attribution is Copernicus C3S ERA5 via [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api), transformed into estimates by Thamad. The nine grids cover 1 January 2010 through 30 November 2026. Mezaira'a shares the Liwa Village series.
+[Source](../../src/model/hourly.ts) · [Checks](../../tests/hourly.test.ts) · [NOAA comparison](../../src/model/delma-check.json)
 
-- The illustrative irrigation line requires 100 L/day from a well. Assume there is no previous reuse. Additional irrigation, substitution of piped water or existing reuse would invalidate a claim of equivalent well savings.
-- Outdoor air passes at 1,000 m³/h, with 24-hour availability. The model counts cooling at 22 °C or warmer and uses the difference in humidity ratio against saturated air at 11 °C. Recovery after losses is an illustrative 80%. Change the example to match the site.
-- Start empty. Meet the day's demand with stored and newly recovered water. Keep up to 200 L of surplus. Discard overflow and use the well for the gap. We assume same-day access, no evaporation or degradation and no intraday constraints. Missing days would interrupt storage. These files have complete coverage.
-- Annual values are daily averages times 365. Backup days round up. The monthly CSV exports totals over all matching days, with sample counts. Zero storage still allows direct same-day use.
-- The stress test reduces gross yield by 25% before recovery. This is a sensitivity exercise, separate from the coil-temperature scenarios. It is neither a confidence bound nor a calibration.
-- Marginal well cost times useful cubic metres, less annual running costs, gives annual net benefit. Simple payback divides the installation quote by that benefit if positive. This excludes financing and asset replacement. A site may have no economic case even if reuse is technically possible.
+## Hourly computation
 
-## Check against station weather
+The build rejects missing temperature or relative humidity and checks time origin, range, units and length. The packed files preserve all temperature tenths and integer humidity values in the supplied records. Each begins with the final year and elevation followed by temperature in tenths times 101 plus RH, all unsigned little-endian 16-bit values. Default map values come from the same engine. Custom settings are processed in a web worker.
 
-[NOAA Global Hourly](https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database) provides measured air temperature and dew point at Delma Airport. Rebuild the [summary](../../src/model/delma-check.json) with the following commands.
+The [KAUST feasibility study](https://sustainabilitysdgs.kaust.edu.sa/assets/pdf/sdg6_evd/FeasibilityStudy%20on%20Condensate%20Water%20rev1.pdf) motivates the 11 °C leaving-air design point and condensate balance. [ASHRAE Fundamentals](https://handbook.ashrae.org/Handbooks/F25/SI/F25_Ch01/F25_Ch01_si.aspx) supplies the moist-air relations. The model uses actual inlet volume and dry-air mass. Set P to standard pressure in Pa at the site's elevation, e to outdoor vapour pressure and T to outdoor temperature in kelvin.
 
-```sh
-curl -fL https://noaa-global-hourly-pds.s3.amazonaws.com/2019/41216399999.csv -o /tmp/omdl-2019.csv
-npx tsx scripts/check-delma.ts /tmp/omdl-2019.csv
-```
+- Dry air per hour is outdoor m³/h × (P − e) / (287.042 × T).
+- Humidity ratio W is 0.621945 × e / (P − e). Multiply dry mass by the positive part of outdoor W minus saturated leaving-air W, then by the collected fraction. Approximate 1 kg as 1 litre. The 9 and 13 °C alternatives are sensitivity scenarios.
+- Cooling requires an enabled AC hour and at least 22 °C outdoors. Coil temperature, collection and cooling availability are assumptions. Indoor sources, fan cycling and actual latent capacity remain unknown. Outdoor airflow must exclude recirculation.
+- Fixed volume mode bypasses weather and collection efficiency. It repeats the entered post-loss quantity every day over the selected AC hours. Its annual equivalent assumes those conditions persist. Check several seasons before budgeting.
+- Demand is uniform within the daily irrigation window. Schedules wrap midnight. Within each hour incoming water can immediately serve demand. The balance starts empty, carries remaining stock across days and years, spills above tank capacity and covers shortfalls from the well. Ending stock gets no credit. No evaporation, ageing, sub-hourly mismatch or downstream loss is modelled.
+- Annual equivalents multiply the daily average by 365. The planner compares the current tank and capacities of 0, 0.25, 0.5, 1, 2 and 5 days of demand. The 95% rule is a screening choice. Prices and maintenance are user inputs. Simple payback is installed cost divided by annual avoided pumping costs less annual maintenance. There is no discounting.
 
-We selected 2019 for the denser hourly reports available in the station files examined. We keep one exact-hour FM-15 report per UTC hour, quality code 1 for both temperature and dew point, excluding missing values and dew points above air temperature. We derive relative humidity using the same saturation equation, match UTC to the grid's Gulf-time series and pass both sources through the same 11 °C, 1,000 m³/h coil model before collection losses.
+## What the checks establish
 
-| Matched sample, 30 January to 14 July 2019 | Result |
-|---|---:|
-| Matched hours | 3,808 |
-| Mean absolute temperature difference | 2.40 °C |
-| Mean absolute relative humidity difference | 14.93 percentage points |
-| Model with grid inputs | 7.62 L/h |
-| Model with station inputs | 5.98 L/h |
-| Mean absolute difference in hourly model output | 2.97 L/h |
+[The report](reuse.csv) keeps the Liwa example inputs fixed across records. For the last two columns, select the smallest capacity reaching at least 95% of reuse with a 500 L tank on 2010–2021 weather. Start both tanks empty on 1 January 2022 and compare reuse through 2025. In Liwa, the chosen 200 L tank retained 95.3% of 500 L reuse. Across the nine records this ratio ranged from 95.3% to 98.0%. This is a retrospective split with one scenario, without field calibration or a preregistered trial.
 
-The two means differ by about 1.64 L/h. The absolute hourly differences are larger because positive and negative deviations cancel in the means. This is a partial-year input comparison at one island. Reanalysis can assimilate observations, so independence is not assured. Neither series measures collected water. Do not apply a correction factor to Liwa.
+Four point checks compare the implementation against [PsychroLib 2.5.0](https://psychrometrics.github.io/psychrolib/api_docs.html). The [NOAA Global Hourly](https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database) check uses station 41216399999, FM-15, exact UTC hours, quality flag 1 for both temperature and dew point, one record per hour. On 3,808 matched hours from 30 January to 14 July 2019, modelled gross output averaged 7.18 L/h using gridded weather and 5.64 L/h using station weather. The mean absolute difference was 2.81 L/h. Both use the same model at reference airflow. This short coastal record cannot calibrate Liwa or establish field accuracy.
 
-## From model to evidence
-
-A qualified operator should confirm separate non-potable plumbing, water quality and local requirements before reuse. Compare equivalent days on the same line with similar weather, duty and starting and ending tank levels. Measure both sources. Per pair, the field log counts the smaller of the reduction in well use and the volume of AC water delivered. A rise in pumping counts negatively. Reporting requires context about unmatched demand, meter precision, and potential confounders. Manual entries remain unverified, are local to the browser and do not adjust model predictions.
+The meter log sums the lesser of delivered AC water and baseline minus trial well draw for each matched pair. Increases count against the total. User entries are unverified. A difference in well readings alone cannot prove causation.
