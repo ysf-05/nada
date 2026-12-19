@@ -1,3 +1,4 @@
+import NumberField from '@/components/thamad/NumberField'
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'wouter'
 import { ArrowRight, FileCheck2, Gauge, MoonStar, Package, ShieldCheck } from 'lucide-react'
@@ -41,7 +42,7 @@ function Ready({ y }: { y: SiteYield }) {
   const { t, locale } = useI18n()
   const f = useFmt()
   const rng = (r: Range, k = 1) => `\u2066${f.n(Math.min(r.low, r.mid, r.high) * k)}–${f.n(Math.max(r.low, r.mid, r.high) * k)}\u2069`
-  const [view, setView] = useState<'machine' | 'tray' | 'ac'>('machine')
+  const [view, setView] = useState<'machine' | 'tray' | 'ac'>('ac')
   const rated = y.awg.ratedLPerDay
   const avg = { low: yearMean(y.awg.months, 'low'), mid: yearMean(y.awg.months, 'mid'), high: yearMean(y.awg.months, 'high') }
   const share = avg.mid / rated
@@ -75,14 +76,14 @@ function Ready({ y }: { y: SiteYield }) {
       <Panel delay={0.08}>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="eyebrow">{t('check.chartTitle', { from: y.from.slice(0, 4), to: y.to.slice(0, 4) })}</div>
-          <div className="veil-soft flex rounded-full p-1 text-xs" role="tablist">
-            {(['machine', 'tray', 'ac'] as const).map((v) => (
+          <div className="veil-soft flex flex-wrap rounded-2xl p-1 text-xs" role="tablist">
+            {(['ac', 'machine', 'tray'] as const).map((v) => (
               <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} data-testid={`tab-${v}`} className={cn('rounded-full px-3 py-1.5', view === v ? 'bg-[hsl(38_50%_92%)] text-[hsl(232_45%_10%)]' : 'opacity-80')}>{t(v === 'machine' ? 'check.machine' : v === 'tray' ? 'check.tray' : 'check.ac')}</button>
             ))}
           </div>
         </div>
         {view === 'machine' ? (
-          <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_290px]">
             <Suspense fallback={<Skel className="h-[280px]" />}><MonthlyChart months={y.awg.months} unit={t('check.perUnitDay')} rated={rated} /></Suspense>
             <div className="grid content-start gap-5">
               <Stat label={t('check.yearAvg')} value={f.n(avg.mid)} unit={t('check.perUnitDay')} prov="modelled" sub={rng(avg)} testId="text-awg-avg" />
@@ -91,7 +92,7 @@ function Ready({ y }: { y: SiteYield }) {
             </div>
           </div>
         ) : view === 'ac' ? <AcView y={y} /> : (
-          <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_290px]">
             <Suspense fallback={<Skel className="h-[280px]" />}><MonthlyChart months={y.tray.months} scale={1000} unit={t('check.perTrayNight')} /></Suspense>
             <div className="grid content-start gap-5">
               <Stat label={t('check.yearAvg')} value={f.n(tAvg.mid * 1000)} unit={t('check.perTrayNight')} prov="modelled" sub={rng(tAvg, 1000)} />
@@ -144,17 +145,15 @@ function AcView({ y }: { y: SiteYield }) {
   return (
     <div className="space-y-5" data-testid="panel-ac">
       <div className="flex flex-wrap items-end gap-4">
-        <label className="block text-xs opacity-90">{t('check.acFlow')}
-          <input type="number" min={0} step={100} value={ac.flowM3h} onChange={(e) => setAc({ ...ac, flowM3h: Math.max(0, Number(e.target.value)) })} className={cn(btn.input, 'mt-1 w-40')} data-testid="input-ac-flow" />
-        </label>
-        <div className="veil-soft flex rounded-full p-1 text-xs" role="tablist">
+        <NumberField label={t('check.acFlow')} id="input-ac-flow" value={ac.flowM3h} onChange={flowM3h=>setAc({...ac,flowM3h})}/>
+        <div className="veil-soft flex flex-wrap rounded-2xl p-1 text-xs" role="tablist">
           {(['allDay', 'day'] as const).map((sc) => (
             <button key={sc} role="tab" aria-selected={ac.schedule === sc} onClick={() => setAc({ ...ac, schedule: sc })} data-testid={`ac-schedule-${sc}`} className={cn('rounded-full px-3 py-1.5', ac.schedule === sc ? 'bg-[hsl(38_50%_92%)] text-[hsl(232_45%_10%)]' : 'opacity-80')}>{t(sc === 'allDay' ? 'check.acAllDay' : 'check.acDay')}</button>
           ))}
         </div>
       </div>
       <p className="text-xs opacity-70">{t('check.acFlowHint', { cfm: f.n(M3H_PER_CFM, 1) })}</p>
-      <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_290px]">
         <Suspense fallback={<Skel className="h-[280px]" />}><MonthlyChart months={c.months} scale={k} unit={t('check.perBuildingDay')} /></Suspense>
         <div className="grid content-start gap-5">
           <Stat label={t('check.yearAvg')} value={f.n(avg.mid * k)} unit={t('check.perBuildingDay')} prov="modelled" sub={rng(avg)} testId="text-ac-avg" />

@@ -303,6 +303,12 @@ function hasWebGL() {
   }
 }
 
+function mapPadding(width: number, rtl: boolean) {
+  const start = width < 700 ? 24 : 40
+  const end = width < 700 ? 24 : 290
+  return { top: 68, bottom: 72, left: rtl ? end : start, right: rtl ? start : end }
+}
+
 function TrayMap({ measured, simulated, selectedId, onSelect }: {
   measured: NetRow[]; simulated: NetRow[]; selectedId: string | null; onSelect: (id: string | null) => void
 }) {
@@ -348,9 +354,9 @@ function TrayMap({ measured, simulated, selectedId, onSelect }: {
         container: el.current,
         style: theme.style,
         bounds: AL_DHAFRA_BOUNDS,
-        fitBoundsOptions: { padding: { top: 68, bottom: 72, left: 40, right: 290 } },
+        fitBoundsOptions: { padding: mapPadding(el.current?.clientWidth ?? 0, lang==='ar') },
         maxBounds: AL_DHAFRA_MAX_BOUNDS,
-        minZoom: 6.7,
+        minZoom: 5,
         maxZoom: 11.8,
         attributionControl: false,
       })
@@ -382,12 +388,12 @@ function TrayMap({ measured, simulated, selectedId, onSelect }: {
     if (!m || failed || !selectedId) return
     const target = all.find((r) => r.id === selectedId)
     if (!target) return
-    m.flyTo({ center: [target.lon + 0.12, target.lat], zoom: 9.2, duration: 1100, essential: true })
-  }, [selectedId, all, failed, lib])
+    m.flyTo({ center: [target.lon + (el.current && el.current.clientWidth >= 700 ? (lang === 'ar' ? -0.12 : 0.12) : 0), target.lat], zoom: 9.2, duration: 800, essential: false })
+  }, [selectedId, all, failed, lib, lang])
 
   const resetView = () => {
     onSelect(null)
-    map.current?.fitBounds(AL_DHAFRA_BOUNDS, { padding: { top: 68, bottom: 72, left: 40, right: 290 }, duration: 1000 })
+    map.current?.fitBounds(AL_DHAFRA_BOUNDS, { padding: mapPadding(el.current?.clientWidth ?? 0, lang==='ar'), duration: 1000 })
   }
 
   // Render interactive pulsing Al Dhafra tray beacons strictly anchored dead-center on exact GPS coordinates
@@ -410,7 +416,8 @@ function TrayMap({ measured, simulated, selectedId, onSelect }: {
       const isSel = selectedId === r.id
       const isHov = hoveredId === r.id
       const showPill = isSel || isHov || zoomedIn
-      const siteLabel = SITES.find((s) => s.id === r.siteId)?.name[lang] ?? r.name
+      const siteLabel = (SITES.find((s) => s.id === r.siteId)?.name[lang] ?? r.name)
+        .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 
       const ratio =
         metric === 'yield' ? (st.last?.captured ?? 0) / maxYield
@@ -610,7 +617,7 @@ function TrayMap({ measured, simulated, selectedId, onSelect }: {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.25 }}
-            className="veil absolute end-3 top-3 z-20 hidden w-[268px] rounded-2xl p-4 sm:block"
+            className="veil absolute end-3 top-3 z-20 w-[268px] rounded-2xl p-4 hidden min-[760px]:block"
           >
             <div className="flex items-start justify-between gap-2">
               <div>

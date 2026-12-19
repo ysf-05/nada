@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'wouter'
-import { Bar, CartesianGrid, ComposedChart, ErrorBar, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { useSite } from '@/lib/SiteContext'
+import NumberField from '@/components/thamad/NumberField'
 import { ArrowRight, Package } from 'lucide-react'
 import { useI18n } from '@/i18n/I18n'
 import { SITES } from '@/lib/sites'
@@ -25,7 +26,8 @@ export default function HiddenWater() {
 }
 
 function Ready({ d }: { d: HW }) {
-  const { t, lang, locale, dir } = useI18n()
+  const { t, lang, locale } = useI18n()
+  const { setSiteId, site } = useSite()
   const f = useFmt()
   const [ac, setAc] = useAcSetup()
   const k = ac.flowM3h / d.flowM3h
@@ -42,22 +44,19 @@ function Ready({ d }: { d: HW }) {
   }).sort((a, b) => b.year.mid - a.year.mid), [d, ac.schedule, k, lang]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const lo = Math.min(...rows.map((r) => r.year.mid)), hi = Math.max(...rows.map((r) => r.year.mid))
-  const tick = { fill: 'hsl(38 25% 85% / .65)', fontSize: 11 }
-  const data = rows.map((r) => ({ name: r.name, ac: r.year.mid, err: [r.year.mid - r.year.low, r.year.high - r.year.mid] as [number, number], machine: r.machineYear }))
-
+  const max = Math.max(1,...rows.flatMap(x=>[x.year.high,x.machineYear]))
+  const width = (v:number)=>v*100/max+'%'
   return (
     <div className="space-y-6">
-      <Panel className="grid gap-8 md:grid-cols-[1.2fr_1fr]">
+      <Panel className="grid gap-5 items-center lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-medium">{t('hidden.figureLabel', { flow: f.n(ac.flowM3h) })} <Badge kind="modelled" /></div>
-          <div className="num font-display text-[4.5rem] leading-none md:text-[6.5rem]" data-testid="text-hidden-range">{'\u2066'}{f.n(lo)}–{f.n(hi)}{'\u2069'}<span className="ms-3 text-3xl opacity-70">{t('unit.m3yr')}</span></div>
+          <div className="num font-display text-[clamp(2.5rem,6vw,5rem)] leading-tight" data-testid="text-hidden-range">{'\u2066'}{f.n(lo)}–{f.n(hi)}{'\u2069'}<span className="ms-3 text-3xl opacity-70">{t('unit.m3yr')}</span></div>
           <p className="mt-3 text-sm opacity-80">{t('hidden.figureSub', { n: f.n(rows.length), from: d.from.slice(0, 4), to: d.to.slice(0, 4) })}</p>
         </div>
         <div className="space-y-4">
-          <label className="block text-xs opacity-90">{t('check.acFlow')}
-            <input type="number" min={0} step={100} value={ac.flowM3h} onChange={(e) => setAc({ ...ac, flowM3h: Math.max(0, Number(e.target.value)) })} className={cn(btn.input, 'mt-1')} data-testid="input-hidden-flow" />
-          </label>
-          <div className="veil-soft flex w-fit rounded-full p-1 text-xs" role="tablist">
+          <NumberField label={t('check.acFlow')} id="input-hidden-flow" value={ac.flowM3h} onChange={flowM3h=>setAc({...ac,flowM3h})}/>
+          <div className="veil-soft flex flex-wrap w-fit rounded-2xl p-1 text-xs" role="tablist">
             {(['allDay', 'day'] as const).map((sc) => (
               <button key={sc} role="tab" aria-selected={ac.schedule === sc} onClick={() => setAc({ ...ac, schedule: sc })} data-testid={`hidden-schedule-${sc}`} className={cn('rounded-full px-3 py-1.5', ac.schedule === sc ? 'bg-[hsl(38_50%_92%)] text-[hsl(232_45%_10%)]' : 'opacity-80')}>{t(sc === 'allDay' ? 'check.acAllDay' : 'check.acDay')}</button>
             ))}
@@ -69,19 +68,19 @@ function Ready({ d }: { d: HW }) {
       <Panel delay={0.06}>
         <div className="mb-1 flex items-center gap-2 text-sm font-medium">{t('hidden.chartTitle')} <Badge kind="modelled" /></div>
         <p className="mb-4 text-xs opacity-70">{t('hidden.chartSub')}</p>
-        <div style={{ height: 320 }} dir="ltr" data-testid="chart-hidden">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={data} margin={{ top: 10, right: 6, left: -4, bottom: 0 }} barGap={2}>
-              <CartesianGrid stroke="hsl(38 40% 90% / .06)" vertical={false} />
-              <XAxis dataKey="name" tick={{ ...tick, fontSize: 10 }} axisLine={false} tickLine={false} reversed={dir === 'rtl'} interval={0} angle={-25} textAnchor="end" height={58} />
-              <YAxis tick={tick} axisLine={false} tickLine={false} width={44} orientation={dir === 'rtl' ? 'right' : 'left'} />
-              <Tooltip cursor={{ fill: 'hsl(38 45% 93% / .05)' }} contentStyle={{ background: 'hsl(232 40% 10%)', border: '1px solid hsl(38 40% 90% / .15)', borderRadius: 12, fontSize: 12 }} formatter={(v: number) => `${f.n(v)} ${t('unit.m3yr')}`} />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="ac" name={t('hidden.seriesAc')} fill="hsl(178 45% 62%)" radius={[4, 4, 0, 0]}><ErrorBar dataKey="err" stroke="hsl(38 45% 93% / .7)" width={4} /></Bar>
-              <Bar dataKey="machine" name={t('hidden.seriesMachine')} fill="hsl(36 90% 72% / .55)" radius={[4, 4, 0, 0]} />
-            </ComposedChart>
-          </ResponsiveContainer>
+        <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-sm"><span className="text-teal-200">● {t('hidden.seriesAc')}</span><span className="text-orange-200">● {t('hidden.seriesMachine')}</span></div>
+        <div data-testid="chart-hidden" className="site-bars num">
+          {rows.map(r=><Link key={r.site} data-testid={'compare-'+r.site} href="/" onClick={()=>setSiteId(r.site)} data-active={site.climateId===r.site}>
+            <span>{r.name} <ArrowRight size={13} className="inline rtl:rotate-180"/></span>
+            <div aria-hidden>
+              <i style={{width:width(r.year.mid)}}/>
+              <em style={{insetInlineStart:width(r.year.low),width:width(r.year.high-r.year.low)}}/>
+              <i style={{width:width(r.machineYear)}}/>
+            </div>
+            <div className="text-end"><div className="text-teal-200">{f.n(r.year.mid,1)}</div><div className="text-orange-200">{f.n(r.machineYear,1)}</div></div>
+          </Link>)}
         </div>
+        <p className="mt-4 text-sm">{lang==='ar'?'اختر موقعًا لحساب ما قد تستبدله من مياه البئر بعد الفاقد وحدود الطلب.':'Choose a site to see how much could replace well water after losses and demand limits.'}</p>
       </Panel>
 
       <Panel delay={0.1}>
@@ -118,7 +117,7 @@ function Ready({ d }: { d: HW }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/plan" className={btn.primary} data-testid="link-hidden-plan"><Package className="h-4 w-4" />{t('hidden.toPlan')}</Link>
-          <Link href="/" className={btn.ghost}>{t('hidden.toSite')} <ArrowRight className="h-4 w-4 rtl:rotate-180" /></Link>
+          <Link href="/yield" className={btn.ghost}>{t('hidden.toSite')} <ArrowRight className="h-4 w-4 rtl:rotate-180" /></Link>
         </div>
       </Panel>
     </div>

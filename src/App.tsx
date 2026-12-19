@@ -1,3 +1,4 @@
+import { MotionConfig } from 'framer-motion';
 import { Suspense, useEffect, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
@@ -8,18 +9,20 @@ import { I18nProvider, useI18n } from '@/i18n/I18n';
 import { SiteProvider } from '@/lib/SiteContext';
 import { SkyProvider } from '@/components/sky/Sky';
 import { Shell } from '@/components/thamad/Shell';
-import SiteCheck from '@/pages/SiteCheck';
+import Reuse from '@/pages/Reuse';
 import { lazyPage, preloadPages } from '@/lib/lazyPage';
 
-// Site check is the landing page and ships with the app; the rest load in their own chunks
+// Reuse is the landing page and ships with the app; the rest load in their own chunks
 // and are fetched in the background right after the first paint.
+const SiteCheck = lazyPage(() => import('@/pages/SiteCheck'));
+const Field = lazyPage(() => import('@/pages/Field'));
 const Tonight = lazyPage(() => import('@/pages/Tonight'));
 const Coach = lazyPage(() => import('@/pages/Coach'));
 const Plan = lazyPage(() => import('@/pages/Plan'));
 const Certificate = lazyPage(() => import('@/pages/Certificate'));
 const Proof = lazyPage(() => import('@/pages/Proof'));
 const TrayPage = lazyPage(() => import('@/pages/Tray'));
-const Network = lazyPage(() => import('@/pages/Network'));
+const Network = lazyPage(() => import('@/pages/Network'), false);
 const Kit = lazyPage(() => import('@/pages/Kit'));
 const Method = lazyPage(() => import('@/pages/Method'));
 const HiddenWater = lazyPage(() => import('@/pages/HiddenWater'));
@@ -41,9 +44,11 @@ function Router() {
   useEffect(() => { preloadPages(); }, []);
   return (
     <RoutedErrorBoundary>
-      <Suspense fallback={null}>
+      <Suspense fallback={<div className="veil h-48 animate-pulse rounded-2xl" role="status" aria-busy="true" />}>
       <Switch>
-        <Route path="/" component={SiteCheck} />
+        <Route path="/" component={Reuse} />
+        <Route path="/field" component={Field} />
+        <Route path="/yield" component={SiteCheck} />
         <Route path="/plan" component={Plan} />
         <Route path="/hidden-water" component={HiddenWater} />
         <Route path="/certificate" component={Certificate} />
@@ -76,9 +81,9 @@ function App() {
           <SkyProvider>
             <TooltipProvider delayDuration={200}>
               <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-                <Shell>
+                <MotionConfig reducedMotion="user"><Shell>
                   <Router />
-                </Shell>
+                </Shell></MotionConfig>
               </WouterRouter>
               <Toaster />
             </TooltipProvider>

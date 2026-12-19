@@ -1,86 +1,42 @@
-<div align="center">
-
 # Thamad · ثمد
 
-**Before you pay to pull water from the air, Thamad shows what the air at your site will really give, starting with the water your AC already throws away.**
+**How much well water could a farm’s air conditioning replace?**
 
-Built for **Tatweer Hackathon Edition 2 · Track 1: Environment**  
-Bilingual **English & Arabic (RTL)** · 17 years of hourly **ERA5** weather · **ESP32 + Cloudflare D1** measuring kit
+[Open Thamad](https://ysf-05.github.io/thamad/) · [Watch the walkthrough](https://ysf-05.github.io/thamad/walkthrough.mp4) · [Reproduce the figures](docs/proof/REUSE.md) · [View the nine-site CSV](docs/proof/reuse.csv)
 
-[![Live Demo](https://img.shields.io/badge/Live_App-GitHub_Pages-1f6feb?style=for-the-badge)](https://ysf-05.github.io/thamad/)
-[![Track](https://img.shields.io/badge/Tatweer_Hackathon_Ed._2-Track_1:_Environment-d97706?style=for-the-badge)](#why-thamad)
-[![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](LICENSE)
+Tatweer Hackathon Edition 2 · Track 1 Environment · Al Dhafra · English and Arabic
 
-<br />
+![The Liwa irrigation example, showing potential reuse and remaining well supply](docs/screenshots/reuse.jpg)
 
-![Thamad Site check for Liwa Village](docs/screenshots/site-check.jpg)
+## A decision for one irrigation line
 
-</div>
+Fresh groundwater occurs around the Liwa crescent. Excessive extraction puts pressure on reserves and can increase salinity. The [Environment Agency – Abu Dhabi](https://www.ead.gov.ae/en/Media-Centre/News/022021-Groundwater-Feature) reported in 2021 that pumping across the emirate was roughly 20 times natural recharge. See also the [2024 State of Environment report, groundwater chapter](https://www.ead.gov.ae/-/media/Project/EAD/EAD/Biodiversity/ADSOE-2024.pdf#page=48).
 
----
+Consider a farm manager in Liwa with a ventilated building beside a well-fed landscape irrigation line. The AC drains condensate during cooling. Would a tank make enough of it usable to justify a retrofit? How often would the line still need the well?
 
-## Why Thamad
+Thamad replays 6,178 days of weather. It credits water only when it can meet that line’s demand. The operator can estimate payback from quotes, compare backup equipment and record paired meter readings. Existing [condensate calculators](https://www.buildinggreen.com/blog/revised-air-conditioner-condensate-calculator-available-buildinggreencom) estimate collection. Our contribution is the link between local weather, daily demand, storage, alternative supply and a check on actual well use.
 
-| | |
-| :--- | :--- |
-| **Protect** | Al Dhafra's groundwater. Abu Dhabi uses about 20 times what rain puts back into its aquifers ([Gulf Today, Aug 2025](https://www.gulftoday.ae/news/2025/08/05/groundwater-meets-71-per-cent-of-abu-dhabis-total-water-needs)). |
-| **Threat** | Water from air is bought on label numbers. Sized from its label, one machine in Liwa leaves the tank empty on 45% of days, and machine water takes 110 to 170 times the energy of desalinated water. Meanwhile, the water air conditioners pull from the air goes down the drain. *(Modelled)* |
-| **Evidence** | A backtest with rules fixed before the data arrived: Thamad's sizing cuts empty-tank days to 0.1% or less wherever a machine can work. Every plan counts free AC water first and shows the litres taken off wells and the energy used. *(Modelled; [RULES.md](docs/proof/RULES.md), [RESULTS.md](docs/proof/RESULTS.md))* |
+## Try it in one minute
 
-**Who it is for:** whoever decides to buy water from air for a site off the pipe network in Al Dhafra: farm owners, desert camp and reserve operators, municipal parks and beaches, and the sellers who need honest sizing so their customers do not run dry. Thamad answers one decision: how much free AC water the site already has, how many machines and how big a tank cover the rest, and what that costs in energy.
+1. Open **Reuse** in Liwa Village and press **Reset**. The example uses 100 L/day, a 200 L tank, 1,000 m³/h of outdoor air, 24-hour ventilation and 80% recovery. These are illustrative inputs for one landscape line. Use actual outdoor airflow, excluding recirculated air.
+2. The model replaces **13,892 of 36,500 L/year** (38.1%). The well still supplies 22,608 L over about 278 days. Compare January with August in the monthly chart.
+3. Set storage to zero. Reuse falls to **12,536 L/year**. The tank adds 1,356 L/year. Reset, then test 25% lower yield. Potential substitution falls to 11,187 L/year.
+4. Select **Compare sites** and choose Delma. The same scenario yields 27,120 L/year of potential reuse. Open **Evidence** to see why coastal weather estimates need a meter check.
+5. **Field log** starts empty. It stores manually entered readings on the current device and exports CSV. No login, hardware or paid API is needed for the core replay.
 
-**Free water first.** Thamad plans in this order: water the building's air conditioning already condenses (no extra energy), then passive trays (no power), then machines only for the gap, and only where there is no pipe.
+**Evidence boundary.** These numbers come from weather and models. We have no verified human usability sessions, metered pilot results or local partnership to report. The [remote test protocol](docs/TESTING.md) describes how to collect evidence. Automated checks and simulated tray data are separate.
 
-## What Thamad does
+## What would make this practical?
 
-| Page | What it does |
-| :--- | :--- |
-| **Site check** (home) | Pick a site. Month-by-month P50 (typical day) and P90 (9 days in 10) output from 2010 to 2026 hourly ERA5 weather for a Watergen GEN-M1 machine, a passive tray, and **AC water** (condensate from a building's fresh air, for the flow you enter). |
-| **Plan** | Size a supply for a number of people. Count AC water first, then machines sized three ways, each replayed on every day since 2010. An **Impact** panel shows a year's water split into AC water, machine water and what still comes from a well or tanker, the machines' electricity, and kWh per m³ next to seawater desalination. Also the tank each fleet size needs, trays, or a tank alone. |
-| **Certificate** | A printable yield statement for a site: machine, tray and AC water by month, machine kWh per litre, limits stated. |
-| **Proof** | The backtest, with its rules committed before any data was downloaded ([RULES.md](docs/proof/RULES.md), [RESULTS.md](docs/proof/RESULTS.md)). |
-| **Measure** | The ESP32 kit's live readings, forecast vs measured, and calibration. Measured nights are what correct the long-term figures for a site. |
-| **Observatory** | Map of measuring sites with their error and totals, with CSV export. |
-| **Tonight / Coach** | Tonight's forecast and timings for a passive tray (secondary). |
-| **Method** | Equations, parameters with sources or `ASSUMPTION` tags, sources considered and left out, limits, hardware. |
+The farm operator supplies the well baseline and checks the ventilation schedule with a facilities technician. A qualified contractor assesses drainage, treatment, separation, permitted uses and maintenance before any installation. Never drink untreated condensate or tray water. Start with a meter check, then request a quote. If the annual avoided pumping cost cannot cover upkeep, the app reports no simple payback. The default example assumes no installation price or tariff.
 
-## What the backtest found
+[Backup](https://ysf-05.github.io/thamad/plan/) compares machine sizing against the remaining demand. Its reliability test starts full for comparability with the original study. [Yield](https://ysf-05.github.io/thamad/yield/) compares gross AC, machine and passive tray output. The [original backtest](docs/proof/RESULTS.md) used a different scenario without AC. At Liwa, one rated machine left demand unmet on 44.7% of held-out days. Two reduced this to 18.8%. A backup is still needed.
 
-All values are **Modelled** (ERA5 + Thamad's models, mid case); see [RESULTS.md](docs/proof/RESULTS.md) for every site.
+## Changes since 15 December
 
-- **Sizing from the brochure leaves sites short.** A site needing 100 L/day, sized at one Watergen GEN-M1 from its 220 L/day rating, ran its 200 L tank dry on 0.3% of held-out days (2024 to 2026) on the Marawah coast and on 45% in Liwa Village.
-- **Thamad's P90 sizing works where machines can.** At the seven sites where a fleet can cover the worst month, the tank ran dry on 0.1% of held-out days or fewer.
-- **Inland, no fleet of machines alone is enough.** In Liwa the model gives days in the cool, dry months when a machine makes nothing, so a tank sized to those spells is needed. The Plan page shows the tank each fleet size needs.
-- **Machine water is energy-hungry.** Over the record a GEN-M1 uses 0.40 kWh per litre on the coast to 0.62 kWh per litre in Liwa (ASSUMPTION: rated-point power while running), against under 3.6 kWh per m³ for seawater desalination ([Masdar](https://masdar.ae/-/media/corporate/projects/downloads/renewable-energy-desalination-pilot/desal-factsheet.pdf)).
-- **AC water is a summer source.** In Liwa, each 1,000 m³/h of fresh air through an AC coil gives about 52 L a day over the year and 120 L on a median September day, and nothing in winter.
-- **Forecasting barely helps a passive tray.** Even the best possible open and close hours each night, chosen with the real weather known in advance, add only 3.1% to 5.7% water over a fixed 18:00 to 07:00 timer. Thamad no longer presents forecasting as the reason to use it.
+The project developed from a passive tray forecast into a well-water planning tool. The tray tests found only modest gains even with advance knowledge of the weather. The current build uses a daily AC balance, monthly shortfalls, a lower-yield scenario, cost inputs, nine-site comparisons, a [Delma weather cross-check](docs/proof/REUSE.md), a local field log and a printable yield report. It distinguishes stored AC water from machine production and the initial tank fill.
 
-## Visual Tour
-
-| Plan · Impact | Proof · Pre-registered backtest |
-| :---: | :---: |
-| ![Plan page with AC water counted first and the Impact panel](docs/screenshots/plan.jpg) | ![Proof page with the backtest tables](docs/screenshots/proof.jpg) |
-| **Free water first**: AC water counted before machines, the year's water split, and energy per m³ against desalination. | **Rules fixed before the data**: brochure, average, P90 and storage plans scored on held-out days for nine sites. |
-
-| Site check · AC water | Tonight · Sunset forecast |
-| :---: | :---: |
-| ![AC water tab on Site check](docs/screenshots/ac.jpg) | ![Tonight screen in Sunset mode](docs/screenshots/tonight-sunset.jpg) |
-| **Water your AC already makes**, by month, for the fresh-air flow you enter. | **The passive tray coach**, Thamad's original night-by-night view. |
-
-Thamad adapts its sky, sun and moon arc, wildlife silhouettes and map theme to the four phases of the Al Dhafra day (`?sky=sunset`, `?sky=night`, `?sky=sunrise`, `?sky=day`).
-
-## Radical Scientific Honesty
-
-Every figure in Thamad carries a provenance badge so judges, researchers, and operators can always distinguish modelled estimates from measured water and demo data:
-
-| Badge | Meaning |
-| :--- | :--- |
-| **Modelled** | Computed by Thamad's models (tray sorption, machine condenser, AC condensate) from ERA5 reanalysis or live Open-Meteo forecasts. Ranges come from low and high parameter bounds. |
-| **Measured** | Read directly from a tray's HX711 load cell or a manually weighed collection cup. |
-| **Source** | Taken directly from a cited peer-reviewed paper or live weather source. |
-| **Simulated** | Generated by the physics simulator for preview before hardware is connected. **Never** mixed into Measured totals. |
-
----
+The optional **More** menu includes the tray monitor, observatory, forecast, coach, kit and methods. Tray readings are simulated unless a hardware feed is connected. The sky follows Gulf time and can be changed from the menu.
 
 ## Long-term yield
 
@@ -91,11 +47,11 @@ Every figure in Thamad carries a provenance badge so judges, researchers, and op
 - **Machine energy:** rated-point power (350 Wh/L × 220 L/day ÷ 24 h ≈ 3.2 kW) for every hour a machine runs and condenses (`ASSUMPTION`); kWh per litre = energy ÷ litres over the record.
 - **Left out:** dew and fog nets; a collector measured in Abu Dhabi gathered almost no water ([Khalifa University](https://khazna.ku.ac.ae/en/publications/dew-fog-and-rain-collector-in-a-hyper-arid-climate-case-study-in-/)).
 - **P50 / P90:** per calendar month, the median day and the day reached on 9 days in 10.
-- **On-site correction:** the ratio of measured to modelled water over a kit's nights scales the long-term record (measure-correlate-predict).
+- **On-site checks** use a separate local log. No automatic correction is applied to the climate series.
 
 ## The Physics Model
 
-All model parameters live in [`model/params.ts`](model/params.ts) as `low / mid / high` values, each explicitly linked to a source or flagged `ASSUMPTION` / `CONFIG`.
+All model parameters live in [`src/model/params.ts`](src/model/params.ts) as `low / mid / high` values, each explicitly linked to a source or flagged `ASSUMPTION` / `CONFIG`.
 
 - **Equilibrium sorption isotherm** (g water per g dry gel, RH as fraction `0–1`):
   ```text
@@ -131,7 +87,7 @@ Load cell        HX711            HX711            ESP32            SHT31       
 ## Quick Start
 
 ```bash
-npm install
+npm ci
 npm run dev        # local dev server (http://localhost:5173)
 npm test           # Vitest suite: physics model, calibration, yields & API validation
 npm run build      # TypeScript check + production static bundle in dist/
@@ -163,7 +119,7 @@ thamad/
 │   ├── components/
 │   │   ├── thamad/           # Sky-reactive ThamadLogo, Shell, TrayArt, provenance Badges
 │   │   └── sky/            # Four-sky Al Dhafra canvas, Sun/Moon arc, wildlife silhouettes
-│   ├── pages/              # Tonight, Coach, Tray, Network, Kit, Method
+│   ├── pages/              # Reuse, Field, Plan, Proof, Yield and optional tray tools
 │   ├── model/              # Sorption isotherm, kinetics, solar geometry, calibration
 │   ├── i18n/               # Full English & Arabic RTL strings and formatters
 │   └── lib/                # Open-Meteo client, tray simulator, CSV & .ics generators
@@ -181,7 +137,7 @@ thamad/
 - **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion, Recharts, MapLibre GL + OpenFreeMap (keyless), Wouter, Radix UI
 - **Data & Weather**: Open-Meteo Forecast API (keyless), Cloudflare Workers + D1
 - **Hardware**: ESP32, HX711 (5 kg load cell), SHT31 (temperature & humidity)
-- **Typography**: Cormorant Garamond, Plus Jakarta Sans, IBM Plex Sans Arabic, Amiri, JetBrains Mono
+- **Typography**: Cormorant Garamond, Plus Jakarta Sans, IBM Plex Sans Arabic, Amiri
 
 ---
 
@@ -190,7 +146,7 @@ thamad/
 - The sorption isotherm is fitted to two published laboratory points on one hydrogel family; home-made gels will vary until calibrated.
 - `τ`, `r`, and `c` remain explicit `ASSUMPTION` parameters until calibrated by local tray data.
 - Uptake models relative humidity only; gel surface temperature, wind shear, and desert dust are not yet modelled.
-- Water harvested from salt-loaded hydrogels has not been potability-tested here — test water quality before drinking.
+- Do not drink water from the experimental trays.
 - AC water counts only the fresh air through the coil; water from people and cooking indoors is left out, and AC condensate is not drinking water without treatment.
 - Machine energy assumes rated-point power whenever a machine runs; real machines throttle, so treat kWh per litre as an estimate.
 - Nothing is yet corrected with a measured night at any site.

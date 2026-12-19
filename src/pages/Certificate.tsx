@@ -51,6 +51,7 @@ function Ready({ y }: { y: SiteYield }) {
   )
   return (
     <div className="space-y-6">
+      <h2 className="hidden print:block text-xl">Thamad · {y.site} · {t('check.toCertificate')}</h2>
       <div className="no-print flex justify-end"><button onClick={() => window.print()} className={btn.primary} data-testid="button-print"><Printer className="h-4 w-4" />{t('cert.print')}</button></div>
       <Panel className="grid gap-6 md:grid-cols-4">
         <div><div className="eyebrow mb-1">{t('check.shareRated')}</div><div className="num font-display text-4xl">{f.n(share * 100)}%</div><Badge kind="modelled" /></div>

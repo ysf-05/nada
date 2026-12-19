@@ -25,7 +25,7 @@ export function MonthlyChart({ months, scale = 1, dp = 0, unit, rated, height = 
           <CartesianGrid stroke="hsl(38 40% 90% / .06)" vertical={false} />
           <XAxis dataKey="m" tick={tick} axisLine={false} tickLine={false} reversed={dir === 'rtl'} interval={0} />
           <YAxis tick={tick} axisLine={false} tickLine={false} width={44} orientation={dir === 'rtl' ? 'right' : 'left'} />
-          {rated !== undefined && <ReferenceLine y={rated * scale} stroke="hsl(38 45% 93% / .55)" strokeDasharray="4 4" label={{ value: t('check.rated'), position: 'insideTopRight', fill: 'hsl(38 45% 93% / .7)', fontSize: 11 }} />}
+          {rated !== undefined && <ReferenceLine ifOverflow="extendDomain" y={rated * scale} stroke="hsl(38 45% 93% / .55)" strokeDasharray="4 4" label={{ value: t('check.rated'), position: 'insideTopRight', fill: 'hsl(38 45% 93% / .7)', fontSize: 11 }} />}
           <Tooltip
             cursor={{ fill: 'hsl(38 45% 93% / .05)' }}
             content={({ active, payload }) => {
@@ -33,7 +33,7 @@ export function MonthlyChart({ months, scale = 1, dp = 0, unit, rated, height = 
               const p = payload[0].payload as (typeof data)[number]
               return (
                 <div className="veil num space-y-1 rounded-xl px-3 py-2 text-xs" dir={dir}>
-                  <div className="font-semibold">{p.m}</div>
+                  <div className="font-semibold">{new Date(2024,p.row.month-1,15).toLocaleDateString(locale,{month:'long'})}</div>
                   <div className="flex justify-between gap-4"><span className="opacity-70">{t('check.p50')}</span><span>{f.n(p.p50, dp)} {unit}</span></div>
                   <div className="flex justify-between gap-4"><span className="opacity-70">{t('chart.band')}</span><span>{f.n(p.row.p50.low * scale, dp)}–{f.n(p.row.p50.high * scale, dp)}</span></div>
                   <div className="flex justify-between gap-4"><span className="opacity-70">{t('check.p90')}</span><span>{f.n(p.p90, dp)} {unit}</span></div>
@@ -42,10 +42,10 @@ export function MonthlyChart({ months, scale = 1, dp = 0, unit, rated, height = 
               )
             }}
           />
-          <Bar dataKey="p50" fill="hsl(36 90% 72% / .85)" radius={[4, 4, 0, 0]} animationDuration={900}>
+          <Bar dataKey="p50" fill="hsl(36 90% 72% / .85)" radius={[4, 4, 0, 0]} isAnimationActive={false}>
             <ErrorBar dataKey="err" width={4} stroke="hsl(38 45% 93% / .55)" strokeWidth={1} />
           </Bar>
-          <Bar dataKey="p90" fill="hsl(178 45% 62% / .75)" radius={[4, 4, 0, 0]} animationDuration={1100} />
+          <Bar dataKey="p90" fill="hsl(178 45% 62% / .75)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>

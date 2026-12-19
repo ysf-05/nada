@@ -50,15 +50,15 @@ function load<T>(path: string): Promise<T> {
 export type Loaded<T> = { status: 'loading' } | { status: 'error' } | { status: 'ok'; data: T }
 
 function useLoad<T>(path: string | null): Loaded<T> {
-  const [s, setS] = useState<Loaded<T>>({ status: 'loading' })
+  const [state, setState] = useState<{path:string; result:Loaded<T>} | null>(null)
   useEffect(() => {
     if (!path) return
     let live = true
-    setS({ status: 'loading' })
+    const setS = (result:Loaded<T>) => setState({path,result})
     load<T>(path).then((data) => live && setS({ status: 'ok', data })).catch(() => live && setS({ status: 'error' }))
     return () => { live = false }
   }, [path])
-  return s
+  return state && state.path === path ? state.result : {status:'loading'}
 }
 
 export const useSiteYield = (climateId: string) => useLoad<SiteYield>(`data/yield/${climateId}.json`)

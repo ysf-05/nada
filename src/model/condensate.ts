@@ -69,10 +69,10 @@ export function dailyCondensate(s: ClimateSeries, schedule: Schedule, flowM3h = 
   return out
 }
 
-/** SOURCE: Abu Dhabi uses about 20 times the natural recharge of its groundwater (1,870 million m³ in 2023). */
+/** SOURCE: Abu Dhabi uses about 20 times the natural recharge of its groundwater (EAD, 2021). */
 export const GROUNDWATER_SOURCE = {
-  label: 'Gulf Today, Aug 2025: groundwater meets 71% of Abu Dhabi’s water needs',
-  url: 'https://www.gulftoday.ae/news/2025/08/05/groundwater-meets-71-per-cent-of-abu-dhabis-total-water-needs',
+  label: 'Environment Agency – Abu Dhabi, 2021 · Groundwater extraction and recharge',
+  url: 'https://www.ead.gov.ae/en/Media-Centre/News/022021-Groundwater-Feature',
 }
 
 /** SOURCE: a 1 m² dew, fog and rain collector measured in Abu Dhabi gathered almost no water. */

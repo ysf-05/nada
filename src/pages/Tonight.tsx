@@ -152,7 +152,7 @@ function PhaseStrip({ night }: { night: NightForecast }) {
             <h2 className="font-display text-4xl md:text-5xl leading-tight">{t('tonight.walk')}</h2>
             <p className="mt-2 text-sm opacity-70">{t('tonight.walkHint')}</p>
           </div>
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-2 min-[390px]:grid-cols-4 gap-1.5">
             {PHASES.map((p) => {
               const Icon = PHASE_ICON[p]
               const d = times[p]

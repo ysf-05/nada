@@ -1,0 +1,281 @@
+import { useState } from 'react'
+import { Download, Plus, Trash2 } from 'lucide-react'
+import { useI18n } from '@/i18n/I18n'
+import { useSite } from '@/lib/SiteContext'
+import { observed, type Reading } from '@/model/reuse'
+import { download } from '@/lib/scenario'
+import { PageHead, Panel, btn, useFmt } from '@/components/thamad/bits'
+
+export default function Field() {
+  const { site } = useSite()
+  const { lang, t } = useI18n()
+  const key = site.id === 'device' ? [site.id, site.lat, site.lon].join('-') : site.id
+  return (
+    <Log
+      key={key}
+      storageKey={'thamad.field.' + key}
+      name={site.id === 'device' ? t('site.device') : site.name[lang]}
+    />
+  )
+}
+
+function Log({ storageKey, name }: { storageKey: string; name: string }) {
+  const { lang, t } = useI18n()
+  const tr = (en: string, ar: string) => (lang === 'ar' ? ar : en)
+  const { n } = useFmt()
+  const { site } = useSite()
+  const [today] = useState(() => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dubai' }).format(new Date()))
+  const [rows, setRows] = useState<Reading[]>(() => {
+    try {
+      const data = JSON.parse(localStorage.getItem(storageKey) || '[]')
+      if (
+        Array.isArray(data) &&
+        data.every((x) => /^\d{4}-\d\d-\d\d$/.test(x.date) && [x.before, x.after, x.reused].every(Number.isFinite))
+      )
+        return data
+    } catch {
+      /* Empty log */
+    }
+    return []
+  })
+  const [persistent, setPersistent] = useState(true)
+  const [date, setDate] = useState(today)
+  const [remove, setRemove] = useState('')
+  const taken = rows.some((x) => x.date === date)
+  function save(data: Reading[]) {
+    setRows(data)
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(data))
+      setPersistent(true)
+    } catch {
+      setPersistent(false)
+    }
+  }
+  const result = observed(rows)
+  const fields = [
+    ['before', tr('Baseline well (L)', 'البئر قبل (لتر)')],
+    ['after', tr('Trial well (L)', 'البئر بعد (لتر)')],
+    ['reused', tr('AC delivered (L)', 'المكيّف المستخدم (لتر)')],
+  ]
+  function csv() {
+    download(site.id + '-field', [
+      [
+        'source',
+        'site',
+        'trial_date',
+        'baseline_well_L',
+        'trial_well_L',
+        'ac_delivered_L',
+        'bounded_difference_L',
+      ],
+      ...rows.map((r) => [
+        'manual_unverified',
+        site.id,
+        r.date,
+        r.before,
+        r.after,
+        r.reused,
+        observed([r]).bounded,
+      ]),
+    ])
+  }
+  return (
+    <div>
+      <PageHead eyebrow={tr('Field log · Manual readings', 'السجل الميداني · قراءات يدوية')} title={name}>
+        {tr(
+          'Did pumping actually fall? Compare two days on the same irrigation line.',
+          'هل انخفض الضخ فعلًا؟ قارن يومين على خط الري نفسه.',
+        )}
+      </PageHead>
+      <div className="grid gap-5 lg:grid-cols-[1fr_1.25fr]">
+        <Panel>
+          <h2 className="font-display text-3xl">{tr('Run a paired check', 'نفّذ مقارنة ميدانية')}</h2>
+          <ol className="list-decimal ps-5 mt-4 space-y-3 text-sm">
+            <li>
+              {tr(
+                'Read the well meter over a normal day with no AC reuse. Record litres drawn, not the cumulative reading.',
+                'احسب مسحوبات البئر خلال يوم عادي دون مياه المكيّف من فرق قراءتي العدّاد.',
+              )}
+            </li>
+            <li>
+              {tr(
+                'Have a qualified operator verify non-potable water quality, separation and local requirements before any reuse.',
+                'اطلب من مختص التحقق من جودة المياه لغير الشرب وفصل الشبكات والمتطلبات المحلية قبل إعادة الاستخدام.',
+              )}
+            </li>
+            <li>
+              {tr(
+                'Match the weather, irrigation duty and tank levels. On the trial day, meter the well and AC water delivered to the line separately.',
+                'طابق الطقس والاحتياج ومستويات الخزان. قِس ماء البئر وماء المكيّف الواصل إلى الخط كلًا على حدة.',
+              )}
+            </li>
+          </ol>
+          <p className="mt-5 text-sm text-teal-100">
+            {tr(
+              'Repeat on several days. Skip unmatched pairs. A fall in pumping alone cannot establish the cause.',
+              'كرّر القياس وتجاهل الأيام غير المتكافئة. انخفاض الضخ وحده لا يثبت السبب.',
+            )}
+          </p>
+        </Panel>
+        <Panel>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (taken) return
+              const form = e.currentTarget
+              const d = new FormData(form)
+              save(
+                [
+                  {
+                    date,
+                    before: Number(d.get('before')),
+                    after: Number(d.get('after')),
+                    reused: Number(d.get('reused')),
+                  },
+                  ...rows,
+                ].sort((a, b) => b.date.localeCompare(a.date)),
+              )
+              form.reset()
+              setDate('')
+            }}
+          >
+            <div className="grid gap-4 sm:grid-cols-2 text-sm">
+              <label>
+                {tr('Trial date', 'تاريخ التجربة')}
+                <input
+                  required
+                  type="date"
+                  max={today}
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className={btn.input + ' mt-2 min-w-0'}
+                  data-testid="field-date"
+                />
+              </label>
+              {fields.map(([key, label]) => (
+                <label key={key}>
+                  {label}
+                  <input
+                    type="number"
+                    required
+                    name={key}
+                    data-testid={'field-' + key}
+                    min={0}
+                    max={1000000}
+                    step="0.01"
+                    inputMode="decimal"
+                    className={btn.input + ' mt-2'}
+                  />
+                </label>
+              ))}
+            </div>
+            <label className="flex items-start gap-3 text-sm my-4">
+              <input className="mt-1" type="checkbox" required data-testid="field-confirm" />
+              {tr('These are real readings for comparable days.', 'هذه قراءات حقيقية لأيام متكافئة.')}
+            </label>
+            {taken && (
+              <p role="alert" className="text-sm mb-3">
+                {tr(
+                  'A reading exists for this date. Choose another date.',
+                  'هناك قراءة لهذا التاريخ. اختر تاريخًا آخر.',
+                )}
+              </p>
+            )}
+            <button disabled={taken} className={btn.primary} data-testid="field-save">
+              <Plus size={16} />
+              {tr('Save pair', 'حفظ المقارنة')}
+            </button>
+          </form>
+          <p role="status" className="mt-4 text-xs">
+            {persistent
+              ? tr(
+                  'Stored only in this browser for this site. Export before clearing browser data. Entries never change the model.',
+                  'تُحفظ في هذا المتصفح لهذا الموقع فقط. صدّرها قبل مسح البيانات. لا تتغير النماذج بإدخالاتك.',
+                )
+              : tr('Storage unavailable. Export before leaving.', 'التخزين غير متاح. صدّر قبل المغادرة.')}
+          </p>
+        </Panel>
+      </div>
+      <Panel className="mt-5" data-testid="field-results">
+        {rows.length === 0 ? (
+          <p>
+            {tr(
+              'No meter readings yet. No field savings claimed.',
+              'لا توجد قراءات للعدّاد بعد. لم يُثبت أي توفير ميداني.',
+            )}
+          </p>
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-5 justify-between items-center">
+              <h2 className="font-display text-3xl">
+                {tr('Estimated net substitution', 'صافي الاستبدال المقدّر')} · {n(result.bounded, 2)} {t('unit.L')}
+              </h2>
+              <button className={btn.ghost} onClick={csv} data-testid="field-export">
+                <Download size={16} /> CSV
+              </button>
+            </div>
+            <p className="my-4 text-sm">
+              {tr('Raw reduction', 'الانخفاض الخام')} · {n(result.net, 2)} {t('unit.L')} ·{' '}
+              {tr(
+                'Each reduction is capped at AC water delivered. Increases count against the total. Manual entries are unverified.',
+                'لا يتجاوز الوفر كمية مياه المكيّف المستخدمة، وتُخصم الزيادات. القراءات اليدوية غير متحقّق منها.',
+              )}
+            </p>
+            <div className="overflow-x-auto">
+              <table className="num w-full min-w-[600px] text-sm text-start">
+                <thead>
+                  <tr>
+                    {[
+                      tr('Date', 'التاريخ'),
+                      ...fields.map((x) => x[1]),
+                      tr('Change (L)', 'الفرق (لتر)'),
+                      tr('Remove', 'حذف'),
+                    ].map((x) => (
+                      <th key={x} className="text-start">
+                        {x}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.date}>
+                      <td>{r.date}</td>
+                      <td>{n(r.before, 2)}</td>
+                      <td>{n(r.after, 2)}</td>
+                      <td>{n(r.reused, 2)}</td>
+                      <td>{n(observed([r]).bounded, 2)}</td>
+                      <td>
+                        {remove === r.date ? (
+                          <div className="flex gap-3">
+                            <button
+                              onClick={() => {
+                                save(rows.filter((x) => x.date !== r.date))
+                                setRemove('')
+                              }}
+                            >
+                              {tr('Delete', 'احذف')}
+                            </button>
+                            <button onClick={() => setRemove('')}>{tr('Cancel', 'تراجع')}</button>
+                          </div>
+                        ) : (
+                          <button
+                            className="p-2"
+                            aria-label={tr('Remove ', 'احذف ') + r.date}
+                            onClick={() => setRemove(r.date)}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </Panel>
+    </div>
+  )
+}

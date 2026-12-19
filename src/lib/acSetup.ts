@@ -12,13 +12,13 @@ export const M3H_PER_CFM = 1.699
 function load(): AcSetup {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? 'null') as AcSetup | null
-    if (v && v.flowM3h >= 0 && (v.schedule === 'allDay' || v.schedule === 'day')) return v
+    if (v && Number.isFinite(v.flowM3h) && v.flowM3h >= 0 && (v.schedule === 'allDay' || v.schedule === 'day')) return v
   } catch { /* ignore */ }
   return { ...AC_DEFAULT }
 }
 
 export function useAcSetup(): [AcSetup, (a: AcSetup) => void] {
   const [ac, setAc] = useState<AcSetup>(load)
-  useEffect(() => localStorage.setItem(KEY, JSON.stringify(ac)), [ac])
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(ac)) } catch { /* Session only */ } }, [ac])
   return [ac, setAc]
 }

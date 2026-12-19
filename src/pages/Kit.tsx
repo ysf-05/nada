@@ -17,7 +17,7 @@ export default function Kit() {
   const f = useFmt()
   const { site } = useSite()
   const fc = useForecast(site.lat, site.lon)
-  const [use, setUse] = useState<Use>('drinking')
+  const [use, setUse] = useState<Use>('custom')
   const [people, setPeople] = useState(1)
   const [custom, setCustom] = useState(1)
   const [nights, setNights] = useState(7)
@@ -38,10 +38,11 @@ export default function Kit() {
       <PageHead eyebrow={t('kit.eyebrow')} title={t('kit.title')} />
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         <Panel>
+          <p className="mb-4 text-sm text-amber-100">{lang === 'ar' ? 'لم تُفحص جودة مياه الصينية. لا تشربها. أحجام المقارنة فقط.' : 'Tray water quality is untested. Do not drink it. Volumes are for comparison only.'}</p>
           <div className="eyebrow mb-3">{t('kit.use')}</div>
           <div className="grid grid-cols-3 gap-2">
             {USES.map((u) => (
-              <button key={u.id} onClick={() => setUse(u.id)} data-testid={`button-use-${u.id}`} className={cn('rounded-2xl border p-3 text-start text-xs transition-colors', use === u.id ? 'border-[hsl(38_50%_92%/.7)] bg-[hsl(38_50%_92%/.12)]' : 'border-[hsl(38_40%_90%/.12)] hover:border-[hsl(38_40%_90%/.3)]')}>
+              <button key={u.id} onClick={() => setUse(u.id)} data-testid={`button-use-${u.id}`} className={cn('rounded-2xl border p-2 sm:p-3 text-start text-xs min-w-0 [overflow-wrap:anywhere] transition-colors', use === u.id ? 'border-[hsl(38_50%_92%/.7)] bg-[hsl(38_50%_92%/.12)]' : 'border-[hsl(38_40%_90%/.12)] hover:border-[hsl(38_40%_90%/.3)]')}>
                 <u.icon className="mb-2 h-4 w-4 text-[hsl(36_85%_72%)]" />{u.label}
               </button>
             ))}
@@ -71,17 +72,17 @@ export default function Kit() {
           {fc.status === 'error' && <ErrorBox text={t('tonight.forecastError')} retry={fc.retry} label={t('tonight.retry')} />}
           {fc.status === 'ok' && (!(need > 0) ? <p className="opacity-70">{t('kit.none')}</p> : !res || !Number.isFinite(res.trays.mid) ? <p className="opacity-70">{t('kit.zero')}</p> : (
             <motion.div key={`${need}-${nights}-${site.id}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="mb-2 flex items-center gap-2 text-xs opacity-80">{t('kit.trays')} <Badge kind="modelled" /></div>
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs opacity-80">{t('kit.trays')} <Badge kind="modelled" /></div>
               <div className="num font-display text-[7rem] leading-none md:text-[9rem]" data-testid="text-trays">{f.n(res.trays.mid)}</div>
               <div className="num mt-1 text-sm opacity-70">{t('kit.rangeTrays', { low: f.n(res.trays.low), high: Number.isFinite(res.trays.high) ? f.n(res.trays.high) : '∞' })}</div>
-              <div className="mt-8 grid grid-cols-2 gap-6 border-t border-[hsl(38_40%_90%/.1)] pt-6">
+              <div className="mt-8 grid sm:grid-cols-2 gap-6 border-t border-[hsl(38_40%_90%/.1)] pt-6">
                 <div>
-                  <div className="mb-2 flex items-center gap-2 text-xs opacity-80">{t('kit.litres')} <Badge kind="modelled" /></div>
+                  <div className="mb-2 flex flex-wrap items-center gap-2 text-xs opacity-80">{t('kit.litres')} <Badge kind="modelled" /></div>
                   <div className="num font-display text-4xl" data-testid="text-litres">{f.n(res.litres.mid, 1)}<span className="ms-1 font-sans text-sm opacity-60">{t('unit.L')}</span></div>
                   <div className="num text-[11px] opacity-60">{f.n(res.litres.low, 1)}–{f.n(res.litres.high, 1)}</div>
                 </div>
                 <div>
-                  <div className="mb-2 flex items-center gap-2 text-xs opacity-80">{t('kit.perTrayNight')} <Badge kind="modelled" /></div>
+                  <div className="mb-2 flex flex-wrap items-center gap-2 text-xs opacity-80">{t('kit.perTrayNight')} <Badge kind="modelled" /></div>
                   <div className="num font-display text-4xl">{f.n(res.perTrayNight.mid * 1000)}<span className="ms-1 font-sans text-sm opacity-60">{t('unit.ml')}</span></div>
                   <div className="num text-[11px] opacity-60">{f.n(res.perTrayNight.low * 1000)}–{f.n(res.perTrayNight.high * 1000)}</div>
                 </div>

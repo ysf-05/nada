@@ -29,8 +29,11 @@ export const DEFAULT_SITE_ID = 'liwa-village'
 const CLIMATE_IDS = [...new Set(SITES.map((s) => s.climateId!))]
 
 /** The climate record for a site: its own, or the nearest one (for "My location"). */
-export function climateFor(site: { lat: number; lon: number; climateId?: string }): { id: string; km: number } {
-  if (site.climateId) return { id: site.climateId, km: 0 }
+export function climateFor(site: { lat: number; lon: number; climateId?: string; id?: string }): { id: string; km: number } {
+  if (site.climateId) {
+    const source = SITES.find(x=>x.id===site.climateId)
+    if (source) return { id: source.id, km: haversineKm(site.lat, site.lon, source.lat, source.lon) }
+  }
   let best = { id: CLIMATE_IDS[0], km: Infinity }
   for (const id of CLIMATE_IDS) {
     const s = SITES.find((x) => x.climateId === id && x.id === id) ?? SITES.find((x) => x.climateId === id)!

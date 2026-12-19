@@ -109,9 +109,9 @@ export function useFmt() {
 
 export function PageHead({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
   return (
-    <motion.header initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }} className="text-sky mb-8 md:mb-12">
+    <motion.header initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }} className="text-sky mb-5 md:mb-7">
       <div className="eyebrow mb-3">{eyebrow}</div>
-      <h1 className="font-display text-4xl md:text-6xl font-medium leading-[1.02] text-[hsl(38_55%_97%)]">{title}</h1>
+      <h1 className="font-display text-balance text-4xl md:text-[3.35rem] font-medium leading-[1.08] text-[hsl(38_55%_97%)]">{title}</h1>
       {children && <div className="mt-4 max-w-xl text-sm font-medium text-[hsl(38_40%_93%/.92)]">{children}</div>}
     </motion.header>
   )
@@ -123,8 +123,8 @@ export function Panel({ children, className, delay = 0, ...rest }: { children: R
       {...rest}
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] }}
-      className={cn('veil rounded-[22px] p-5 md:p-7', className)}
+      transition={{ duration: 0.4, delay, ease: [0.2, 0.7, 0.2, 1] }}
+      className={cn('veil min-w-0 rounded-[20px] p-4 sm:p-5 lg:p-6', className)}
     >
       {children}
     </motion.section>

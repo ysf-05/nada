@@ -1,0 +1,12 @@
+{
+  "source": "https://noaa-global-hourly-pds.s3.amazonaws.com/2019/41216399999.csv",
+  "sha256": "d5ff08a52866469d7fa8d30eb07f69ae77116baca79323e13b9e84f392801791",
+  "hours": 3808,
+  "firstUTC": "2019-01-30T04:00:00",
+  "lastUTC": "2019-07-14T06:00:00",
+  "temperatureMAE": 2.396,
+  "humidityMAE": 14.925,
+  "gridLPH": 7.619,
+  "stationLPH": 5.979,
+  "outputMAE": 2.967
+}

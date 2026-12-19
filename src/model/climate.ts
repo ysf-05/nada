@@ -225,6 +225,7 @@ export interface WaterBudget {
   /** litres over all days: water from the second source (e.g. AC), from machines, and the need left unmet */
   fromExtra: number
   fromMachines: number
+  openingUsed: number
   unmet: number
 }
 
@@ -234,17 +235,25 @@ export interface WaterBudget {
  * the tank cannot cover is unmet (it must come from a well, a tanker or the network).
  */
 export function waterBudget(dailyPerUnit: number[], units: number, needPerDay: number, tankLitres: number, extra?: number[]): WaterBudget {
-  let tank = tankLitres, fromExtra = 0, fromMachines = 0, unmet = 0
+  // Match scorePlan's full start, but never credit initial inventory to a machine.
+  // Dispatch AC first (including stored AC), then machine water, then opening
+  // inventory. Preferentially retain AC surplus when the tank overflows.
+  let initial = tankLitres, acStock = 0, machineStock = 0
+  let fromExtra = 0, fromMachines = 0, unmet = 0, openingUsed = 0
   for (let i = 0; i < dailyPerUnit.length; i++) {
-    const ac = extra?.[i] ?? 0
-    tank = Math.min(tankLitres, tank + dailyPerUnit[i] * units + ac - needPerDay)
-    let short = 0
-    if (tank < 0) { short = -tank; tank = 0 }
-    const delivered = needPerDay - short
-    const acUsed = Math.min(ac, delivered)
-    fromExtra += acUsed
-    fromMachines += delivered - acUsed
-    unmet += short
+    acStock += extra?.[i] ?? 0
+    machineStock += dailyPerUnit[i] * units
+    const ac = Math.min(needPerDay, acStock)
+    const machine = Math.min(needPerDay - ac, machineStock)
+    const draw = Math.min(needPerDay - ac - machine, initial)
+    openingUsed += draw
+    initial -= draw
+    fromExtra += ac
+    fromMachines += machine
+    unmet += needPerDay - ac - machine - draw
+    acStock = Math.min(tankLitres, acStock - ac)
+    machineStock = Math.min(tankLitres - acStock, machineStock - machine)
+    initial = Math.min(initial, tankLitres - acStock - machineStock)
   }
-  return { days: dailyPerUnit.length, fromExtra, fromMachines, unmet }
+  return { days: dailyPerUnit.length, fromExtra, fromMachines, unmet, openingUsed }
 }
