@@ -26,7 +26,7 @@ Open **Plan → Follow the water**. Watch a 200 L tank fill before dawn. Compare
 4. **Map** applies the same ventilated building and irrigation schedule to nine local weather records. **Evidence** shows sensitivity to coil conditions, a comparison with Delma airport observations and a tank-sizing test on 2022–2025 weather for your schedule. The test uses 2010–2021 weather to select the tank.
 5. **Meter log** records well use and delivered AC water on comparable days. Entries are local to this browser and site. Export a CSV before clearing browser data.
 
-These are screening estimates. No verified user sessions, farm readings, installation or partnership are claimed. A qualified operator must assess water quality, plumbing separation, treatment, permitted use and maintenance before use for non-potable landscaping. Keep backup supply available. [Remote usability protocol](docs/TESTING.md).
+A [mobile review](docs/TESTING.md#participant-1--mobile-review) prompted the new **How Thamad works** introduction on Plan. The results are screening estimates. No farm readings, installation or partnership are claimed. A qualified operator must assess water quality, plumbing separation, treatment, permitted use and maintenance before use for non-potable landscaping. Keep backup supply available. [Remote usability protocol](docs/TESTING.md).
 
 ## Explore the landscape
 

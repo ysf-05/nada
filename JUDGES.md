@@ -46,9 +46,13 @@ Manual entries → separate local meter log → paired readings → CSV
 
 [Input archive](data/era5/) → [packer](scripts/pack.ts) → [worker](src/lib/plan.worker.ts) → [balance and replay](src/model/hourly.ts) → [planner](src/pages/Reuse.tsx). Each weather record holds 140,256 local hours. The balance tracks stock, draw, lost overflow and well supply. The worker returns summary rows and 25 points per displayed cycle. No remote model service is required.
 
+## What changed after a mobile review
+
+[Participant 1](docs/TESTING.md#participant-1--mobile-review) tried the planner and asked for the purpose and water savings to be easier to understand before setup. Open **Plan → How Thamad works**. The guide now explains groundwater depletion, illustrates AC reuse and calculates the split between reused water and remaining well demand for the current inputs. Change the tank capacity and reopen the guide to check that the split updates. A participant retest is pending.
+
 ## What is verified
 
-The browser calculates, compares, exports and stores entries locally. Weather is historical reanalysis. The Delma comparison checks weather inputs only. AC performance, savings, costs and delivery are scenarios. No farm pilot, recorded usability trial, partnership, automatic meter feed or measured reduction is claimed. The [meter log](src/pages/Field.tsx) starts empty and labels exported entries as unverified. The [testing protocol](docs/TESTING.md) describes work still needed.
+The browser calculates, compares, exports and stores entries locally. Weather is historical reanalysis. The Delma comparison checks weather inputs only. AC performance, savings, costs and delivery are scenarios. The mobile review supplies qualitative usability feedback. No farm pilot, partnership, automatic meter feed or measured reduction is claimed. The [meter log](src/pages/Field.tsx) starts empty and labels exported entries as unverified. The [testing protocol](docs/TESTING.md) describes work still needed.
 
 ## Run with Node 22
 

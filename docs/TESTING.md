@@ -1,6 +1,18 @@
 # Five-minute remote usability test
 
-**Status** · No completed user sessions or field trials are claimed. This is a protocol for collecting feedback on the software. It cannot establish physical water savings.
+## Participant 1 · Mobile review
+
+**What happened.** A reviewer tried the English planner on a phone and shared a screen showing changes to daily water use, tank capacity and start time. The reviewer wanted an introduction explaining the local water problem, how AC drain water could be reused and how to interpret potential savings. This summary paraphrases the feedback. Private messages and images are excluded.
+
+**What changed.** The [previous Plan screen](https://github.com/ysf-05/thamad/blob/27621c1/src/pages/Reuse.tsx) went from a question straight to setup instructions. The first screen now explains the use of AC drain water. **How Thamad works** opens a [bilingual guide](../src/components/thamad/PlanGuide.tsx) with a dated groundwater statistic, an illustrated route to the irrigation line and a breakdown of modelled AC reuse and remaining well demand. Both actions return to the current plan without resetting inputs.
+
+**What was checked.** Browser checks exercised the guide with default and edited inputs, mobile English and Arabic layouts, keyboard dismissal and navigation to setup and results. The original reviewer has not yet confirmed that the change resolves the issue. No purchase decision, occupation, task completion, installation or measured reduction is inferred from this feedback.
+
+**Retest prompt.** Open the planner again. In your own words, what is being protected, where does the water come from, and what will still need to come from the well?
+
+## Protocol for further sessions
+
+This is a protocol for collecting feedback on the software. It cannot establish physical water savings.
 
 Ask adults familiar with irrigation or building operations to try [Thamad](https://ysf-05.github.io/thamad/) independently by phone or computer. Explain that the purpose is to assess whether the planner supports an irrigation decision. Participation is voluntary. Request anonymous notes only. Do not collect names, contact details, site coordinates, recordings or photographs. Ask permission before publishing anonymous feedback.
 

@@ -19,6 +19,7 @@ import {
   ClipboardCheck,
 } from 'lucide-react'
 import { WaterCycle } from '@/components/thamad/WaterCycle'
+import PlanGuide from '@/components/thamad/PlanGuide'
 import QuoteCheck from '@/components/thamad/QuoteCheck'
 import { budget } from '@/model/budget'
 import NumberField from '@/components/thamad/NumberField'
@@ -64,7 +65,7 @@ function Inputs() {
     )
   }
   return (
-    <section className="surface inputs">
+    <section id="setup" tabIndex={-1} className="surface inputs">
       <div className="row">
         <h2>
           <span className="step">1</span>
@@ -740,16 +741,25 @@ export default function Reuse() {
           {tr('Al Dhafra · Groundwater protection', 'الظفرة · حماية المياه الجوفية')}
         </div>
         <h1>{tr('How much well water could your AC replace?', 'كم من مياه البئر يمكن أن يوفر مكيّفك؟')}</h1>
-        <p>
-          {tr(
-            'Enter daily well use and watering times for one irrigation line, or try the Liwa example.',
-            'اختر خط ري واحداً للمسطحات الخضراء. أدخل كمية المياه التي تضخّها يومياً ومواعيد الري، أو جرّب مثال ليوا.',
-          )}
-        </p>
+        <div className="guide-intro">
+          <p>
+            {tr(
+              'Water dripping from an AC usually drains away. See how much could irrigate one landscape line instead.',
+              'غالباً ما تذهب مياه المكيّف إلى المصرف. اكتشف الكمية التي يمكن استخدامها لريّ خط واحد من المسطحات الخضراء.',
+            )}
+          </p>
+          <PlanGuide result={fresh} />
+        </div>
       </header>
       <div className="workbench">
         <Inputs />
-        <section id="balance" className="surface results" aria-live="polite" aria-busy={fresh === undefined}>
+        <section
+          id="balance"
+          tabIndex={-1}
+          className="surface results"
+          aria-live="polite"
+          aria-busy={fresh === undefined}
+        >
           {r === null ? (
             <button className="action" onClick={() => window.location.reload()}>
               {tr('Couldn’t load weather. Retry', 'تعذّر تحميل الطقس. أعد المحاولة')}

@@ -337,7 +337,7 @@ function Replay({ cycles, plan, place, dismiss }: Props & { dismiss: () => void 
 }
 
 // The sight gauge and the plot share a fixed scale of zero to tank capacity.
-function Tank({
+export function Tank({
   level,
   filling,
   irrigating,
