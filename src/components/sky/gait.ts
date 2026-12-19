@@ -2,17 +2,21 @@
 // Dromedaries walk in lateral pairs, hind pad just ahead in phase. Gazelles
 // have a more separated, four-beat walk. The two sides alternate half a cycle apart.
 export const gait = {
-  sunrise: { direction: -1, stride: 294, stance: 0.65, lead: 0.115, duration: 4150 },
-  sunset: { direction: 1, stride: 255, stance: 0.7, lead: 0.2, duration: 3130 },
+  sunrise: { direction: -1, stride: 294, stance: 0.65, lead: 0.115, cycles: 4, duration: 7440 },
+  sunset: { direction: 1, stride: 255, stance: 0.7, lead: 0.2, cycles: 2, duration: 3130 },
 } as const
 export type Walk = keyof typeof gait
 
+function offset(walk: Walk, leg: number) {
+  return (leg < 2 ? 0.5 : 0) + (leg % 2 ? gait[walk].lead : 0)
+}
+
 export function foot(walk: Walk, cycle: number, leg: number) {
-  const { lead, direction, stride, stance } = gait[walk]
+  const { direction, stride, stance } = gait[walk]
   const hind = leg % 2 === 1
   const far = leg < 2
   const camel = walk === 'sunrise'
-  const phase = ((cycle % 1) + (far ? 0.5 : 0) + (hind ? lead : 0)) % 1
+  const phase = ((cycle % 1) + offset(walk, leg)) % 1
   const swing = Math.max(0, (phase - stance) / (1 - stance))
   const lift = Math.sin(Math.PI * swing) ** 2
   const center = camel ? (hind ? 535 : 330) : hind ? 201 : 412
@@ -21,6 +25,18 @@ export function foot(walk: Walk, cycle: number, leg: number) {
   const x = center + direction * stride * (stance / 2 - phase + swing * swing * (3 - 2 * swing))
   const y = (camel ? 638 : 660) - (far ? 9 : 0) - (camel ? 33 : 27) * lift
   return { x, y, lift, hind, far, center, swing }
+}
+
+// Leave each print at the last planted position. Compute the entire trail
+// in sand coordinates so missed frames never shift, double or skip a print.
+export function trail(walk: Walk, cycles: number) {
+  const { stance, direction, stride } = gait[walk]
+  return Array.from({ length: 4 * cycles }, (_, i) => {
+    const leg = i % 4
+    const release = Math.floor(i / 4) + stance - offset(walk, leg)
+    const { x, y } = foot(walk, release, leg)
+    return { leg, release, x: x + direction * stride * release, y }
+  }).sort((a, b) => a.release - b.release)
 }
 
 // Taper from the body into the knee or hock and then into the fetlock.

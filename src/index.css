@@ -1866,7 +1866,7 @@ button.location[aria-pressed='true'] span {
   left: 4.5%;
   will-change: transform;
 }
-.wildlife:is([data-animal='day'], [data-animal='sunrise']) {
+.wildlife[data-animal='day'] {
   right: 4.5%;
   left: auto;
 }
@@ -1882,7 +1882,7 @@ button.location[aria-pressed='true'] span {
     width: 155px;
     left: 13%;
   }
-  .wildlife:is([data-animal='day'], [data-animal='sunrise']) {
+  .wildlife[data-animal='day'] {
     right: 13%;
   }
   .farm main {
@@ -1970,9 +1970,19 @@ button.location[aria-pressed='true'] span {
   left: 12%;
   right: auto;
 }
-.farm[data-view='true'] .wildlife:is([data-animal='day'], [data-animal='sunrise']) {
+.farm[data-view='true'] .wildlife[data-animal='day'] {
   left: auto;
   right: 11%;
+}
+.wildlife[data-animal='sunrise'] {
+  scale: -1 1;
+}
+.farm[data-view='true'] .wildlife[data-animal='sunrise'] {
+  left: 10%;
+  bottom: calc(24% + clamp(0px, (100vw - 100vh) * .088, 9vh));
+  width: min(clamp(108px, 15vw, 230px), 31vw, 29vh);
+  transform-origin: 50% 89%;
+  transform: rotate(4deg);
 }
 .farm[data-view='true'] .wildlife[data-animal='night'] {
   left: 36%;
@@ -2282,6 +2292,25 @@ button.location[aria-pressed='true'] span {
   }
 }
 /* Finite, replayable details for landscape mode only. */
+.sand-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  overflow: visible;
+}
+.sand-trail g, .kicked-sand {
+  opacity: 0;
+}
+.sand-trail .pressed {
+  opacity: var(--imprint);
+}
+.farm[data-view='true'] .pressed .kicked-sand {
+  animation: sand-lift 480ms ease-out;
+}
+@keyframes sand-lift {
+  0% { opacity: .86; }
+  100% { transform: translate(-29px, -15px); opacity: 0; }
+}
 .desert-walk {
   position: relative;
 }

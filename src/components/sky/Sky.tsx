@@ -3,6 +3,8 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { AnimatePresence, motion, useIsPresent, useMotionValue, useReducedMotion } from 'framer-motion'
 import { localParts } from '@/model/time'
 import { DesertWalk, DuskFlock } from './DesertMotion'
+import { onScrollProgress } from './scrollProgress'
+import { DuneLife } from './DuneLife'
 import { CelestialBody } from './CelestialBody'
 import { sceneSrc, warmPhase, wildlifeSrc } from './assets'
 
@@ -101,9 +103,7 @@ interface WildlifeSpec {
 
   filter: string
   shadowColor: string
-  walks: boolean
   mode: AnimMode
-  walkDelta?: [number, number]
   pool?: boolean
 }
 
@@ -114,7 +114,6 @@ const WILDLIFE: Record<Phase, WildlifeSpec> = {
 
     filter: 'brightness(0.84) contrast(0.95) saturate(0.88) sepia(0.14)',
     shadowColor: 'hsl(245 45% 8% / 0.56)',
-    walks: false,
     mode: 'glanceOnce',
   },
   night: {
@@ -123,7 +122,6 @@ const WILDLIFE: Record<Phase, WildlifeSpec> = {
 
     filter: 'brightness(0.76) contrast(0.95) saturate(0.82)',
     shadowColor: 'hsl(232 60% 4% / 0.65)',
-    walks: false,
     mode: 'sequence',
   },
   sunrise: {
@@ -132,9 +130,7 @@ const WILDLIFE: Record<Phase, WildlifeSpec> = {
 
     filter: 'brightness(0.87) contrast(0.95) saturate(0.9) sepia(0.08)',
     shadowColor: 'hsl(25 38% 10% / 0.52)',
-    walks: true,
     mode: 'stride',
-    walkDelta: [-26, 4],
   },
   day: {
     frames: ['wildlife/camel-day-up.png', 'wildlife/camel-day-mid.png', 'wildlife/camel-day.png'],
@@ -142,7 +138,6 @@ const WILDLIFE: Record<Phase, WildlifeSpec> = {
 
     filter: 'brightness(0.86) contrast(0.95) saturate(0.88) sepia(0.1)',
     shadowColor: 'hsl(28 40% 10% / 0.52)',
-    walks: false,
     mode: 'sequence',
     pool: true,
   },
@@ -168,19 +163,9 @@ const MOTES = Array.from({ length: 8 }, (_, i) => ({
   dx: (rand(i + 240) - 0.5) * 120,
 }))
 
-function getScrollRatio() {
-  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
-  if (maxScroll <= 1) return 0
-  return Math.max(0, Math.min(1, window.scrollY / maxScroll))
-}
-
 function frameForProgress(spec: WildlifeSpec, v: number): number {
   if (spec.mode === 'glanceOnce') {
     return v >= 0.38 && v <= 0.62 ? 1 : 0
-  }
-  if (spec.mode === 'stride') {
-    if (v <= 0.015 || v >= 0.985) return 0
-    return Math.floor(v * 8) % 2 === 0 ? 0 : 1
   }
   if (v < 0.34) return 0
   if (v < 0.68) return 1
@@ -192,22 +177,15 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
   const w = WILDLIFE[phase]
   const visible = useIsPresent()
   const reduced = useReducedMotion()
-  const walking = viewing && !reduced && (phase === 'sunrise' || phase === 'sunset')
+  const walking = !reduced && (phase === 'sunrise' || (viewing && phase === 'sunset'))
   const actor = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = actor.current
     if (!visible || !el) return
-    el.style.transform = ''
     if (walking) return
     const frames = el.querySelectorAll('img')
-    let current = viewing || reduced ? 0 : getScrollRatio(),
-      target = current,
-      frame = -1,
-      request = 0,
-      last = 0
-    const [dx, dy] = w.walkDelta ?? [0, 0]
-
-    function draw() {
+    let frame = -1
+    function draw(current: number) {
       // In the landscape the camel pauses for a drink and raises its head again.
       const pose = viewing && w.pool ? Math.min(1, current * 2.65, (1 - current) * 3.4) : current
       const next = reduced ? (viewing ? replay % frames.length : 0) : frameForProgress(w, pose)
@@ -217,53 +195,23 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
         })
         frame = next
       }
-      if (w.walks) {
-        const bob = Math.sin(current * Math.PI * 16) * 1.15
-        el!.style.transform = 'translate3d(' + dx * current + 'px,' + (dy * current + bob) + 'px,0)'
-      }
     }
-    function advance(time: number) {
-      request = 0
-      const dt = Math.max(1, Math.min(40, time - last))
-      last = time
-      const delta = target - current
-      const limit = dt * (w.walks ? 0.00085 : 0.00135)
-      current += Math.sign(delta) * Math.min(limit, Math.abs(delta) * (1 - Math.exp(-dt / 85)))
-      if (Math.abs(target - current) < 0.001) current = target
-      draw()
-      if (current !== target) request = requestAnimationFrame(advance)
-    }
-    function sync() {
-      target = getScrollRatio()
-      if (!request && target !== current) {
-        last = performance.now()
-        request = requestAnimationFrame(advance)
-      }
-    }
-    draw()
-    if (reduced) return
+    if (reduced) return draw(0)
     if (viewing) {
       // A finite pass plays on entry, on a change of sky, or on a deliberate tap.
+      let request = 0
+      draw(0)
       const start = performance.now()
       const duration = phase === 'day' ? 5400 : 4200
       function run(time: number) {
-        current = Math.min(1, Math.max(0, time - start) / duration)
-        draw()
+        const current = Math.min(1, Math.max(0, time - start) / duration)
+        draw(current)
         if (current < 1) request = requestAnimationFrame(run)
       }
       request = requestAnimationFrame(run)
       return () => cancelAnimationFrame(request)
     }
-    const resize = new ResizeObserver(sync)
-    resize.observe(document.documentElement)
-    window.addEventListener('scroll', sync, { passive: true })
-    window.addEventListener('resize', sync)
-    return () => {
-      cancelAnimationFrame(request)
-      resize.disconnect()
-      window.removeEventListener('resize', sync)
-      window.removeEventListener('scroll', sync)
-    }
+    return onScrollProgress(draw)
   }, [visible, reduced, w, viewing, replay, walking, phase])
   return (
     <motion.div
@@ -276,7 +224,7 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
       transition={{ duration: reduced ? 0 : 0.65 }}
     >
       {walking ? (
-        <DesertWalk walk={phase} key={replay} filter={w.filter} />
+        <DesertWalk walk={phase} key={viewing ? replay : 'scroll'} filter={w.filter} viewing={viewing} />
       ) : (
         <>
           {/* Soft feathered desert ground contact shadow */}
@@ -344,6 +292,7 @@ export function SkyBackdrop({ viewing, replay }: { viewing: boolean; replay: num
               alt=""
               className="absolute inset-0 h-full w-full object-cover object-bottom"
             />
+            {viewing && <DuneLife key={replay} phase={phase} still={!!reduced} />}
             <div className="absolute inset-0 sky-veil" style={{ background: VEIL[phase] }} />
           </motion.div>
         </AnimatePresence>
