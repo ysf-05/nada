@@ -147,7 +147,15 @@ export function supply(w: Float64Array | null, p: Plan) {
   return out
 }
 const period = () => ({ days: 0, captured: 0, used: 0, well: 0, spill: 0, backup: 0 })
-export function balance(input: Float64Array, p: Plan) {
+type RecordHour = (
+  index: number,
+  flow: number,
+  need: number,
+  draw: number,
+  stock: number,
+  spill: number,
+) => void
+export function balance(input: Float64Array, p: Plan, record?: RecordHour) {
   if (!valid(p) || !input.length || input.length % 24 || input.length > hours) throw Error('Incomplete days')
   const total = period(),
     months = Array.from({ length: 12 }, period),
@@ -168,6 +176,7 @@ export function balance(input: Float64Array, p: Plan) {
       used += draw
       stock = Math.min(p.tank, available - draw)
       spill += available - draw - stock
+      if (record) record(i + h, flow, need[h], draw, stock, available - draw - stock)
     }
     const { month, year } = calendar[i / 24]
     const well = Math.max(0, p.demand - used)
@@ -206,6 +215,102 @@ export function directReuse(input: Float64Array, p: Plan) {
   // A tie keeps the operator's current hour.
   const best = used.reduce((best, v, h) => (v > used[best] + 1e-7 ? h : best), p.start)
   return { used, best }
+}
+
+// Align 24-hour cycles on the END of irrigation so a night crossing midnight
+// stays intact. Group by the date of the last watering hour. Start/end fragments
+// still affect carry-over, but only complete cycles contribute to the means.
+export function waterCycles(input: Float64Array, p: Plan) {
+  const start = (p.start + p.duration) % 24
+  const tank = p.tank || Math.min(2 * p.demand, limits.tank[1])
+  const newRows = () =>
+    Array.from({ length: 24 }, () => ({ captured: 0, direct: 0, used: 0, stock: 0, spill: 0 }))
+  type Cycle = { last: number; opening: number; shortfall: number }
+  // A repeated drain input has one all-season profile.
+  const months = Array.from({ length: p.measured ? 1 : 12 }, () => ({
+    cycles: [] as Cycle[],
+    opening: 0,
+    rows: newRows(),
+  }))
+  // Keep stock locally in the worker so a ranked day retains its actual
+  // carry-in. Only two dated examples per month travel to the interface.
+  const stocks = new Float64Array(input.length + 1)
+  let shortfall = 0
+  balance(input, { ...p, tank }, (index, flow, need, draw, stock, spill) => {
+    stocks[index + 1] = stock
+    const h = (index - start) % 24
+    const last = index - h + 23
+    if (index < start || last >= input.length) return
+    const m = months[p.measured ? 0 : calendar[Math.floor(last / 24)].month]
+    if (h === 0) {
+      shortfall = 0
+      m.opening += stocks[index]
+    }
+    shortfall += need - draw
+    if (h === 23) m.cycles.push({ last, opening: stocks[last - 23], shortfall })
+    const row = m.rows[h]
+    row.captured += flow
+    row.direct += Math.min(flow, need)
+    row.used += draw
+    row.stock += stock
+    row.spill += spill
+  })
+
+  function trace(rows: ReturnType<typeof newRows>, opening: number, divisor: number) {
+    let demand = 0,
+      direct = 0,
+      used = 0
+    const frames = rows.map((row, h) => {
+      if (h >= 24 - p.duration) demand += p.demand / p.duration
+      direct += row.direct / divisor
+      used += row.used / divisor
+      return {
+        demand,
+        direct,
+        used,
+        stored: row.stock / divisor,
+        inflow: row.captured / divisor,
+        draw: row.used / divisor,
+        spill: row.spill / divisor,
+      }
+    })
+    frames.unshift({ demand: 0, direct: 0, used: 0, stored: opening / divisor, inflow: 0, draw: 0, spill: 0 })
+    return frames
+  }
+
+  function example({ last, opening }: Cycle) {
+    const rows = newRows()
+    for (let h = 0; h < 24; h++) {
+      const i = last - 23 + h
+      const need = h >= 24 - p.duration ? p.demand / p.duration : 0
+      const available = stocks[i] + input[i]
+      const used = Math.min(available, need)
+      rows[h] = {
+        captured: input[i],
+        direct: Math.min(input[i], need),
+        used,
+        stock: stocks[i + 1],
+        spill: available - used - stocks[i + 1],
+      }
+    }
+    return { date: Date.UTC(startYear, 0, 1 + Math.floor(last / 24)), frames: trace(rows, opening, 1) }
+  }
+  return {
+    start,
+    tank,
+    months: months.map(({ cycles, opening, rows }) => {
+      const count = cycles.length
+      // Nearest-rank percentiles of reuse, with chronological ties.
+      const ranked = !p.measured && count ? cycles.sort((a, b) => b.shortfall - a.shortfall) : null
+      return {
+        count,
+        backup: cycles.filter((c) => c.shortfall > 1e-7).length,
+        frames: trace(rows, opening, count || 1),
+        low: ranked ? example(ranked[Math.ceil(count * 0.1) - 1]) : null,
+        high: ranked ? example(ranked[Math.ceil(count * 0.9) - 1]) : null,
+      }
+    }),
+  }
 }
 
 export function analyse(raw: ArrayBuffer | null, p: Plan) {
@@ -269,6 +374,7 @@ export function analyse(raw: ArrayBuffer | null, p: Plan) {
     range,
     lower,
     direct: directReuse(input, p),
+    cycles: waterCycles(input, p),
     check: check(),
   }
 }

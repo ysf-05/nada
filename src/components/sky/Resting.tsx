@@ -49,19 +49,21 @@ export function Resting({
   src,
   filter,
   viewing,
+  still,
 }: {
   phase: 'day' | 'night' | 'sunset'
   src: string
   filter: string
   viewing: boolean
+  still?: number
 }) {
   const id = useId().replace(/:/g, '')
   const neck = useRef<SVGPathElement>(null)
   const rim = useRef<SVGPathElement>(null)
   const day = phase === 'day'
-  const initial = camelNeck(day, day || viewing ? 0 : 1)
+  const initial = camelNeck(day, still ?? 0)
   useEffect(() => {
-    if (phase === 'sunset') return
+    if (phase === 'sunset' || still !== undefined) return
     const contour = neck.current!,
       light = rim.current!
     const draw = (t: number) => {
@@ -69,9 +71,9 @@ export function Resting({
       contour.setAttribute('d', outline)
       light.setAttribute('d', back)
     }
-    if (!viewing) return onScrollProgress(draw)
+    if (day && !viewing) return onScrollProgress(draw)
     return play(day ? 5400 : 4900, draw)
-  }, [phase, day, viewing])
+  }, [phase, day, viewing, still])
 
   return (
     <svg className="relative block w-full overflow-visible" viewBox="0 0 720 720" style={{ filter }}>

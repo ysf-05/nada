@@ -1,0 +1,59 @@
+# Thamad · Working proof
+
+[Open the English and Arabic planner](https://ysf-05.github.io/thamad/) · [Model and sources](docs/proof/REUSE.md) · [Reproducible results](docs/proof/reuse.csv)
+
+A Liwa farm manager has a well-fed landscape irrigation line beside an AC drain. Should the manager change watering time, investigate a tank or leave the system alone? Excess pumping threatens the [fresh groundwater around Liwa](https://www.ead.gov.ae/-/media/Project/EAD/EAD/Biodiversity/ADSOE-2024.pdf#page=48). The outcome to check is a reduction in well withdrawals while the same line receives the same irrigation.
+
+## One minute in the app
+
+1. In Plan select Liwa Village and Reset. The example needs 100 L each day from 05:00 to 07:00. Check the AC assumptions under AC settings. A split unit needs a separate drain measurement.
+2. Open **Follow the water**. Drag to 05:00 or press **Start of irrigation**, then **Play**. The shaded interval is watering. Compare the two well draws. Select **High reuse**, then **Low reuse**. The weather changes while demand, schedule and hardware stay fixed.
+3. Select **Monthly mean**, then January. Decide whether the line can rely on the tank alone. Close with Escape.
+4. Under **Compare tanks & times**, test direct reuse at the best of 24 start times before spending money. Inspect seasonal results and enter local costs if available. On **Evidence**, check the smaller tank against a larger reference using held-out weather. On **Meter log**, see the measurements needed to verify an installation.
+
+| Liwa model, 100 L delivered | Well without tank | Well with 200 L tank |
+| --- | ---: | ---: |
+| July high reuse, 25 July 2022 | 83.7 L | 0.0 L |
+| July low reuse, 5 July 2015 | 99.9 L | 80.7 L |
+| Mean of 496 July cycles | 89.8 L | 27.6 L |
+| Mean of 495 January cycles | 100.0 L | 98.1 L |
+
+These dates use historical weather with simulated equipment. The examples are the 90th and 10th percentiles of AC water delivered with storage. [Selection and rounding](docs/proof/REUSE.md#follow-the-water). The well is needed in 259 of the 496 July cycles. Keep backup available.
+
+## What the software adds
+
+[Existing calculators](https://www.buildinggreen.com/blog/revised-air-conditioner-condensate-calculator-available-buildinggreencom) estimate condensate. Thamad tests when it can displace pumping. The free scheduling alternative, tank sizing, weather variability and manual follow-up use one irrigation line as the unit of comparison.
+
+- At 05:00 the model replaces 1,701 L/year directly and 13,155 L/year with storage. Optimising direct timing raises direct reuse to 1,752 L/year. The storage plan therefore has about 11,403 L/year of additional potential over the best direct alternative.
+- The annual screen uses 16 complete years. The separate sizing test selects on 2010–2021 and evaluates on 2022–2025. The default 200 L tank retains 95.3% of the 500 L reference's reuse in that later period. This tests sizing robustness under other weather. It cannot verify a building's condensate output.
+- A farm manager can compare a retrofit quote and upkeep against avoided pumping expense. A qualified operator must assess quality, treatment, plumbing separation and permitted use before any non-potable landscape trial.
+
+## Data flow
+
+```text
+ERA5 grid history → pack temperature, humidity and elevation → hourly coil model
+                                                               ↓
+Daily drain input → distribute across AC hours ─────────→ alternative inflow
+                                                               ↓
+Plan → one site's hourly inflow + irrigation schedule + tank capacity
+     → worker → water balance → annual totals, tank options, map, replay
+Manual entries → separate local meter log → paired readings → CSV
+```
+
+[Input archive](data/era5/) → [packer](scripts/pack.ts) → [worker](src/lib/plan.worker.ts) → [balance and replay](src/model/hourly.ts) → [planner](src/pages/Reuse.tsx). Each weather record holds 140,256 local hours. The balance tracks stock, draw, lost overflow and well supply. The worker returns summary rows and 25 points per displayed cycle. No remote model service is required.
+
+## What is verified
+
+The browser calculates, compares, exports and stores entries locally. Weather is historical reanalysis. The Delma comparison checks weather inputs only. AC performance, savings, costs and delivery are scenarios. No farm pilot, recorded usability trial, partnership, automatic meter feed or measured reduction is claimed. The [meter log](src/pages/Field.tsx) starts empty and labels exported entries as unverified. The [testing protocol](docs/TESTING.md) describes work still needed.
+
+## Run with Node 22
+
+```sh
+npm ci
+npm test
+npx tsx scripts/reuse-report.ts > /tmp/thamad-results.csv
+diff -u docs/proof/reuse.csv /tmp/thamad-results.csv
+npm run dev
+```
+
+Open the local address Vite prints. For the Pages build use `BASE_PATH=/thamad/ npm run build`. Check [model tests](tests/hourly.test.ts) and [cycle tests](tests/water-cycle.test.ts) for numerical assertions.

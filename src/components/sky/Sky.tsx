@@ -114,7 +114,7 @@ const WILDLIFE: Record<Phase, WildlifeSpec> = {
     shadowColor: 'hsl(245 45% 8% / 0.56)',
   },
   night: {
-    frames: ['wildlife/camel-night-awake.png', 'wildlife/camel-night.png', 'wildlife/camel-night-asleep.png'],
+    frames: ['wildlife/camel-night-awake.png'],
     alt: 'Arabian camel settling down to sleep beside the ghaf tree on moonlit Al Dhafra dunes',
 
     filter: 'brightness(0.76) contrast(0.95) saturate(0.82)',
@@ -188,7 +188,7 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
             className="absolute inset-x-[12%] bottom-[2%] h-[18%] rounded-full blur-md"
             style={{ background: `radial-gradient(ellipse at center, ${w.shadowColor} 0%, transparent 72%)` }}
           />
-          {reduced || phase === 'sunrise' ? (
+          {(reduced && phase !== 'night') || phase === 'sunrise' ? (
             <img
               src={sources[still]}
               alt={w.alt}
@@ -199,6 +199,7 @@ function WildlifeActor({ phase, viewing, replay }: { phase: Phase; viewing: bool
             <Resting
               key={viewing ? replay : 'scroll'}
               phase={phase}
+              still={reduced ? (viewing ? replay % 2 : 1) : undefined}
               src={sources[0]}
               filter={w.filter}
               viewing={viewing}

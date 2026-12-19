@@ -2,7 +2,7 @@
 
 **How much well water could a farm’s AC replace?**
 
-[Open the planner](https://ysf-05.github.io/thamad/) · [Reproduce the model](docs/proof/REUSE.md) · [Nine-site results](docs/proof/reuse.csv)
+[Open the planner](https://ysf-05.github.io/thamad/) · [Judge guide](JUDGES.md) · [Reproduce the model](docs/proof/REUSE.md) · [Nine-site results](docs/proof/reuse.csv)
 
 Tatweer Edition 2 · Environment · Al Dhafra · English and Arabic
 
@@ -10,9 +10,13 @@ Tatweer Edition 2 · Environment · Al Dhafra · English and Arabic
 
 ## One irrigation line in Liwa
 
-Pumping puts pressure on groundwater reserves. The [Environment Agency – Abu Dhabi](https://www.ead.gov.ae/en/Media-Centre/News/022021-Groundwater-Feature) reported in 2021 that extraction across the emirate was roughly twenty times natural recharge. A farm manager with an AC drain next to a well-fed landscape line needs to know how much pumping a retrofit might avoid.
+The [Environment Agency – Abu Dhabi](https://www.ead.gov.ae/-/media/Project/EAD/EAD/Biodiversity/ADSOE-2024.pdf#page=48) identifies fresh groundwater around the Liwa crescent and links excessive abstraction and poor irrigation practices to increasing salinity in some aquifers. A farm manager with an AC drain next to a well-fed landscape line needs to know how much pumping a retrofit might avoid.
 
 [Condensate calculators already exist](https://www.buildinggreen.com/blog/revised-air-conditioner-condensate-calculator-available-buildinggreencom). Thamad looks at timing. Water collected at noon cannot replace a 05:00 well draw unless it survives in storage until the next watering. The planner compares timing and tank capacity, then gives the operator a way to check the result at the well.
+
+## Follow the water
+
+Open **Plan → Follow the water**. Watch a 200 L tank fill before dawn. Compare **High reuse** and **Low reuse** in July. The same 100 L line needs 0 L and 80.7 L from the well in these two modelled cycles. Select **Monthly mean** to see the wider picture. [How we select the days](docs/proof/REUSE.md#follow-the-water).
 
 ## Try the example
 
@@ -26,7 +30,7 @@ These are screening estimates. No verified user sessions, farm readings, install
 
 ## Explore the landscape
 
-Select the eye beside the sky controls to view the background. Tap the landscape to replay the wildlife, or use the sky buttons to change the time of day. Watch for the camel’s sunrise walk, ripples at the pool by day, a gazelle walking and turning toward birds at sunset, and a meteor at night. Reduced motion switches between still poses. Move the pointer or tap to bring back the controls. Close with × or Escape. The planner retains its inputs and scroll position.
+Select the eye beside the sky controls to view the background. Tap the landscape to replay the wildlife, or use the sky buttons to change the time of day. Watch for the camel’s sunrise walk, ripples at the pool by day, a gazelle walking and turning toward birds at sunset, and the seated camel lowering its head to the sand at night. Reduced motion switches between still poses. Move the pointer or tap to bring back the controls. Close with × or Escape. The planner retains its inputs and scroll position.
 
 The [map layer](docs/map.md) uses ESA WorldCover and Copernicus DEM. It highlights vegetation and the relief of the Liwa dunes. Plan → Print gives a one-page handout with the selected schedule, annual estimate, monthly balance and payback when costs are supplied.
 

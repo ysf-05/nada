@@ -29,3 +29,15 @@ it('holds the muzzle at the pool through the final ripple and settles the restin
     expect(new Set(poses.map((d) => d.split(' C')[0])).size).toBe(1)
   }
 })
+
+it('lowers the seated camel from above its hump to the sand in both views, without a rebound', () => {
+  const poses = Array.from({ length: 101 }, (_, i) => headPose('night', i / 100, false))
+  expect(poses).toEqual(poses.map((_, i) => headPose('night', i / 100, true)))
+  expect(poses[18]).toBe(0)
+  expect(poses[96]).toBe(1)
+  expect(poses.every((p, i) => !i || p >= poses[i - 1])).toBe(true)
+  const muzzle = poses.map((p) => Number(camelNeck(false, p).back.split(' ').at(-1)))
+  expect(muzzle[0]).toBeLessThan(200)
+  expect(muzzle.at(-1)).toBeGreaterThan(520)
+  expect(muzzle.every((y, i) => !i || y >= muzzle[i - 1])).toBe(true)
+})

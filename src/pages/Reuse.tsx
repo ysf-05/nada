@@ -18,6 +18,7 @@ import {
   Container,
   ClipboardCheck,
 } from 'lucide-react'
+import { WaterCycle } from '@/components/thamad/WaterCycle'
 import NumberField from '@/components/thamad/NumberField'
 import { SitePicker } from '@/components/thamad/Shell'
 import { usePlan, useModel, clock } from '@/lib/planner'
@@ -250,10 +251,13 @@ function Summary({ r, p, site }: { r: Analysis; p: Plan; site: ReturnType<typeof
         </div>
       </div>
       <div className="insight">
-        <h3>
-          <Container size={18} />
-          {p.tank ? tr('What the tank adds', 'ما يوفّره الخزان') : tr('Without a tank', 'بدون خزان')}
-        </h3>
+        <div className="cycle-line">
+          <h3>
+            <Container size={18} />
+            {p.tank ? tr('What the tank adds', 'ما يوفّره الخزان') : tr('Without a tank', 'بدون خزان')}
+          </h3>
+          <WaterCycle cycles={r.cycles} plan={p} place={site.name[lang]} />
+        </div>
         <p>
           {p.tank ? (
             <>
