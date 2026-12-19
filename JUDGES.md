@@ -1,22 +1,22 @@
 # Thamad · Can a Liwa farm pump less groundwater?
 
-[Open the live planner](https://ysf-05.github.io/thamad/?sky=night) · [Watch the captioned demo · 90 s](https://ysf-05.github.io/thamad/thamad-demo.mp4) · [Run the checks](#run-with-node-22) · [Three user reviews](#real-user-feedback) · [Changes since 15 December](README.md#changes-since-milestone-3)
+[Open the live planner](https://ysf-05.github.io/thamad/?sky=night) · [Run the checks](#run-with-node-22) · [Three user reviews](#real-user-feedback) · [Changes since 15 December](README.md#changes-since-milestone-3)
 
 **What we protect.** The [Environment Agency – Abu Dhabi](https://www.ead.gov.ae/-/media/Project/EAD/EAD/Biodiversity/ADSOE-2024.pdf#page=48) identifies fresh groundwater around Liwa and links excessive abstraction to salinity pressure in some aquifers. A farm manager can test whether AC drain water could displace well withdrawals while supplying the same landscape irrigation line.
 
 **The decision.** Try a different watering time, investigate a tank, or keep the current system. In the Liwa example, a 200 L tank could replace **13,155 of 36,500 L/year** of well water. That is a modelled 36% reduction on one line. The example still needs the well in winter.
 
-## Reproduce the recording
+## Try the Liwa example
 
-Use a private browser window in English. Start with Liwa Village, 100 L/day, a 200 L tank and two hours of watering from 05:00. Leave the outdoor-air AC example at 1,000 m³/h, 80% collection and 24 h/day of availability. For a recirculating split unit, measure the drain and choose **I know the litres**. [Recording in this repository](public/thamad-demo.mp4) · [Arabic interface](docs/screenshots/arabic.jpg)
+Use a private browser window in English. Start with Liwa Village, 100 L/day, a 200 L tank and two hours of watering from 05:00. Leave the outdoor-air AC example at 1,000 m³/h, 80% collection and 24 h/day of availability. For a recirculating split unit, measure the drain and choose **I know the litres**. [Arabic interface](docs/screenshots/arabic.jpg)
 
-| Video | Try it yourself | Expected result |
+| Step | Try it yourself | Expected result |
 | --- | --- | --- |
-| 00:11 | Switch **July → January**. | Well demand rises from 27.6 to 98.1 L/day. |
-| 00:22 | Open **Annual estimate**. Change **Tank size** to **0**, then **200**. Press Enter after each change. | Reuse rises from 1,701 to 13,155 L/year. The model counts what reaches the plants. It collects 14,331 L/year. |
-| 00:43 | Open **Follow the water**. Keep July and select **High reuse → Low reuse**. Check the 200 L row, then press Escape. | The well supplies 0 L on one morning and 80.7 L on the other. [See the low case](docs/screenshots/replay.jpg) |
-| 01:00 | Choose **Would the tank pay for itself? → Try a payback example**. Lower the quote from AED 400 to AED 300. | The lower-collection scenario changes from missing the five-year target to meeting it. [See the quote](docs/screenshots/payback.jpg) |
-| 01:20 | Open [Meter log](https://ysf-05.github.io/thamad/field/). Leave it empty without readings. | A new browser has no recorded savings. The operator can compare similar days and export the entries. |
+| 1 | Switch **July → January**. | Well demand rises from 27.6 to 98.1 L/day. |
+| 2 | Open **Annual estimate**. Change **Tank size** to **0**, then **200**. Press Enter after each change. | Reuse rises from 1,701 to 13,155 L/year. The model counts what reaches the plants. It collects 14,331 L/year. |
+| 3 | Open **Follow the water**. Keep July and select **High reuse → Low reuse**. Check the 200 L row, then press Escape. | The well supplies 0 L on one morning and 80.7 L on the other. [See the low case](docs/screenshots/replay.jpg) |
+| 4 | Choose **Would the tank pay for itself? → Try a payback example**. Lower the quote from AED 400 to AED 300. | The lower-collection scenario changes from missing the five-year target to meeting it. [See the quote](docs/screenshots/payback.jpg) |
+| 5 | Open [Meter log](https://ysf-05.github.io/thamad/field/). Leave it empty without readings. | A new browser has no recorded savings. The operator can compare similar days and export the entries. |
 
 ## What is real
 
@@ -83,7 +83,7 @@ Choose one inflow source. The manual meter log stays separate from both. Editing
 | [Balance](src/model/hourly.ts) | The simulation starts with an empty tank and carries stock across days. Each hour the line takes the lesser of demand and available AC water. Remaining water fills storage up to capacity. Excess spills and the well covers unmet demand. Totals are annualised to 365 days. |
 | [Meter readings](src/pages/Field.tsx) | Each site stores rows of `date, before, after, reused` locally. Volumes are litres. The [comparison](src/model/reuse.ts) caps the credited difference at delivered AC water and retains negative differences. Exports label entries `manual_unverified`. |
 
-**A check you can do by hand.** Over two days the line needs 100 L each morning. Suppose the AC produces just 60 L at noon on day one. Without storage all 60 L spill, so the well supplies 200 L. With a 200 L tank the well supplies 100 L on day one and 40 L on day two. With no AC inflow both cases need 200 L. The [walkthrough tests](tests/demo.test.ts) include both timing and zero-collection checks.
+**A check you can do by hand.** Over two days the line needs 100 L each morning. Suppose the AC produces just 60 L at noon on day one. Without storage all 60 L spill, so the well supplies 200 L. With a 200 L tank the well supplies 100 L on day one and 40 L on day two. With no AC inflow both cases need 200 L. The [walkthrough tests](tests/liwa.test.ts) include both timing and zero-collection checks.
 
 ## Technical notes
 
@@ -116,10 +116,10 @@ Claude and Codex assisted with development, documentation and testing. The plann
 git clone https://github.com/ysf-05/thamad.git
 cd thamad
 npm ci
-npm test -- tests/demo.test.ts --reporter=verbose
+npm test -- tests/liwa.test.ts --reporter=verbose
 npm test
 npm run verify:report
 npm run dev
 ```
 
-The focused command runs seven checks against the model, including the figures in the recording. The full suite runs them again with the other tests. The report check regenerates [all nine rows](docs/proof/reuse.csv) from the archived inputs and fails on a difference. No API key is needed. Open the local address Vite prints. For the Pages build use `BASE_PATH=/thamad/ npm run build`. Check [model tests](tests/hourly.test.ts) and [cycle tests](tests/water-cycle.test.ts) for numerical assertions.
+The focused command runs seven checks against the model, including the figures in the Liwa example. The full suite runs them again with the other tests. The report check regenerates [all nine rows](docs/proof/reuse.csv) from the archived inputs and fails on a difference. No API key is needed. Open the local address Vite prints. For the Pages build use `BASE_PATH=/thamad/ npm run build`. Check [model tests](tests/hourly.test.ts) and [cycle tests](tests/water-cycle.test.ts) for numerical assertions.

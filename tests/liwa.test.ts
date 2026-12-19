@@ -1,4 +1,4 @@
-// Reproduce the public walkthrough from the bundled Liwa record, without
+// Reproduce the Liwa example from the bundled Liwa record, without
 // importing a precomputed result or fetching anything from the live site.
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
@@ -10,7 +10,7 @@ import { observed } from '../src/model/reuse'
 const raw = pack(JSON.parse(gunzipSync(readFileSync('data/era5/liwa-village.json.gz')).toString()))
 const liwa = analyse(raw, baseline)
 
-it('00:11 | the same line needs 27.6 L/day from the well in July and 98.1 in January', () => {
+it('Step 1 | the same line needs 27.6 L/day from the well in July and 98.1 in January', () => {
   const daily = (month: number) => {
     const m = liwa.months[month]
     return (m.well / m.days).toFixed(1)
@@ -18,7 +18,7 @@ it('00:11 | the same line needs 27.6 L/day from the well in July and 98.1 in Jan
   expect([daily(6), daily(0)]).toEqual(['27.6', '98.1'])
 })
 
-it('00:22 | storage changes the source of the water while annual demand stays at 36,500 L', () => {
+it('Step 2 | storage changes the source of the water while annual demand stays at 36,500 L', () => {
   expect(baseline).toMatchObject({ demand: 100, tank: 200, start: 5, duration: 2 })
   const noTank = analyse(raw, { ...baseline, tank: 0 })
   for (const run of [noTank, liwa]) {
@@ -29,7 +29,7 @@ it('00:22 | storage changes the source of the water while annual demand stays at
   expect((100 * liwa.coverage).toFixed(1)).toBe('36.0')
 })
 
-it('00:43 | the two July replays are selected from 496 cycles, 259 of which need the well', () => {
+it('Step 3 | the two July replays are selected from 496 cycles, 259 of which need the well', () => {
   const july = liwa.cycles.months[6]
   expect([july.count, july.backup]).toEqual([496, 259])
   const cases = [july.high!, july.low!].map(({ date, frames }) => [
@@ -39,7 +39,7 @@ it('00:43 | the two July replays are selected from 496 cycles, 259 of which need
   expect(cases).toEqual([['2022-07-25', '0.0'], ['2015-07-05', '80.7']])
 })
 
-it('01:00 | an AED 400 quote misses the five-year target with 25% less collection, AED 300 passes', () => {
+it('Step 4 | an AED 400 quote misses the five-year target with 25% less collection, AED 300 passes', () => {
   expect(liwa.direct.best).toBe(8)
   expect(Math.round(liwa.direct.used[8])).toBe(1752)
   const quotes = [400, 300].map((tankCost) => {
@@ -50,7 +50,7 @@ it('01:00 | an AED 400 quote misses the five-year target with 25% less collectio
   expect(quotes).toEqual([['4.38', '5.41', true, false], ['3.29', '4.05', true, true]])
 })
 
-it('01:20 | the log starts empty and limits attribution to delivered AC water', () => {
+it('Step 5 | the log starts empty and limits attribution to delivered AC water', () => {
   expect(observed([])).toEqual({ net: 0, bounded: 0 })
   // Synthetic test fixture only. A change in pumping can have multiple causes.
   expect(observed([{ date: '2025-07-01', before: 100, after: 60, reused: 25 }]))
